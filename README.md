@@ -12,6 +12,8 @@ Free, highly customisable party games for friends around one table, on one phone
 
 ![The hub with five people seated, a round of clues in dark mode, and the word pack library](assets/preview.png)
 
+<p align="center"><img src="assets/gameplay.gif" width="320" alt="One round on one phone: four people sit down, the cards are dealt and held, clues go round the table, the table votes out the imposter, and their last guess misses."></p>
+
 ## Features
 
 - **Free:** no account, no ads, no tracking and nothing to buy. Open source: the code is MIT and the built-in word packs are CC BY-NC-SA 4.0.
@@ -162,7 +164,7 @@ src/testing/        the checks that are about the project, not about a game, and
                     three browser sweeps (every screen, every ending, every room)
 server/             static files plus the room API, zero dependencies
 tools/              verify, coverage, fingerprint, icons
-assets/preview.png  Screenshots for this README
+assets/             Screenshots and the gameplay GIF for this README
 ```
 
 Nothing in `core` imports React; nothing in `ui` imports the engine; both modes render the same `features` and differ only in who is holding the phone. The server keeps the authoritative state and sends each phone a scrubbed copy plus its own card; live updates are Server-Sent Events. Interface language is a per-device choice; word language belongs to the table, which is why rule violations travel as codes (`core/errors.js`) and are rendered in each phone's own language.
