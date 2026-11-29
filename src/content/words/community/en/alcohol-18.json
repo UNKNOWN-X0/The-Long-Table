@@ -1,6 +1,7 @@
 {
-  "name": "Alcohol (18+)",
+  "name": "Alcohol",
   "emoji": "🍺",
+  "adult": true,
   "words": [
     "Beer, Cider",
     "Red wine, White wine",

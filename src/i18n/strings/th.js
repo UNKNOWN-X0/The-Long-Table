@@ -328,6 +328,8 @@ export default {
   'library.communityShare': 'แชร์ชุดคำให้ทุกคน',
   'library.communityShareHint': 'ส่งผ่าน GitHub เมื่อมีคนตรวจแล้ว ชุดคำจะขึ้นที่นี่ให้ทุกวงเล่น',
   'library.by': 'โดย {name}',
+  'library.adult': 'สำหรับผู้ใหญ่',
+  'library.adultTip': 'สำหรับวงผู้ใหญ่เท่านั้น',
   'library.add': 'เพิ่มในชุดของฉัน',
   'library.added': 'อยู่ในชุดของคุณแล้ว',
   'packs.shareEveryone': 'แชร์ให้ทุกคน',

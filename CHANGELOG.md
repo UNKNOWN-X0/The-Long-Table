@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Packs meant for adult tables carry an **18+** badge in the pack library, on their row and in their sheet. The Alcohol pack is the first; its name no longer needs "(18+)".
+
 ### Fixed
 
 - The six community packs read better at a table. Near misses only a specialist would know (Liopleurodon, PL/I, Aquavit and the like) are now ones everybody can bluff with: T. rex or Allosaurus, Parasaurolophus or a duck, MATLAB or Excel. The packs keep 60 entries each.
