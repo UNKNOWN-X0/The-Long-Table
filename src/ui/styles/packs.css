@@ -253,6 +253,13 @@ a.hub-mode { text-decoration: none; }
 
 .word-game svg { color: var(--accent-text); }
 
+.pack-adult {
+  margin-left: 8px;
+  vertical-align: middle;
+  background: var(--imposter-deep);
+  color: var(--imposter);
+}
+
 .game-uses-words {
   margin-left: 8px;
   vertical-align: middle;

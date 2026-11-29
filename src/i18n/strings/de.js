@@ -335,6 +335,8 @@ export default {
   'library.communityShare': 'Ein Paket mit allen teilen',
   'library.communityShareHint': 'Schick es über GitHub. Jemand liest es, dann taucht es hier für jede Runde auf.',
   'library.by': 'von {name}',
+  'library.adult': 'Für Erwachsene',
+  'library.adultTip': 'Nur für Runden mit Erwachsenen',
   'library.add': 'Zu meinen Paketen',
   'library.added': 'In deinen Paketen',
   'packs.shareEveryone': 'Mit allen teilen',

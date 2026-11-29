@@ -335,6 +335,8 @@ export default {
   'library.communityShare': 'Share a pack with everyone',
   'library.communityShareHint': 'Send it on GitHub. Somebody reads it, then it shows up here for every table.',
   'library.by': 'by {name}',
+  'library.adult': 'For adults',
+  'library.adultTip': 'For adult tables only',
   'library.add': 'Add to my packs',
   'library.added': 'In your packs',
   'packs.shareEveryone': 'Share it with everyone',

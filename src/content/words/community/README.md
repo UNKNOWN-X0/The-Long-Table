@@ -16,6 +16,8 @@ Packs that players shared for everybody. Each one is a file at
   comma and a near miss if it has one. At least 5, at most 400.
 - `by` is the name the sharer asked to be credited with. Leave it out to
   share without a name.
+- `"adult": true` marks a pack for adult tables (drinking, for example). The
+  pack library shows it with an 18+ badge. Leave it out for everyone else.
 - The words are under CC BY-NC-SA 4.0, credited to `by`
   ([LICENSE-CONTENT.md](../../../../LICENSE-CONTENT.md)).
 

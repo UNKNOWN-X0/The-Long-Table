@@ -13,7 +13,7 @@ import { WORD_LANGUAGES } from './index.js';
 import { CREDIT_MAX, readCommunityPack, slugFor } from './community-pack.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), 'community');
-const KEYS = new Set(['name', 'emoji', 'by', 'words']);
+const KEYS = new Set(['name', 'emoji', 'by', 'adult', 'words']);
 
 function files() {
   if (!existsSync(root)) return [];
@@ -69,4 +69,16 @@ test('a pack name becomes a safe file name', () => {
   assert.equal(slugFor('Café & Bars'), 'cafe-bars');
   assert.match(slugFor('ของกิน'), /^pack-[a-z0-9]+$/);
   assert.equal(readCommunityPack({ name: 'x', words: ['a'] }, 'en', 'x'), null);
+});
+
+test('a pack for adult tables says so with adult: true, and only true counts', () => {
+  const words = ['Beer, Cider', 'Gin, Vermouth', 'Rum, Cachaça', 'Sake, Plum wine', 'Mead, Ale'];
+  assert.equal(readCommunityPack({ name: 'Bar', words, adult: true }, 'en', 'bar').adult, true);
+  for (const adult of [undefined, false, 'yes', 1]) {
+    assert.equal(readCommunityPack({ name: 'Bar', words, adult }, 'en', 'bar').adult, false, `adult: ${adult}`);
+  }
+  for (const { lang, file, path } of files()) {
+    const data = JSON.parse(readFileSync(path, 'utf8'));
+    if ('adult' in data) assert.equal(data.adult, true, `${lang}/${file}: adult is either true or left out`);
+  }
 });

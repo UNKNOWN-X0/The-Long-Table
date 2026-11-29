@@ -31,6 +31,8 @@ export function readCommunityPack(data, lang, slug) {
     lang,
     hint: name,
     by: clean(data.by).slice(0, CREDIT_MAX) || null,
+    // For adult tables only (#141). Shown with an 18+ badge, never hidden.
+    adult: data.adult === true,
     community: true,
     pairs: pairs.slice(0, PACK_LIMITS.pairs),
     skipped,

@@ -153,7 +153,7 @@ export default function PackLibrary({
                 <SettingRow
                   key={pack.id}
                   icon={<span className="pack-row-emoji" aria-hidden="true">{pack.emoji}</span>}
-                  title={pack.name}
+                  title={pack.adult ? <>{pack.name}<AdultBadge t={t} /></> : pack.name}
                   value={rowLine(t, pack, pairs, q)}
                   onOpen={() => setOpen(pack.id)}
                 />
@@ -195,6 +195,15 @@ export default function PackLibrary({
         {t('common.back')}
       </button>
     </div>
+  );
+}
+
+/** The 18+ mark on a pack for adult tables (#141): a badge, so it is seen, not hidden. */
+function AdultBadge({ t }) {
+  return (
+    <span className="tag pack-adult" title={t('library.adultTip')} aria-label={t('library.adult')}>
+      18+
+    </span>
   );
 }
 
@@ -248,6 +257,7 @@ function PackSheet({ pack, pairs, query, onClose, onEdit, onAdd, customPacks = [
         {' · '}
         {t('library.hintLine', { hint: pack.hint })}
         {pack.by && ` · ${t('library.by', { name: pack.by })}`}
+        {pack.adult && <AdultBadge t={t} />}
       </p>
       {onAdd && (
         <>
