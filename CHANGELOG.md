@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- On Windows, the first double-click of **Play The Long Table.bat** leaves a **The Long Table** shortcut beside it with the game's icon, so the game has its own icon there too.
 - A link to the game shows a preview card when it is shared in a chat or on social media.
 - Packs meant for adult tables carry an **18+** badge in the pack library, on their row and in their sheet. The Alcohol pack is the first; its name no longer needs "(18+)".
 

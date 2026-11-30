@@ -16,7 +16,8 @@
  *
  * On a Mac it also redraws the icon of `The Long Table.app`, the double-click
  * launcher (#139): the mark on macOS's rounded-square grid, packed into an
- * .icns with `iconutil`. Elsewhere that step is skipped with a note.
+ * .icns with `iconutil`. Elsewhere that step is skipped with a note. On every
+ * system it also writes assets/icon.ico for the Windows launcher's shortcut.
  */
 
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
@@ -110,6 +111,46 @@ if (process.platform === 'darwin') {
   console.log(`  ${'AppIcon.icns'.padEnd(24)} Mac  The Long Table.app, the double-click launcher`);
 } else {
   console.log('  AppIcon.icns             skipped: making an .icns needs macOS (iconutil)');
+}
+
+// The Windows launcher's icon (#140). "Play The Long Table.bat" makes a
+// shortcut beside itself that shows it, because a .bat cannot carry an icon.
+// An .ico is a small header and a list of PNGs, so it is written here directly
+// and works on any system. Small sizes fill the square: a Mac-style margin and
+// shadow would leave a 16px icon mostly empty.
+const ICO = path.join(here, '..', 'assets', 'icon.ico');
+{
+  const svg = readFileSync(path.join(PUBLIC, 'icon.svg'), 'utf8');
+  const images = [];
+  for (const size of [16, 24, 32, 48, 64, 256]) {
+    const ctx = await browser.newContext({ viewport: { width: size, height: size }, deviceScaleFactor: 1 });
+    const page = await ctx.newPage();
+    await page.setContent(
+      `<!doctype html><style>html,body{margin:0;background:transparent}` +
+        `div{width:${size}px;height:${size}px;border-radius:${Math.round(size * 0.18)}px;overflow:hidden}` +
+        `svg{display:block;width:100%;height:100%}</style><div>${svg}</div>`,
+    );
+    await page.waitForTimeout(80);
+    images.push([size, await page.screenshot({ omitBackground: true })]);
+    await ctx.close();
+  }
+  const head = Buffer.alloc(6 + 16 * images.length);
+  head.writeUInt16LE(0, 0); // reserved
+  head.writeUInt16LE(1, 2); // 1 = icon
+  head.writeUInt16LE(images.length, 4);
+  let offset = head.length;
+  images.forEach(([size, png], i) => {
+    const at = 6 + 16 * i;
+    head.writeUInt8(size >= 256 ? 0 : size, at); // 0 means 256
+    head.writeUInt8(size >= 256 ? 0 : size, at + 1);
+    head.writeUInt16LE(1, at + 4); // colour planes
+    head.writeUInt16LE(32, at + 6); // bits per pixel
+    head.writeUInt32LE(png.length, at + 8);
+    head.writeUInt32LE(offset, at + 12);
+    offset += png.length;
+  });
+  writeFileSync(ICO, Buffer.concat([head, ...images.map(([, png]) => png)]));
+  console.log(`  ${'icon.ico'.padEnd(24)} Win  the shortcut "Play The Long Table.bat" makes`);
 }
 
 await browser.close();
