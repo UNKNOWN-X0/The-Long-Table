@@ -52,8 +52,15 @@ test('an ending nobody registered still pays something rather than nothing', () 
   assert.equal(paysTheEliminated('invented'), true);
 });
 
+test('a role ending pays what its card says', () => {
+  // The jester's points travel on the jester's card now (#151).
+  assert.equal(WIN_REASONS.jester, undefined, 'not in the plain table');
+  assert.equal(pointsFor('jester'), 3);
+  assert.equal(WIN_POINTS.jester, 3, 'and the scoreboard still lists it');
+});
+
 test('every ending has a sentence in every language', () => {
-  for (const reason of Object.keys(WIN_REASONS)) {
+  for (const reason of Object.keys(WIN_POINTS)) {
     for (const lang of Object.keys(STRINGS)) {
       const keys = Object.keys(STRINGS[lang]).filter((k) => k.toLowerCase().includes(reason.toLowerCase()));
       assert.ok(keys.length > 0, `${lang} says nothing about winning by ${reason}`);

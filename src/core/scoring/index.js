@@ -19,6 +19,8 @@
  * of the game all follow.
  */
 
+import { ROLES } from '../roles/index.js';
+
 export const WIN_REASONS = {
   // Crew
   caught: { winner: 'crew', points: 1, paysTheEliminated: false },
@@ -29,20 +31,24 @@ export const WIN_REASONS = {
   outnumbered: { winner: 'imposters', points: 2, paysTheEliminated: true },
   steal: { winner: 'imposters', points: 2, paysTheEliminated: true },
   called: { winner: 'imposters', points: 3, paysTheEliminated: true },
-
-  // The jester, alone
-  jester: { winner: 'jester', points: 3, paysTheEliminated: true },
 };
 
+/**
+ * Endings a role brings with it pay what its own card says (#151): the
+ * jester's card carries `score: { jester: 3 }`. A role's winners are picked
+ * by the role, so being voted out never costs them their share.
+ */
+const ROLE_POINTS = Object.fromEntries(ROLES.flatMap((role) => Object.entries(role.score ?? {})));
+
 /** What one ending pays each winner. Unknown reasons pay the minimum. */
-export const pointsFor = (reason) => WIN_REASONS[reason]?.points ?? 1;
+export const pointsFor = (reason) => WIN_REASONS[reason]?.points ?? ROLE_POINTS[reason] ?? 1;
 
 /** Whether somebody voted out still shares in this win. */
 export const paysTheEliminated = (reason) => WIN_REASONS[reason]?.paysTheEliminated ?? true;
 
 /** The old shape, kept because the settings and the scoreboard read it. */
 export const WIN_POINTS = Object.fromEntries(
-  Object.entries(WIN_REASONS).map(([reason, spec]) => [reason, spec.points]),
+  Object.entries(WIN_REASONS).map(([reason, spec]) => [reason, spec.points]).concat(Object.entries(ROLE_POINTS)),
 );
 
 /** The most any one game can pay a single player. */

@@ -132,9 +132,12 @@ function step(state, action) {
       // and useless.
       const plainCrew = others.filter((id) => !roles[id]);
       const dealt = {};
-      for (const [playerId, roleId] of Object.entries(roles)) {
-        const spec = roleSpec(roleId);
-        if (spec?.deal) Object.assign(dealt, spec.deal({ playerId, plainCrew, others, rng }));
+      for (const roleId of Object.values(roles)) {
+        // A card is data (#151): 'cleared' is a block the engine plays, one
+        // innocent name drawn from the plain crew.
+        if (roleSpec(roleId)?.reveals === 'cleared' && plainCrew.length > 0) {
+          dealt.clearedId = plainCrew[Math.floor(rng() * plainCrew.length)];
+        }
       }
 
       return {
