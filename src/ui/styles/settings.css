@@ -182,6 +182,7 @@
 .role-emoji { display: inline-block; line-height: 1; }
 .role-editor-name { display: grid; grid-template-columns: 64px 1fr; gap: 8px; }
 .role-editor-name .emoji-input { text-align: center; font-size: 22px; }
+.role-code { word-break: break-all; }
 .role-problems { margin: 6px 0 0; padding-left: 18px; line-height: 1.45; }
 
 @media (prefers-reduced-motion: reduce) {

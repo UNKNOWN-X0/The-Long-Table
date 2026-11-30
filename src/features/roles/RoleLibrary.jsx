@@ -326,7 +326,7 @@ function RoleCode({ t, back, onRead }) {
       {back}
       <h3 className="sheet-title">{t('roles.haveCode')}</h3>
       <p className="hint">{t('roles.codeHint')}</p>
-      <textarea className="input" rows={3} value={code} aria-label={t('roles.haveCode')} onChange={(e) => { setCode(e.target.value); setBad(false); }} />
+      <textarea className="input role-code" rows={3} value={code} aria-label={t('roles.haveCode')} onChange={(e) => { setCode(e.target.value); setBad(false); }} />
       {bad && <p className="banner error">{t('roles.codeBad')}</p>}
       <button
         type="button"
