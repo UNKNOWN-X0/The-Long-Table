@@ -134,7 +134,7 @@ export function Lobby({ state, run, emblems = {}, onSeat, onEditPack, onBrowsePa
           onClear={() => run({ type: 'CLEAR_SCORES' })}
         />
       )}
-      {state.config.scoring && <WinValues />}
+      {state.config.scoring && <WinValues roles={state.config.roles} roleCards={state.config.roleCards} />}
     </div>
   );
 }

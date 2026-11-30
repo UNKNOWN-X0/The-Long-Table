@@ -49,6 +49,8 @@ function builtAtRuntime() {
     keys.add(`roles.side.${side}`);
     keys.add(`roles.wins.${side}`);
     keys.add(`roles.score.${side}`);
+    keys.add(`score.worth.roleSide.${side}`);
+    keys.add(`score.likeSide.${side}`);
   }
   for (const shows of ['word', ...REVEALS]) keys.add(`roles.shows.${shows}`);
   for (const role of ROLES) {
