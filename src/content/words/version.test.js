@@ -45,7 +45,8 @@ test('a pack from before there were versions is read as version 1', () => {
   delete old.v;
 
   const migrated = migratePack(old);
-  assert.equal(migrated.v, 1);
+  assert.equal(migrated.v, PACK_VERSION, 'stamped forward through every step');
+  assert.equal(migrated.adult, undefined, 'and an old pack stays a pack for everyone');
   assert.deepEqual(migrated.pairs, old.pairs, 'and nothing about it changed');
 
   const validated = validatePack(old);
@@ -148,4 +149,26 @@ test('a code from a format this build does not know is refused outright', () => 
   assert.equal(decodePack(real.replace(/^IMP1\./, 'IMP9.')), null);
   assert.equal(decodePack('hello'), null);
   assert.equal(decodePack(''), null);
+});
+
+test('a pack meant for adults keeps its mark through saving, reading back and sharing (#149)', () => {
+  const lines = aPack().pairs.map((p) => `${p.word}, ${p.decoy}`).join('\n');
+  const { pack } = buildPack({ name: 'Bar night', emoji: '🍺', lang: 'en', text: lines, adult: true });
+  assert.equal(pack.adult, true);
+  assert.equal(validatePack(JSON.parse(JSON.stringify(pack))).adult, true, 'survives localStorage');
+  assert.equal(decodePack(encodePack(pack)).adult, true, 'survives a share code');
+
+  const plain = buildPack({ name: 'Bar night', emoji: '🍺', lang: 'en', text: lines }).pack;
+  assert.equal(plain.adult, undefined, 'only true counts, and it is left out otherwise');
+  assert.equal(decodePack(encodePack(plain)).adult, undefined);
+  assert.equal(validatePack({ ...plain, adult: 'yes' }).adult, undefined, 'a stranger cannot sneak in "yes"');
+});
+
+test('a pack for everyone has the same share code as before the adult mark existed', () => {
+  // Codes already sent around must keep reading, and a plain pack's code must
+  // not change under people's feet: the fourth header field is only for 18+.
+  const lines = aPack().pairs.map((p) => `${p.word}, ${p.decoy}`).join('\n');
+  const pack = buildPack({ name: 'Kitchen', emoji: '🍳', lang: 'en', text: lines }).pack;
+  const text = Buffer.from(encodePack(pack).slice('IMP1.'.length).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+  assert.equal(text.split('\n')[0].split('\u0001').length, 3, 'name, emoji and language, as before');
 });
