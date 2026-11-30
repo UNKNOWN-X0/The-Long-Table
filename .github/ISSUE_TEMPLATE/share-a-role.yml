@@ -1,0 +1,32 @@
+name: Share a role
+description: Put an Imposter role you wrote on the community shelf, for every table.
+title: "[Role] "
+labels: ["community role"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        In the game, open your role in the role library, tap **Send this to anybody**, and paste the code below (**Share it with everyone** fills it in for you).
+        Somebody reads every role before it goes in, and the game checks it is fair. Once it is merged, it shows up under **From the community** in the role library.
+  - type: textarea
+    id: code
+    attributes:
+      label: Role code
+      description: The code from "Send this to anybody". It holds the name, the emoji, the side and how the role wins.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: credit
+    attributes:
+      label: Name to credit (optional)
+      description: Shown as "by …" beside the role. Leave it empty to share without a name. Up to 40 characters.
+  - type: checkboxes
+    id: terms
+    attributes:
+      label: Before you share
+      options:
+        - label: I wrote this role or may share it, and it can be used under CC BY-NC-SA 4.0 (LICENSE-CONTENT.md).
+          required: true
+        - label: Its name and line do not name a real private person, and nothing in them is cruel about anyone.
+          required: true

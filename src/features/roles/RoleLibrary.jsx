@@ -11,15 +11,16 @@
  * dimmed page still close one thing.
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ROLES, pointsFor } from '../../core/engine.js';
 import { OWN_LIMITS, decodeRole, encodeRole, makeOwnId, normaliseOwnCard } from '../../core/roles/card.js';
 import { ownBalanceProblems } from '../../core/roles/balance.mjs';
 import { SettingRow } from '../../ui/primitives/Sheet.jsx';
 import { NumberTiles, OnOff, OptionList } from '../../ui/primitives/Choices.jsx';
-import { ChevronLeftIcon, CopyIcon, PlusIcon } from '../../ui/icons/index.jsx';
+import { ChevronLeftIcon, CopyIcon, GlobeIcon, PlusIcon } from '../../ui/icons/index.jsx';
 import { RoleFace, isOwnRole } from './names.jsx';
 import { loadOwnRoles, saveOwnRoles } from './store.js';
+import { loadCommunityRoles, shareRoleLink } from '../../content/roles/community.js';
 
 /** One plain sentence per fact, from the card alone. */
 export function roleFacts(t, card) {
@@ -38,12 +39,22 @@ const tipOf = (t, card) => (isOwnRole(card.id) ? card.tip : t(`role.${card.id}Ti
 export function RoleLibrary({ t, roles, roleCards = [], onChange, disabled, blind, wordLang }) {
   const [view, setView] = useState(null); // null | { role } | { edit } | { code }
   const [mine, setMine] = useState(loadOwnRoles);
+  const [community, setCommunity] = useState([]); // [{ card, by }]
+  useEffect(() => {
+    let live = true;
+    loadCommunityRoles().then((list) => live && setCommunity(list));
+    return () => {
+      live = false;
+    };
+  }, []);
   const locked = disabled || blind;
 
   // Your roles: the ones on this phone, plus any the table is playing that
   // came from somebody else's phone (a room's host, a shared code).
-  const yours = [...mine, ...roleCards.filter((c) => !mine.some((m) => m.id === c.id))];
-  const all = [...ROLES, ...yours];
+  const shared = community.map((c) => c.card);
+  const byOf = (id) => community.find((c) => c.card.id === id)?.by;
+  const yours = [...mine, ...roleCards.filter((c) => !mine.some((m) => m.id === c.id) && !shared.some((s) => s.id === c.id))];
+  const all = [...ROLES, ...yours, ...shared];
   const inGame = (id) => roles.includes(id);
 
   const set = (card, on) => {
@@ -122,7 +133,31 @@ export function RoleLibrary({ t, roles, roleCards = [], onChange, disabled, blin
             value={blind ? t('settings.lockedByBlind') : full ? t('roles.tooMany', { count: OWN_LIMITS.perGame }) : inGame(card.id) ? t('roles.inThisGameOn') : t('roles.inThisGameOff')}
             control={<OnOff value={inGame(card.id)} label={nameOf(t, card)} disabled={locked || full} onChange={(v) => set(card, v)} />}
           />
+          {own && !mineToo && shared.some((s) => s.id === card.id) && !disabled && (
+            <SettingRow icon={<PlusIcon size={18} />} title={t('roles.add')} value={byOf(card.id) ? t('library.by', { name: byOf(card.id) }) : null} onOpen={() => {
+                // A copy the table owns and can change, under its own id, the
+                // way an added pack becomes the table's own pack.
+                const id = makeOwnId(card.name);
+                const copy = normaliseOwnCard({
+                  ...card,
+                  id,
+                  ...(card.endsGameWhenVotedOut ? { endsGameWhenVotedOut: { winner: id, reason: id }, score: { [id]: Object.values(card.score)[0] } } : {}),
+                });
+                if (copy) {
+                  keep([...mine, copy]);
+                  setView({ role: copy.id });
+                }
+              }} />
+          )}
           {own && <ShareRow t={t} card={card} />}
+          {mineToo && (
+            <a className="setting-row has-icon" href={shareRoleLink(encodeRole(card), card.name)} target="_blank" rel="noopener noreferrer">
+              <GlobeIcon size={18} />
+              <span className="setting-row-title">{t('roles.shareAll')}</span>
+              <span className="setting-row-value">{t('roles.shareAllHint')}</span>
+              <span className="setting-row-end setting-row-chevron" aria-hidden="true" />
+            </a>
+          )}
           {mineToo && !disabled && <SettingRow title={t('roles.edit')} onOpen={() => setView({ edit: card })} />}
           {mineToo && !disabled && (
             <SettingRow
@@ -150,7 +185,7 @@ export function RoleLibrary({ t, roles, roleCards = [], onChange, disabled, blin
               key={role.id}
               icon={<RoleFace id={role.id} cards={[role]} size={22} />}
               title={nameOf(t, role)}
-              value={`${t(`roles.side.${role.side}`)} · ${inGame(role.id) ? t('settings.on') : t('settings.off')}`}
+              value={`${t(`roles.side.${role.side}`)} · ${inGame(role.id) ? t('settings.on') : t('settings.off')}${byOf(role.id) ? ` · ${t('library.by', { name: byOf(role.id) })}` : ''}`}
               onOpen={() => setView({ role: role.id })}
             />
           ))}
@@ -163,6 +198,7 @@ export function RoleLibrary({ t, roles, roleCards = [], onChange, disabled, blin
       <p className="hint">{blind ? t('settings.lockedByBlind') : t('tip.rolesLead')}</p>
       {shelf(t('roles.builtIn'), ROLES)}
       {shelf(t('roles.yours'), yours)}
+      {shelf(t('roles.community'), shared)}
       {!disabled && (
         <div className="role-actions">
           <button type="button" className="hub-mode" onClick={() => setView({ edit: true })} disabled={mine.length >= OWN_LIMITS.saved}>

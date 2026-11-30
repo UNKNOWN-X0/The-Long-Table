@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
- * Adds a shared pack to the community library.
+ * Adds a shared pack, or a shared role (#153), to the community library.
  *
  *   npm run community -- add "<share code>" [--by "Name to credit"]
+ *   npm run community -- add-role "<role code>" [--by "Name to credit"]
  *
  * The code is the one the pack editor makes ("Send this to anybody"), pasted
  * into a "Share a pack" issue. It writes
@@ -23,8 +24,13 @@ const [command, code, ...rest] = process.argv.slice(2);
 const byAt = rest.indexOf('--by');
 const by = byAt >= 0 ? String(rest[byAt + 1] ?? '').trim().slice(0, CREDIT_MAX) : '';
 
+if (command === 'add-role' && code) {
+  await addRole(code, by);
+  process.exit(0);
+}
 if (command !== 'add' || !code) {
-  console.error('usage: npm run community -- add "<share code>" [--by "Name to credit"]');
+  console.error('usage: npm run community -- add "<share code>" [--by "Name to credit"]\n' +
+    '       npm run community -- add-role "<role code>" [--by "Name to credit"]');
   process.exit(2);
 }
 
@@ -48,3 +54,35 @@ const data = { name: pack.name, emoji: pack.emoji, ...(by && { by }), words: toT
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
 console.log(`added ${pack.emoji} ${pack.name} (${pack.pairs.length} words) → ${file}`);
+
+/** A role from a "Share a role" issue: checked for balance before it is written. */
+async function addRole(roleCode, credit) {
+  const { decodeRole } = await import('../src/core/roles/card.js');
+  const { roleFileFor, communityRoleId, readCommunityRole } = await import('../src/content/roles/community-role.js');
+  const { ownBalanceProblems } = await import('../src/core/roles/balance.mjs');
+  const { loadAllWords } = await import('../src/content/words/builtin/index.js');
+  const card = decodeRole(roleCode);
+  if (!card) {
+    console.error('That code did not open. Copy the whole thing and try again.');
+    process.exit(1);
+  }
+  const slug = slugFor(card.name);
+  const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'roles', 'community');
+  const target = join(dir, `${slug}.json`);
+  if (existsSync(target)) {
+    console.error(`${target} already exists. Rename the role or edit that file.`);
+    process.exit(1);
+  }
+  // The file is what ships, so check the card the file will become.
+  const data = roleFileFor(card, credit);
+  const played = readCommunityRole(data, slug);
+  await loadAllWords();
+  const problems = played ? ownBalanceProblems(played.card) : ['it does not read back as a role'];
+  if (problems.length) {
+    console.error(`Not added: this role would tip the game.\n  ${problems.join('\n  ')}`);
+    process.exit(1);
+  }
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(target, `${JSON.stringify(data, null, 2)}\n`);
+  console.log(`added ${card.emoji} ${card.name} (plays as ${communityRoleId(slug)}) → ${target}`);
+}

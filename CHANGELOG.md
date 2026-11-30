@@ -8,7 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
-- Write your own roles. In the role library, **Write a role** lets you pick a side, what their card shows and, for a role that plays alone, what being voted out pays; a few hundred quick games check it is fair before it is saved. Your roles stay on your phone, can be sent to anybody as a code, and play in rooms too.
+- Write your own roles. In the role library, **Write a role** lets you pick a side, what their card shows and, for a role that plays alone, what being voted out pays; a few hundred quick games check it is fair before it is saved. Your roles stay on your phone, can be sent to anybody as a code, and play in rooms too. Roles shared with everyone show up under **From the community**.
 - A role library in Imposter's settings. Special roles opens a shelf of every role; tap one to read its side, what its card shows, how it wins and what it scores, then switch it on for this game.
 - A pack for adult tables keeps its **18+** badge after you add it to your own packs, edit it, or share it with a code; the badge also shows on its chip in the lobby.
 - On Windows, the first double-click of **Play The Long Table.bat** leaves a **The Long Table** shortcut beside it with the game's icon, so the game has its own icon there too.
