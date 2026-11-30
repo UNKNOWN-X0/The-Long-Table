@@ -576,5 +576,5 @@ export * from './rng.js';
 export * from './rules.js';
 export * from './select.js';
 export * from './deal.js';
-export { ROLE, SPECIAL_ROLES, ROLES, roleSpec, endingFor, winsWithImposters } from './roles/index.js';
+export { ROLE, SPECIAL_ROLES, ROLES, roleSpec, endingFor, winsWithImposters, enabledRoles } from './roles/index.js';
 export { WIN_POINTS, WIN_REASONS, MAX_WIN_POINTS, pointsFor } from './scoring/index.js';

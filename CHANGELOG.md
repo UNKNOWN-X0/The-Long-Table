@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **What a win is worth** lists every role you switch on for the game, with how it wins and what that pays, including roles you wrote or added from the community. A role that is not in the game is not listed, so the Jester's line now appears only when the Jester is in.
 - Writing a role, pick its face from a bar of emoji or a bar of icons instead of typing one. The Turncoat, Pretender and Defector now show icons (repeat arrows, glasses, a white flag).
 - Three community roles: the **Turncoat** helps the crew for two rounds, then plays for the imposters and learns who they are; the **Pretender** is told they are the Detective, but the name they trust is an imposter's; the **Defector** covers for the imposters for two rounds, then turns on them.
 - Write your own roles. In the role library, **Write a role** lets you pick a side, what their card shows and, for a role that plays alone, what being voted out pays; a few hundred quick games check it is fair before it is saved. Your roles stay on your phone, can be sent to anybody as a code, and play in rooms too. Roles shared with everyone show up under **From the community**.

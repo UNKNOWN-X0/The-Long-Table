@@ -104,7 +104,7 @@ export function OnlineLobby({ payload, act, myPacks = [], onEditPack, onBrowsePa
         />
       )}
 
-      {state.config.scoring && <WinValues />}
+      {state.config.scoring && <WinValues roles={state.config.roles} roleCards={state.config.roleCards} />}
     </div>
   );
 }

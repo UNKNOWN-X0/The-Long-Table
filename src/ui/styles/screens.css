@@ -320,6 +320,10 @@
 }
 
 /* What each way of winning pays. */
+.worth-heading { margin: 6px 0 0; font-size: 14px; font-weight: 750; color: var(--text-dim); }
+.worth-role { gap: 10px; align-items: center; }
+.worth-role > svg, .worth-role > .role-emoji { color: var(--accent-text); flex: none; }
+
 .worth {
   display: flex;
   flex-direction: column;
@@ -349,6 +353,11 @@
 /* The top row is the best a game can pay, so it reads as the prize. */
 .worth-row:first-child b {
   color: var(--accent-text);
+}
+
+/* Roles are not ranked by what they pay, so none of them is the prize. */
+.worth-row.worth-role:first-child b {
+  color: var(--text);
 }
 
 /* ------------------------------------------------------------------ *

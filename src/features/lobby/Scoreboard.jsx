@@ -2,7 +2,8 @@
  * The night so far, and what each way of winning pays.
  */
 
-import { WIN_POINTS } from '../../core/engine.js';
+import { WIN_REASONS, enabledRoles, pointsFor } from '../../core/engine.js';
+import { RoleFace, roleName } from '../roles/names.jsx';
 import { useT } from '../../i18n/index.jsx';
 import { Avatar } from '../../ui/primitives/Avatar.jsx';
 
@@ -58,10 +59,25 @@ export function Scoreboard({ players, scores = {}, gained = [], award = 1, onCle
  * Shown in the lobby while scoring is on, because a rule that changes how
  * people play has to be visible before they play — an imposter deciding
  * whether to call needs to know it is worth three.
+ *
+ * Under the plain endings, every role switched on for this game says how it
+ * wins and what that pays (#165): its own points for a role that wins alone,
+ * otherwise the side it scores with. A role that is not in the game is not
+ * listed, so the list grows as roles are added.
  */
-export function WinValues() {
+export function WinValues({ roles = [], roleCards = [] }) {
   const { t } = useT();
-  const rows = Object.entries(WIN_POINTS).sort((a, b) => b[1] - a[1]);
+  const rows = Object.entries(WIN_REASONS)
+    .map(([reason, spec]) => [reason, spec.points])
+    .sort((a, b) => b[1] - a[1]);
+  const inGame = enabledRoles(roles, roleCards);
+  const roleRow = (card) => {
+    const name = roleName(t, card.id, roleCards);
+    const ending = card.endsGameWhenVotedOut;
+    if (ending) return [t('score.worth.roleVotedOut', { name }), t('score.points', { count: pointsFor(ending.reason, roleCards) })];
+    if (card.turnsTo) return [t('score.worth.roleTurns', { name }), t('score.likeTheirSide')];
+    return [t(`score.worth.roleSide.${card.side}`, { name }), t(`score.likeSide.${card.side}`)];
+  };
   return (
     <div className="card stack tight">
       <h2 className="settings-group-title">{t('score.worth')}</h2>
@@ -73,6 +89,23 @@ export function WinValues() {
           </div>
         ))}
       </div>
+      {inGame.length > 0 && (
+        <>
+          <h3 className="worth-heading">{t('score.worthRoles')}</h3>
+          <div className="worth">
+            {inGame.map((card) => {
+              const [what, pays] = roleRow(card);
+              return (
+                <div className="worth-row worth-role" key={card.id}>
+                  <RoleFace id={card.id} cards={roleCards} size={18} />
+                  <span className="grow">{what}</span>
+                  <b>{pays}</b>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -168,9 +168,9 @@
     "semantic_hash": ""
   },
   "src/core/engine.js": {
-    "mtime": 1796072336.0958872,
-    "seen": 1796072858.9768598,
-    "ast_hash": "9d4b466a262e7f80cce79867b14486b6",
+    "mtime": 1796073821.9350655,
+    "seen": 1796074141.860536,
+    "ast_hash": "33f5ee7fd5fefbfa459d89ce9a7b418d",
     "semantic_hash": ""
   },
   "src/core/engine.test.js": {
@@ -354,10 +354,10 @@
     "semantic_hash": ""
   },
   "src/features/lobby/Scoreboard.jsx": {
-    "mtime": 1795688799.6025555,
-    "seen": 1795774108.3138938,
-    "ast_hash": "8ea24f738c838179d86c3ef3d7a5aac2",
-    "semantic_hash": "8ea24f738c838179d86c3ef3d7a5aac2"
+    "mtime": 1796073654.480164,
+    "seen": 1796074141.8605728,
+    "ast_hash": "87ec2afabe23616980eca8005d0ca7a1",
+    "semantic_hash": ""
   },
   "src/features/lobby/Settings.jsx": {
     "mtime": 1796049569.9867692,
@@ -510,8 +510,8 @@
     "semantic_hash": "4c0249eed6a8b7e8907a8686f263e1b6"
   },
   "src/features/round/RoleCard.jsx": {
-    "mtime": 1796072519.9047108,
-    "seen": 1796072858.976925,
+    "mtime": 1796073174.381494,
+    "seen": 1796074141.8606021,
     "ast_hash": "93aabf41a680a7db402f09411cb22d5b",
     "semantic_hash": ""
   },
@@ -564,9 +564,9 @@
     "semantic_hash": "d6b59d856add065def458650804a0940"
   },
   "src/i18n/dead.test.js": {
-    "mtime": 1796048455.127757,
-    "seen": 1796049263.3440819,
-    "ast_hash": "896bb426cc4017997cdae6f55f550792",
+    "mtime": 1796073654.4804032,
+    "seen": 1796074141.860615,
+    "ast_hash": "10b3045184ddbf2b0f005de8c81c9317",
     "semantic_hash": ""
   },
   "src/i18n/index.jsx": {
@@ -576,15 +576,15 @@
     "semantic_hash": "b30997083c1e0282003e501ec0b6e9a0"
   },
   "src/i18n/strings/de.js": {
-    "mtime": 1796072519.9057252,
-    "seen": 1796072858.976939,
-    "ast_hash": "c2e7cb30c70cbe6cf852f6794730aabc",
+    "mtime": 1796073654.4807851,
+    "seen": 1796074141.860616,
+    "ast_hash": "171839a5b66b8fb9a37c603e8a60da97",
     "semantic_hash": ""
   },
   "src/i18n/strings/en.js": {
-    "mtime": 1796072519.9089777,
-    "seen": 1796072858.97694,
-    "ast_hash": "977199eebfd2ea47e43276f12e62515e",
+    "mtime": 1796073654.4811924,
+    "seen": 1796074141.860617,
+    "ast_hash": "e1adb32533b6213eda57233414a30a2f",
     "semantic_hash": ""
   },
   "src/i18n/strings/index.js": {
@@ -594,9 +594,9 @@
     "semantic_hash": "52c5357bda9630b19ae1ec9857ed9ada"
   },
   "src/i18n/strings/th.js": {
-    "mtime": 1796072519.9116812,
-    "seen": 1796072858.976942,
-    "ast_hash": "ff492862f3740f071ea1e3e0eed50523",
+    "mtime": 1796073654.481921,
+    "seen": 1796074141.860619,
+    "ast_hash": "5bdf2175328fea219c234ce41791a25a",
     "semantic_hash": ""
   },
   "src/i18n/translate.js": {
@@ -624,10 +624,10 @@
     "semantic_hash": "98b6234df4edccdadf6481269d4a4652"
   },
   "src/modes/local/screens/Lobby.jsx": {
-    "mtime": 1795734191.7850177,
-    "seen": 1795774108.313972,
-    "ast_hash": "18e64f530335c835d971ca188b28803c",
-    "semantic_hash": "18e64f530335c835d971ca188b28803c"
+    "mtime": 1796073654.4821725,
+    "seen": 1796074141.8606231,
+    "ast_hash": "e845a9705343f099fd5bb3f1ccd43d6a",
+    "semantic_hash": ""
   },
   "src/modes/local/screens/Resume.jsx": {
     "mtime": 1795655430.895193,
@@ -702,10 +702,10 @@
     "semantic_hash": "a10f6aebc03ee9ca706447678c15eeb7"
   },
   "src/modes/online/screens/Lobby.jsx": {
-    "mtime": 1795734191.785277,
-    "seen": 1795774108.313986,
-    "ast_hash": "2495b5182675dad63531305a12b77930",
-    "semantic_hash": "2495b5182675dad63531305a12b77930"
+    "mtime": 1796073654.4823923,
+    "seen": 1796074141.860636,
+    "ast_hash": "19cf50f947eb6285ff9f98163963efc0",
+    "semantic_hash": ""
   },
   "src/modes/online/screens/Reveal.jsx": {
     "mtime": 1792491718.0,
@@ -960,9 +960,9 @@
     "semantic_hash": "0e7784f3bd72bb2ad408d376f68a758d"
   },
   "CHANGELOG.md": {
-    "mtime": 1796072599.5343204,
-    "seen": 1796072858.977021,
-    "ast_hash": "8ce4eea080423c9f42d8afb7799fc1ce",
+    "mtime": 1796073887.6257112,
+    "seen": 1796074141.860699,
+    "ast_hash": "cc89e5da224761bcf467319ce3fbf662",
     "semantic_hash": ""
   },
   "PLAYTEST.md": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": "72bee1c016b8581cf4f1ffb6735b2bc1"
   },
   "DESIGN.md": {
-    "mtime": 1796072599.5333614,
-    "seen": 1796072858.977023,
-    "ast_hash": "8c15eb0fb40f63cc687fe56d86a6bee5",
+    "mtime": 1796073887.624954,
+    "seen": 1796074141.8607008,
+    "ast_hash": "4d584a6db315e26eaf1709ac11676458",
     "semantic_hash": ""
   },
   "PRODUCT.md": {
@@ -1098,8 +1098,8 @@
     "semantic_hash": "cc75bbdec97f5b428ae3392162f67757"
   },
   "NOTICE.md": {
-    "mtime": 1796072585.183547,
-    "seen": 1796072858.977025,
+    "mtime": 1796073174.3573067,
+    "seen": 1796074141.860703,
     "ast_hash": "10423224191956fbe2d55cb919f2c171",
     "semantic_hash": ""
   },
@@ -1434,14 +1434,14 @@
     "semantic_hash": ""
   },
   "src/core/roles/card.js": {
-    "mtime": 1796072519.903946,
-    "seen": 1796072858.976866,
+    "mtime": 1796073174.38028,
+    "seen": 1796074141.860544,
     "ast_hash": "80899a2fd9950e1648d9751d5fafd8f2",
     "semantic_hash": ""
   },
   "src/core/roles/card.test.js": {
-    "mtime": 1796072519.9041116,
-    "seen": 1796072858.976867,
+    "mtime": 1796073174.380477,
+    "seen": 1796074141.860545,
     "ast_hash": "d21aff8f247a40bd390a8c712654a958",
     "semantic_hash": ""
   },
@@ -1452,8 +1452,8 @@
     "semantic_hash": ""
   },
   "src/features/roles/RoleLibrary.jsx": {
-    "mtime": 1796072585.1830823,
-    "seen": 1796072858.976918,
+    "mtime": 1796073174.3810318,
+    "seen": 1796074141.860595,
     "ast_hash": "a7d1b104d3e83ec7430d14cc412813d1",
     "semantic_hash": ""
   },
@@ -1464,8 +1464,8 @@
     "semantic_hash": ""
   },
   "src/features/roles/names.jsx": {
-    "mtime": 1796072519.904519,
-    "seen": 1796072858.976919,
+    "mtime": 1796073174.3812206,
+    "seen": 1796074141.860596,
     "ast_hash": "1a42ce26a3c9d2ad52e008264a7b77f1",
     "semantic_hash": ""
   },
@@ -1488,8 +1488,8 @@
     "semantic_hash": ""
   },
   "src/content/roles/community-role.js": {
-    "mtime": 1796072519.9028943,
-    "seen": 1796072858.976834,
+    "mtime": 1796073174.3782156,
+    "seen": 1796074141.8605099,
     "ast_hash": "4739b515158bb05be406110d8a853a4a",
     "semantic_hash": ""
   },
@@ -1500,45 +1500,51 @@
     "semantic_hash": ""
   },
   "src/content/roles/community.test.js": {
-    "mtime": 1796072519.9030597,
-    "seen": 1796072858.9768362,
+    "mtime": 1796073174.378541,
+    "seen": 1796074141.860512,
     "ast_hash": "6170ba7f37d3e102c273611ad3e8155b",
     "semantic_hash": ""
   },
   "src/content/roles/community/README.md": {
-    "mtime": 1796072519.9032233,
-    "seen": 1796072858.977032,
+    "mtime": 1796073174.379043,
+    "seen": 1796074141.86071,
     "ast_hash": "785b61f824c22405afaad53078d8461f",
     "semantic_hash": ""
   },
   "src/content/roles/community/defector.json": {
-    "mtime": 1796072519.9033885,
-    "seen": 1796072858.9768372,
+    "mtime": 1796073174.3795736,
+    "seen": 1796074141.860513,
     "ast_hash": "c760e0d955d494c3943c8bb6b6a57b82",
     "semantic_hash": ""
   },
   "src/content/roles/community/pretender.json": {
-    "mtime": 1796072519.9035602,
-    "seen": 1796072858.9768379,
+    "mtime": 1796073174.379779,
+    "seen": 1796074141.8605142,
     "ast_hash": "51d59a1fff2e743896437daa7f370864",
     "semantic_hash": ""
   },
   "src/content/roles/community/turncoat.json": {
-    "mtime": 1796072519.9037354,
-    "seen": 1796072858.9768388,
+    "mtime": 1796073174.3800008,
+    "seen": 1796074141.860515,
     "ast_hash": "0487ea389aaab36c083c6058416703f7",
     "semantic_hash": ""
   },
   "src/core/roles/icons.js": {
-    "mtime": 1796072585.182814,
-    "seen": 1796072858.976869,
+    "mtime": 1796073174.3806913,
+    "seen": 1796074141.860546,
     "ast_hash": "0f124d51477a1898104f05618e52e103",
     "semantic_hash": ""
   },
   "src/ui/icons/roleIcons.jsx": {
-    "mtime": 1796072585.182618,
-    "seen": 1796072858.976992,
+    "mtime": 1796073174.384903,
+    "seen": 1796074141.8606699,
     "ast_hash": "952337005b69c120017d32b1a08e1fa9",
+    "semantic_hash": ""
+  },
+  "src/core/exports.test.js": {
+    "mtime": 1796073821.45648,
+    "seen": 1796074141.860539,
+    "ast_hash": "456d545f82a1c88d131d5299b5477102",
     "semantic_hash": ""
   },
   "package-lock.json": {
