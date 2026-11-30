@@ -119,29 +119,55 @@ input[type='search']::-webkit-search-cancel-button {
   color: var(--text-faint);
 }
 
-/* A custom pack and its pencil are one thing, not two entries. */
+/* A custom pack and its pencil are one thing, not two entries, and together
+   they fill their row of the grid: the pack shrinks, the pencil keeps its
+   width. As an inline pair it took its own width and pushed the pencil out
+   into the next column on a phone. */
 .pack-pair {
-  display: inline-flex;
+  display: flex;
   align-items: stretch;
+  min-width: 0;
+  /* A whole row of the grid: beside a 40px pencil, half a phone's width left
+     too little for a name like "Astronomy" and its tick. */
+  grid-column: 1 / -1;
 }
 
 .pack-pair .pack {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
   border-right: 0;
 }
 
 .pack-edit {
+  flex: none;
   display: grid;
   place-items: center;
-  padding: 0 10px;
-  min-width: 38px;
+  width: 40px;
+  padding: 0;
   border: 1px solid var(--line);
   border-left: 0;
-  border-radius: 0 999px 999px 0;
+  border-radius: 0 var(--radius) var(--radius) 0;
   background: var(--bg-soft);
   color: var(--text-faint);
   cursor: pointer;
+}
+
+/* Chosen, the pencil wears its pack's dashed gold edge, so the pair reads as one tile. */
+.pack-pair:has(.pack[aria-pressed='true']) .pack-edit {
+  border-color: var(--accent-text);
+  border-style: dashed;
+}
+
+/* The 18+ mark sits inside the name and wraps under it when space runs out,
+   instead of taking the name's width. */
+.pack-name .pack-adult {
+  display: inline-block;
+  margin: 2px 0 0 6px;
+  padding: 1px 7px;
+  font-size: 11px;
 }
 
 .pack-edit:hover {

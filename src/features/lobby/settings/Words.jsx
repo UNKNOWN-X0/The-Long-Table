@@ -71,8 +71,10 @@ export function Packs({ t, config, onChange, disabled, seats, cap, blind, wordLa
                 onClick={() => togglePack(pack.id)}
               >
                 <PackFace pack={pack} size={16} />
-                <span className="pack-name">{pack.name}</span>
-                {pack.adult && <AdultBadge />}
+                <span className="pack-name">
+                  {pack.name}
+                  {pack.adult && <AdultBadge />}
+                </span>
                 <span className="choice-check" aria-hidden="true">{(allPacks || packIds.includes(pack.id)) && <CheckIcon size={14} />}</span>
               </button>
               {onEditPack && (
@@ -95,8 +97,10 @@ export function Packs({ t, config, onChange, disabled, seats, cap, blind, wordLa
               onClick={() => togglePack(pack.id)}
             >
               <PackFace pack={pack} size={16} />
-              <span className="pack-name">{pack.name}</span>
-                {pack.adult && <AdultBadge />}
+              <span className="pack-name">
+                  {pack.name}
+                  {pack.adult && <AdultBadge />}
+                </span>
               <span className="choice-check" aria-hidden="true">{(allPacks || packIds.includes(pack.id)) && <CheckIcon size={14} />}</span>
             </button>
           ),
