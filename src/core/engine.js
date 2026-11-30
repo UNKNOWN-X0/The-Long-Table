@@ -520,9 +520,17 @@ function finish(state, result) {
     });
 
   const award = pointsFor(result.reason, state.config.roleCards);
+  // A role's card can add a bonus on top of its side's win (#166); one that
+  // turns earns it only if the game ended after it turned.
+  const bonus = {};
+  for (const id of winners) {
+    const spec = roleSpec(roleOf(ended, id), state.config.roleCards);
+    if (spec?.bonus && (!spec.turnsTo || state.round > spec.turnsAfter)) bonus[id] = spec.bonus;
+  }
   const scores = { ...state.scores };
-  for (const id of winners) scores[id] = (scores[id] || 0) + award;
-  return { ...ended, scores, lastWinners: winners, lastAward: award };
+  for (const id of winners) scores[id] = (scores[id] || 0) + award + (bonus[id] ?? 0);
+  const { lastBonus: _previous, ...fresh } = ended; // never the last game's bonus
+  return { ...fresh, scores, lastWinners: winners, lastAward: award, ...(Object.keys(bonus).length ? { lastBonus: bonus } : {}) };
 }
 
 /** Who has won, or another round. */

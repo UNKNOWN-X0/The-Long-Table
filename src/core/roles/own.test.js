@@ -117,3 +117,51 @@ test('a misleading role is shown the Detective\'s card, with an imposter as the 
   assert.ok(trusted && state.imposterIds.includes(trusted.id), 'the name it trusts is an imposter');
   assert.equal(state.roles[id], pretender.id, 'while the table knows the truth at the end');
 });
+
+test('a role\'s bonus is paid on top of its side\'s win, and a turning role earns it only after it turns', async () => {
+  const { reduce: step } = await import('../engine.js');
+  const lookoutPlus = { id: 'own-plus-1', name: 'Lookout', emoji: '🔭', side: 'crew', bonus: 2 };
+  assert.deepEqual(ownCardProblems(lookoutPlus), []);
+  assert.ok(ownCardProblems({ ...lookoutPlus, bonus: 4 }).includes('bonus'), 'at most 3');
+  assert.ok(ownCardProblems({ ...loner, bonus: 1 }).includes('bonus'), 'a role that plays alone has its own points');
+
+  // The crew catches the imposter: the lookout is paid the win plus 2.
+  let state = table({ roles: [lookoutPlus.id], roleCards: [lookoutPlus] });
+  const lookout = Object.keys(state.roles).find((p) => state.roles[p] === lookoutPlus.id);
+  for (const p of state.players) state = step(state, { type: 'MARK_REVEALED', playerId: p.id });
+  state = step(state, { type: 'FORCE_VOTE' });
+  state = step(state, { type: 'DECLARE_ELIMINATION', playerId: state.imposterIds[0] });
+  state = step(state, { type: 'CONTINUE' });
+  if (state.phase === PHASE.STEAL) state = step(state, { type: 'STEAL_GUESS', text: 'certainly not the word' });
+  assert.equal(state.phase, PHASE.GAME_OVER);
+  assert.equal(state.result.winner, 'crew');
+  assert.deepEqual(state.lastBonus, { [lookout]: 2 });
+  assert.equal(state.scores[lookout], state.lastAward + 2);
+  const plain = state.lastWinners.find((id) => id !== lookout);
+  assert.equal(state.scores[plain], state.lastAward, 'everyone else is paid the win alone');
+
+  // The next game has no bonus: the last one's must not linger.
+  state = step(state, { type: 'PLAY_AGAIN' });
+  state = step({ ...state, config: { ...state.config, roles: [], roleCards: undefined } }, { type: 'START_GAME', seed: 5 });
+  for (const p of state.players) state = step(state, { type: 'MARK_REVEALED', playerId: p.id });
+  state = step(state, { type: 'FORCE_VOTE' });
+  state = step(state, { type: 'DECLARE_ELIMINATION', playerId: state.imposterIds[0] });
+  state = step(state, { type: 'CONTINUE' });
+  if (state.phase === PHASE.STEAL) state = step(state, { type: 'STEAL_GUESS', text: 'certainly not the word' });
+  assert.equal(state.lastBonus, undefined);
+});
+
+test('a turncoat that has not turned yet gets no bonus, even on the winning side', async () => {
+  const { reduce: step } = await import('../engine.js');
+  const turncoat = { id: 'own-turnb-1', name: 'Turncoat', emoji: '🔄', side: 'crew', turnsTo: 'imposters', turnsAfter: 2, bonus: 1 };
+  let state = table({ roles: [turncoat.id], roleCards: [turncoat] });
+  const id = Object.keys(state.roles).find((p) => state.roles[p] === turncoat.id);
+  for (const p of state.players) state = step(state, { type: 'MARK_REVEALED', playerId: p.id });
+  state = step(state, { type: 'FORCE_VOTE' });
+  state = step(state, { type: 'DECLARE_ELIMINATION', playerId: state.imposterIds[0] });
+  state = step(state, { type: 'CONTINUE' });
+  if (state.phase === PHASE.STEAL) state = step(state, { type: 'STEAL_GUESS', text: 'certainly not the word' });
+  assert.equal(state.result.winner, 'crew', 'caught in round 1');
+  assert.ok(state.lastWinners.includes(id), 'still crew, so it wins with them');
+  assert.equal(state.lastBonus, undefined, 'but it never turned, so no bonus');
+});

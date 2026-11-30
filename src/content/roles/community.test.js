@@ -14,7 +14,7 @@ import { ownBalanceProblems } from '../../core/roles/balance.mjs';
 import '../../testing/ready.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), 'community');
-const KEYS = new Set(['name', 'emoji', 'tip', 'by', 'side', 'reveals', 'points', 'turnsTo', 'turnsAfter', 'icon']);
+const KEYS = new Set(['name', 'emoji', 'tip', 'by', 'side', 'reveals', 'points', 'turnsTo', 'turnsAfter', 'icon', 'bonus']);
 const files = () => (existsSync(root) ? readdirSync(root).filter((f) => f.endsWith('.json')) : []);
 
 test('every community role reads as a fair role, with nothing extra', () => {

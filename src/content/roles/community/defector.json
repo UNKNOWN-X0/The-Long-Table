@@ -6,5 +6,6 @@
   "side": "imposters",
   "reveals": "imposters",
   "turnsTo": "crew",
-  "turnsAfter": 2
+  "turnsAfter": 2,
+  "bonus": 2
 }

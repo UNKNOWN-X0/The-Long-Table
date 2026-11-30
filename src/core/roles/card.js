@@ -15,6 +15,9 @@
  *              'misleading' a crew role whose card looks exactly like the
  *                           Detective's, but the "innocent" name it is
  *                           shown is an imposter's
+ *   bonus    optional, 1 to 3: extra points on top of its side's win for a
+ *            crew or imposters role among the winners; a role that turns
+ *            gets it only if the game ended after it turned
  *   turnsTo, turnsAfter  optional, together: a crew or imposters role that
  *            plays for `turnsTo` from round `turnsAfter + 1` (1 to 5); once
  *            it turns to the imposters it is told who they are
@@ -38,7 +41,8 @@ export const SIDES = ['crew', 'imposters', 'nobody'];
 export const REVEALS = ['cleared', 'imposters', 'misleading'];
 export const MAX_ROLE_POINTS = 5;
 
-const KEYS = new Set(['id', 'side', 'reveals', 'countsWhenCatching', 'endsGameWhenVotedOut', 'score', 'name', 'emoji', 'tip', 'turnsTo', 'turnsAfter', 'icon']);
+const KEYS = new Set(['id', 'side', 'reveals', 'countsWhenCatching', 'endsGameWhenVotedOut', 'score', 'name', 'emoji', 'tip', 'turnsTo', 'turnsAfter', 'icon', 'bonus']);
+export const MAX_BONUS = 3;
 export const MAX_TURN_AFTER = 5;
 const ID = /^[a-z][a-z0-9-]{1,23}$/;
 const isPoints = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_ROLE_POINTS;
@@ -58,6 +62,7 @@ export function cardProblems(card) {
     problems.push('countsWhenCatching');
   }
   if (card.icon !== undefined && !ROLE_ICON_NAMES.includes(card.icon)) problems.push('icon');
+  if (card.bonus !== undefined && (!Number.isInteger(card.bonus) || card.bonus < 1 || card.bonus > MAX_BONUS || card.side === 'nobody')) problems.push('bonus');
   if (card.reveals === 'misleading' && card.side !== 'crew') problems.push('misleadingNeedsCrew');
   if (card.turnsTo !== undefined || card.turnsAfter !== undefined) {
     const turns = ['crew', 'imposters'].includes(card.turnsTo) && card.turnsTo !== card.side && card.side !== 'nobody';
@@ -117,6 +122,7 @@ export function normaliseOwnCard(raw) {
   if (tip) card.tip = tip;
   if (raw.reveals !== undefined) card.reveals = raw.reveals;
   if (typeof raw.countsWhenCatching === 'boolean') card.countsWhenCatching = raw.countsWhenCatching;
+  if (raw.bonus !== undefined) card.bonus = raw.bonus;
   if (raw.turnsTo !== undefined) card.turnsTo = raw.turnsTo;
   if (raw.turnsAfter !== undefined) card.turnsAfter = raw.turnsAfter;
   if (raw.endsGameWhenVotedOut) {
