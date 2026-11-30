@@ -22,6 +22,7 @@ export function roleFileFor(card, by) {
   return {
     name: card.name,
     emoji: card.emoji,
+    ...(card.icon ? { icon: card.icon } : {}),
     ...(card.tip ? { tip: card.tip } : {}),
     ...(by ? { by } : {}),
     side: card.side,
@@ -39,6 +40,7 @@ export function readCommunityRole(data, slug) {
     id,
     name: data.name,
     emoji: data.emoji,
+    icon: data.icon,
     tip: data.tip,
     side: data.side,
     ...(data.reveals ? { reveals: data.reveals } : {}),

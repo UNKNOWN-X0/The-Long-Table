@@ -5,5 +5,5 @@
 # re-bless it with:  node tools/fingerprint.mjs --write
 #
 # blessed at v1.30.0, 2026-11-20 (party-hub and release-note strings only; no word or outcome changed)
-lines  24883
-sha256 f87bebfd716e82545eeb34831b7abd494ad692508a3af4979e38ff55a90563bf
+lines  24886
+sha256 f96e2eb4c2cc65baef699bfd5bbbdec05d973c06c6cc623e7cd441aab2b78c5d

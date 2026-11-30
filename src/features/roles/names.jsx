@@ -7,6 +7,7 @@
 import { roleSpec } from '../../core/engine.js';
 import { OWN_PREFIX } from '../../core/roles/card.js';
 import { RoleGlyph } from '../../ui/primitives/RoleGlyph.jsx';
+import { ROLE_ICONS } from '../../ui/icons/roleIcons.jsx';
 
 export const isOwnRole = (id) => String(id ?? '').startsWith(OWN_PREFIX);
 
@@ -20,6 +21,8 @@ export function roleName(t, id, cards) {
 export function RoleFace({ id, cards, size = 15 }) {
   const card = isOwnRole(id) ? roleSpec(id, cards) : null;
   if (!card) return <RoleGlyph role={id} size={size} />;
+  const Drawn = ROLE_ICONS[card.icon];
+  if (Drawn) return <Drawn size={size} />;
   return (
     <span className="role-emoji" style={{ fontSize: Math.round(size * 0.95) }} aria-hidden="true">
       {card.emoji}

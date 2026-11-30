@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Writing a role, pick its face from a bar of emoji or a bar of icons instead of typing one. The Turncoat, Pretender and Defector now show icons (repeat arrows, glasses, a white flag).
 - Three community roles: the **Turncoat** helps the crew for two rounds, then plays for the imposters and learns who they are; the **Pretender** is told they are the Detective, but the name they trust is an imposter's; the **Defector** covers for the imposters for two rounds, then turns on them.
 - Write your own roles. In the role library, **Write a role** lets you pick a side, what their card shows and, for a role that plays alone, what being voted out pays; a few hundred quick games check it is fair before it is saved. Your roles stay on your phone, can be sent to anybody as a code, and play in rooms too. Roles shared with everyone show up under **From the community**.
 - A role library in Imposter's settings. Special roles opens a shelf of every role; tap one to read its side, what its card shows, how it wins and what it scores, then switch it on for this game.

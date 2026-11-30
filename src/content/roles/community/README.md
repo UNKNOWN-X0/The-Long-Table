@@ -15,6 +15,8 @@ Roles players shared for everybody (#153). Each one is a file at
 }
 ```
 
+- `icon` is optional: a Lucide icon name from `src/core/roles/icons.js`
+  (such as `ghost` or `repeat`), shown instead of the emoji.
 - `side` is `crew`, `imposters` or `nobody` (plays alone).
 - `reveals` is optional: `cleared` (one player who is not an imposter) or
   `imposters` (who the imposters are). Leave it out for the word alone.

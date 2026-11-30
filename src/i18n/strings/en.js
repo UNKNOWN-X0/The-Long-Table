@@ -128,6 +128,7 @@ export default {
   'roles.name': 'Name',
   'roles.namePlaceholder': 'Name, like Night Owl',
   'roles.emoji': 'Emoji',
+  'roles.icon': 'Or an icon',
   'roles.tip': 'What they should know',
   'roles.tipPlaceholder': 'A line for their card (optional)',
   'roles.save': 'Check balance and save',

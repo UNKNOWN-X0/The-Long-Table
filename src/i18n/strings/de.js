@@ -128,6 +128,7 @@ export default {
   'roles.name': 'Name',
   'roles.namePlaceholder': 'Name, z. B. Nachteule',
   'roles.emoji': 'Emoji',
+  'roles.icon': 'Oder ein Symbol',
   'roles.tip': 'Was sie wissen sollten',
   'roles.tipPlaceholder': 'Eine Zeile für ihre Karte (optional)',
   'roles.save': 'Balance prüfen und speichern',

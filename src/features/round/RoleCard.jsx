@@ -12,6 +12,7 @@ import { HoldCard } from '../../ui/primitives/HoldCard.jsx';
 import { Rich } from '../../ui/primitives/Rich.jsx';
 import { Avatar } from '../../ui/primitives/Avatar.jsx';
 import { ROLE_FACE } from '../../ui/primitives/RoleGlyph.jsx';
+import { ROLE_ICONS } from '../../ui/icons/roleIcons.jsx';
 
 /** A table's own role takes its colour from its side, like the built-in ones. */
 const OWN_TONE = { crew: 'crew', imposters: 'imposter', nobody: 'wild' };
@@ -26,7 +27,11 @@ export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks 
   const blind = view.role === 'unknown';
   const own = view.roleCard; // a table's own role (#153)
   const face = own
-    ? { icon: ({ size }) => <span className="role-emoji" style={{ fontSize: size }}>{own.emoji}</span>, label: null, tone: OWN_TONE[own.side] }
+    ? {
+        icon: ROLE_ICONS[own.icon] ?? (({ size }) => <span className="role-emoji" style={{ fontSize: size }}>{own.emoji}</span>),
+        label: null,
+        tone: OWN_TONE[own.side],
+      }
     : ROLE_FACE[view.role] ?? ROLE_FACE[ROLE.CREW];
   const tone = blind ? 'neutral' : face.tone;
 
