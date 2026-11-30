@@ -7,7 +7,10 @@
  * file rather than private to the reducer.
  */
 
-import { ROLE, winsWithImposters } from './roles/index.js';
+import { ROLE, ROLES, winsWithImposters } from './roles/index.js';
+
+/** What a misleading role's card shows itself as: the built-in role told a cleared name. */
+const POSES_AS = ROLES.find((r) => r.reveals === 'cleared')?.id;
 import { publicImposterCount } from './rules.js';
 import { tally } from './engine.js';
 import { PHASE } from './phases.js';
@@ -33,7 +36,7 @@ export const roleOf = (state, id) =>
  * being taken over.
  */
 export const isImposterSide = (state, id) =>
-  isImposter(state, id) || winsWithImposters(roleOf(state, id), state.config?.roleCards);
+  isImposter(state, id) || winsWithImposters(roleOf(state, id), state.config?.roleCards, state.round);
 /**
  * Whether this player is on the side that won the finished game: what the
  * end screen lifts (#111). Unlike who gets points, being voted out earlier
@@ -102,10 +105,15 @@ export function viewFor(state, playerId) {
   const nameOf = (id) => playerById(state, id)?.name ?? null;
   // A table's own role (#153) has no strings in src/i18n, so its public card
   // (name, emoji, what it does) comes along. Built-in roles add nothing.
-  const own = !blind && String(role ?? '').startsWith('own-') ? roleSpec(role, state.config?.roleCards) : null;
+  const card = !blind && String(role ?? '').startsWith('own-') ? roleSpec(role, state.config?.roleCards) : null;
+  // A misleading role is told it is the Detective, with an imposter's name
+  // as the one it can trust: its own card must not give it away.
+  const poses = card?.reveals === 'misleading';
+  const own = poses ? null : card;
+  const turned = Boolean(own?.turnsTo) && state.round > own.turnsAfter;
   return {
-    role: blind ? 'unknown' : role,
-    ...(own ? { roleCard: own } : {}),
+    role: blind ? 'unknown' : poses ? POSES_AS : role,
+    ...(own ? { roleCard: own, ...(own.turnsTo ? { turned } : {}) } : {}),
     // On 'blank' and 'hint' the decoy was never dealt in the first place, so
     // there is nothing here to leak.
     word: imposter ? state.imposterWord : state.secretWord,
@@ -127,11 +135,13 @@ export function viewFor(state, playerId) {
     // detective is not told it is the only one they get.
     // A role that was dealt a name is shown it; the rules do not know which
     // role that is, only that it said so.
-    cleared: !blind && roleSpec(role, state.config?.roleCards)?.reveals === 'cleared' ? nameOf(state.clearedId) : null,
+    cleared: poses
+      ? nameOf(state.misleadingId)
+      : !blind && roleSpec(role, state.config?.roleCards)?.reveals === 'cleared' ? nameOf(state.clearedId) : null,
     // The sidekick is told who to protect. They are not told the word the
     // imposter is missing, because they already have the real one.
     knownImposters:
-      !blind && roleSpec(role, state.config?.roleCards)?.reveals === 'imposters'
+      !blind && (roleSpec(role, state.config?.roleCards)?.reveals === 'imposters' || (turned && own.turnsTo === 'imposters'))
         ? state.imposterIds.map((id) => nameOf(id))
         : [],
   };

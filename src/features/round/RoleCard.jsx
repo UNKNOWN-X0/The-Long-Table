@@ -104,7 +104,16 @@ export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks 
         </div>
       )}
 
-      {(view.role === ROLE.SIDEKICK || own?.reveals === 'imposters') && view.knownImposters?.length > 0 && (
+      {own?.turnsTo && (
+        <div className="banner" style={{ marginTop: 10 }}>
+          {view.turned
+            ? own.turnsTo === 'imposters' ? t('role.turnedImposters') : t('role.turnedCrew')
+            : own.turnsTo === 'imposters'
+              ? t('role.turnsToImposters', { round: own.turnsAfter + 1 })
+              : t('role.turnsToCrew', { round: own.turnsAfter + 1 })}
+        </div>
+      )}
+      {(view.role === ROLE.SIDEKICK || own?.reveals === 'imposters' || own?.turnsTo === 'imposters') && view.knownImposters?.length > 0 && (
         <div className="banner" style={{ marginTop: 10 }}>
           <Rich
             text={t('role.sidekickKnows', {

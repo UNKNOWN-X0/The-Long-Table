@@ -160,7 +160,7 @@ export function dealRoles(enabled, candidates, rng, imposterCount = 0, cards = [
   let crew = candidates.length;
   for (const role of enabledRoles(enabled, cards)) {
     if (pool.length - 1 < PLAIN_CREW_FLOOR) break;
-    const ally = role.side === 'imposters';
+    const ally = role.side === 'imposters' || role.turnsTo === 'imposters';
     // The cap in `maxImpostersFor` already leaves room for the allies a
     // table has enabled, but it cannot go below one imposter — so at four
     // players one imposter plus a sidekick is still two against two, which

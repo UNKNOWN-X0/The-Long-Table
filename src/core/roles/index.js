@@ -40,8 +40,18 @@ const BY_ID = new Map(ROLES.map((role) => [role.id, role]));
  */
 export const roleSpec = (id, cards) => BY_ID.get(id) ?? cards?.find((card) => card.id === id) ?? null;
 
-/** Does this role win with the imposters? */
-export const winsWithImposters = (id, cards) => roleSpec(id, cards)?.side === 'imposters';
+/** Which side a role plays for in this round: a role that turns has two. */
+export const sideOf = (card, round = 0) =>
+  card?.turnsTo && round > card.turnsAfter ? card.turnsTo : card?.side;
+
+/** Does this role win with the imposters (in this round, for one that turns)? */
+export const winsWithImposters = (id, cards, round = 0) => sideOf(roleSpec(id, cards), round) === 'imposters';
+
+/** Could this role ever play for the imposters? What the seat cap must allow for. */
+export const everWithImposters = (id, cards) => {
+  const card = roleSpec(id, cards);
+  return card?.side === 'imposters' || card?.turnsTo === 'imposters';
+};
 
 /** Does voting this role out end the game, and how? */
 export const endingFor = (id, cards) => roleSpec(id, cards)?.endsGameWhenVotedOut ?? null;

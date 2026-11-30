@@ -78,3 +78,42 @@ test('the balance check judges an own card: fair passes, lopsided is explained',
   assert.ok(problems.some((p) => /wins alone in \d+% of games/.test(p)), problems.join('\n'));
   assert.ok(problems.some((p) => /points a game/.test(p)), problems.join('\n'));
 });
+
+test('a role that turns plays for its first side, then switches and is told who the imposters are', async () => {
+  const { isImposterSide, viewFor } = await import('../select.js');
+  const { maxImpostersFor } = await import('../rules.js');
+  const turncoat = { id: 'own-turn-1', name: 'Turncoat', emoji: '🔄', side: 'crew', turnsTo: 'imposters', turnsAfter: 2 };
+  assert.deepEqual(ownCardProblems(turncoat), []);
+  assert.ok(ownCardProblems({ ...turncoat, turnsTo: 'crew' }).includes('turns'), 'it must turn to the other side');
+  assert.ok(ownCardProblems({ ...turncoat, turnsAfter: 9 }).includes('turns'));
+  assert.equal(maxImpostersFor(9, [turncoat.id], [turncoat]), maxImpostersFor(9, ['sidekick']), 'it costs a seat, like an ally');
+
+  const state = table({ roles: [turncoat.id], roleCards: [turncoat] });
+  const id = Object.keys(state.roles).find((p) => state.roles[p] === turncoat.id);
+  assert.ok(id, 'dealt');
+  for (const round of [1, 2]) {
+    const now = { ...state, round };
+    assert.equal(isImposterSide(now, id), false, `crew in round ${round}`);
+    assert.equal(viewFor(now, id).turned, false);
+    assert.deepEqual(viewFor(now, id).knownImposters, []);
+  }
+  const later = { ...state, round: 3 };
+  assert.equal(isImposterSide(later, id), true, 'an imposter from round 3');
+  assert.equal(viewFor(later, id).turned, true);
+  assert.equal(viewFor(later, id).knownImposters.length, state.imposterIds.length, 'and told who they are');
+});
+
+test('a misleading role is shown the Detective\'s card, with an imposter as the name it trusts', async () => {
+  const { viewFor } = await import('../select.js');
+  const pretender = { id: 'own-pretend-1', name: 'Pretender', emoji: '🎭', side: 'crew', reveals: 'misleading' };
+  assert.deepEqual(ownCardProblems(pretender), []);
+  assert.ok(ownCardProblems({ ...pretender, side: 'imposters' }).includes('misleadingNeedsCrew'));
+  const state = table({ roles: [pretender.id], roleCards: [pretender] });
+  const id = Object.keys(state.roles).find((p) => state.roles[p] === pretender.id);
+  const view = viewFor(state, id);
+  assert.equal(view.role, 'detective', 'it believes it is the Detective');
+  assert.equal(view.roleCard, undefined, 'and nothing on its card says otherwise');
+  const trusted = state.players.find((p) => p.name === view.cleared);
+  assert.ok(trusted && state.imposterIds.includes(trusted.id), 'the name it trusts is an imposter');
+  assert.equal(state.roles[id], pretender.id, 'while the table knows the truth at the end');
+});

@@ -1,0 +1,9 @@
+{
+  "name": "Defector",
+  "emoji": "🕊️",
+  "tip": "Knows the imposters and covers for them for two rounds, then turns on them.",
+  "side": "imposters",
+  "reveals": "imposters",
+  "turnsTo": "crew",
+  "turnsAfter": 2
+}
