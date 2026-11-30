@@ -1,7 +1,9 @@
 # Graph Report - The-Long-Table  (2026-11-30)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 251 files · ~211,265 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 25 file(s) not represented in the graph (top: .css 15, (none) 3, .bat 1)
 
 ## Summary
 - 1558 nodes · 4406 edges · 63 communities (58 shown, 5 thin omitted)
@@ -9,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `07d46b10`
+- Built from commit: `1c330092`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -354,16 +356,16 @@ Nodes (23): ErrorBoundary, ErrorScreen(), FailureNotice(), breadcrumbs, currentS
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Invariants` connect `Invariants` to `Product Context`, `Custom Pack Codes`, `createGame`, `Agent Instructions`, `README`, `Release History`, `Dealing, Errors and Randomness`?**
-  _High betweenness centrality (0.144) - this node is a cross-community bridge._
+  _High betweenness centrality (0.142) - this node is a cross-community bridge._
 - **What connects `1.0.0 first working game`, `1.13.0 light/dark and themes`, `1.1.0 three languages and hold-to-reveal` to the rest of the system?**
   _27 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Release History` be split into smaller, more focused modules?**
   _Cohesion score 0.09666666666666666 - nodes in this community are weakly interconnected._
 - **Why does `validatePack()` connect `Custom Pack Codes` to `Invariants`, `Dealing, Errors and Randomness`, `App Shell, Storage and Room Client`, `Word Loading`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Should `Room and Ending Browser Sweeps` be split into smaller, more focused modules?**
   _Cohesion score 0.07301587301587302 - nodes in this community are weakly interconnected._
 - **Why does `normaliseConfig()` connect `Dealing, Errors and Randomness` to `Presets`, `step`, `Custom Pack Codes`, `Own Role Tests`, `Invariants`, `createGame`, `Word Loading`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `Room Server` be split into smaller, more focused modules?**
   _Cohesion score 0.06692242114236999 - nodes in this community are weakly interconnected._
