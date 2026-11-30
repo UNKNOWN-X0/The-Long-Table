@@ -8,6 +8,17 @@ rem
 setlocal
 cd /d "%~dp0"
 
+rem  A .bat cannot have an icon, so the first run makes a shortcut beside it,
+rem  "The Long Table", with the game's icon (assets\icon.ico). Double-click
+rem  that from then on, or pin it to Start. If this fails, nothing else does.
+if not exist "%~dp0The Long Table.lnk" if exist "%~dp0assets\icon.ico" (
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut('%~dp0The Long Table.lnk'); $s.TargetPath = '%~f0'; $s.WorkingDirectory = '%~dp0'; $s.IconLocation = '%~dp0assets\icon.ico'; $s.Save()" >nul 2>nul
+  if exist "%~dp0The Long Table.lnk" (
+    echo.
+    echo   Made a shortcut with the game's icon: "The Long Table", next to this file.
+  )
+)
+
 where node >nul 2>nul
 if errorlevel 1 (
   echo.

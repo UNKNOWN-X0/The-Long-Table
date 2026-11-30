@@ -24,3 +24,7 @@ graphify-out/cache/
 graphify-out/cost.json
 graphify-out/.graphify_*
 !graphify-out/.graphify_labels.json
+
+# The Windows shortcut "Play The Long Table.bat" makes on its first run.
+# It stores absolute paths, so it is made on each machine, never committed.
+The Long Table.lnk

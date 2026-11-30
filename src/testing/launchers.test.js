@@ -1,8 +1,9 @@
 /**
- * The Mac launcher (#138, #139): The Long Table.app only carries the icon and
- * opens "Play The Long Table.command" in Terminal. If any of its pieces goes
- * missing, a double-click does nothing at all, with no message, so check
- * them here.
+ * The double-click launchers. On a Mac (#138, #139), The Long Table.app only
+ * carries the icon and opens "Play The Long Table.command" in Terminal. On
+ * Windows (#140), "Play The Long Table.bat" makes a shortcut with
+ * assets/icon.ico. If a piece goes missing, a double-click quietly does
+ * nothing, or shows the plain icon, so check them here.
  */
 
 import { test } from 'node:test';
@@ -29,4 +30,13 @@ test('the app icon is a real .icns, and the version matches package.json', () =>
   assert.equal(icns.subarray(0, 4).toString('latin1'), 'icns');
   const { version } = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'));
   assert.equal(value('CFBundleShortVersionString'), version, 'bump Info.plist with package.json');
+});
+
+test('the Windows launcher points its shortcut at an icon that exists and is a real .ico', () => {
+  const bat = readFileSync(path.join(root, 'Play The Long Table.bat'), 'utf8');
+  const icon = bat.match(/IconLocation = '%~dp0([^']+)'/)?.[1];
+  assert.ok(icon, 'the .bat sets the shortcut icon');
+  const ico = readFileSync(path.join(root, ...icon.split('\\')));
+  assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0], `${icon} starts like an icon file`);
+  assert.ok(ico.readUInt16LE(4) >= 4, `${icon} holds several sizes`);
 });
