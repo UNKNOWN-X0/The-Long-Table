@@ -339,7 +339,7 @@ export default {
   'packs.name': 'Wie heißt es?',
   'packs.namePlaceholder': 'Unsere WG, Arbeit, schlechte Filme…',
   'packs.nameRow': 'Tippen, um Name oder Symbol zu ändern',
-  'packs.emoji': 'Symbol',
+  'packs.emoji': 'Emoji',
   'packs.words': 'Die Wörter',
   'packs.wordsHelp': 'Eins pro Zeile. Ein knapp danebenliegendes Wort kommt nach einem Komma — „Sushi, Sashimi“. Ohne das bekommt der Falschspieler ein anderes Wort aus deinem Paket.',
   'packs.ai.title': 'Mit KI schreiben',

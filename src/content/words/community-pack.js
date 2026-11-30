@@ -7,6 +7,7 @@
  */
 
 import { PACK_LIMITS, parsePairs } from './custom.js';
+import { PACK_ICON_NAMES } from './icons.js';
 
 /** The longest credit a pack can carry. */
 export const CREDIT_MAX = 40;
@@ -28,6 +29,7 @@ export function readCommunityPack(data, lang, slug) {
     id: `community:${lang}/${slug}`,
     name,
     emoji: clean(data.emoji).slice(0, 4) || '✏️',
+    ...(PACK_ICON_NAMES.includes(data.icon) ? { icon: data.icon } : {}),
     lang,
     hint: name,
     by: clean(data.by).slice(0, CREDIT_MAX) || null,
