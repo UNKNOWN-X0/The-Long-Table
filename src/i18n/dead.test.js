@@ -24,7 +24,7 @@ import '../testing/ready.js';
 import { deadKeys, mentionedKeys } from '../testing/checks/strings.js';
 import { sourceFiles } from '../testing/checks/names.js';
 import { STRINGS, LANGUAGES } from './strings/index.js';
-import { ROLES, WIN_REASONS } from '../core/engine.js';
+import { ROLES, WIN_POINTS } from '../core/engine.js';
 import { RELEASES } from '../content/history/changelog.js';
 import { MODES, THEMES } from '../ui/theme/themes.js';
 import { EMBLEM_IDS } from '../ui/icons/emblems.js';
@@ -48,7 +48,8 @@ function builtAtRuntime() {
     keys.add(`role.${role.id}Tip`);
     keys.add(`role.${role.id}Card`);
   }
-  for (const reason of Object.keys(WIN_REASONS)) {
+  // Every ending, including the ones a role's card brings (#151).
+  for (const reason of Object.keys(WIN_POINTS)) {
     keys.add(`over.reason.${reason}`);
     keys.add(`score.worth.${reason}`);
   }

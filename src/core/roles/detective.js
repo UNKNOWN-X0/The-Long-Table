@@ -14,13 +14,10 @@
 export default {
   id: 'detective',
   side: 'crew',
-
-  /** What their card shows beyond the word: the name they were dealt. */
+  /**
+   * What their card shows beyond the word: one innocent name. The engine
+   * draws it from the plain crew, so it is never a sidekick, who is
+   * technically "not an imposter" and would make a true but useless clue.
+   */
   reveals: 'cleared',
-
-  /** One innocent name, drawn from the ordinary crew. */
-  deal({ plainCrew, rng }) {
-    if (plainCrew.length === 0) return {};
-    return { clearedId: plainCrew[Math.floor(rng() * plainCrew.length)] };
-  },
 };

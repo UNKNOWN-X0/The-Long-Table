@@ -13,4 +13,6 @@ export default {
   id: 'jester',
   side: 'nobody',
   endsGameWhenVotedOut: { winner: 'jester', reason: 'jester' },
+  /** The jester's evening is the hardest win at the table, so it pays the most. */
+  score: { jester: 3 },
 };

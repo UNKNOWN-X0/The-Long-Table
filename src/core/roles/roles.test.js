@@ -20,7 +20,6 @@ test('every role is a complete description of itself', () => {
   for (const role of ROLES) {
     assert.match(role.id, /^[a-z]+$/, 'an id the settings can store');
     assert.ok(['crew', 'imposters', 'nobody'].includes(role.side), `${role.id}: which side?`);
-    if (role.deal) assert.equal(typeof role.deal, 'function');
     if (role.endsGameWhenVotedOut) {
       assert.ok(role.endsGameWhenVotedOut.winner, `${role.id}: won by whom?`);
       assert.ok(role.endsGameWhenVotedOut.reason, `${role.id}: and called what?`);
@@ -76,7 +75,8 @@ test('a role is described by its own file, not by the engine', () => {
   assert.equal(winsWithImposters(ROLE.DETECTIVE), false);
   assert.deepEqual(endingFor(ROLE.JESTER), { winner: 'jester', reason: 'jester' });
   assert.equal(endingFor(ROLE.SIDEKICK), null);
-  assert.equal(typeof roleSpec(ROLE.DETECTIVE).deal, 'function', 'the detective deals itself a name');
+  assert.equal(roleSpec(ROLE.DETECTIVE).reveals, 'cleared', 'the detective is shown a name');
+  assert.deepEqual(roleSpec(ROLE.JESTER).score, { jester: 3 }, 'the jester carries its own points');
 });
 
 test('a role the table asks for but this build does not have is simply not dealt', () => {
