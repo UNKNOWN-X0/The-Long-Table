@@ -27,6 +27,7 @@ import { useWords } from './useWords.js';
 import { useT } from '../../i18n/index.jsx';
 import { CopyIcon, CheckIcon, GlobeIcon, PencilIcon, PlusIcon } from '../../ui/icons/index.jsx';
 import { WordLanguageList } from '../lobby/settings/Words.jsx';
+import { AdultBadge } from './AdultBadge.jsx';
 import { Sheet, SettingRow } from '../../ui/primitives/Sheet.jsx';
 import { matchAt, shelfFor } from './search.js';
 
@@ -153,7 +154,7 @@ export default function PackLibrary({
                 <SettingRow
                   key={pack.id}
                   icon={<span className="pack-row-emoji" aria-hidden="true">{pack.emoji}</span>}
-                  title={pack.adult ? <>{pack.name}<AdultBadge t={t} /></> : pack.name}
+                  title={pack.adult ? <>{pack.name}<AdultBadge /></> : pack.name}
                   value={rowLine(t, pack, pairs, q)}
                   onOpen={() => setOpen(pack.id)}
                 />
@@ -198,15 +199,6 @@ export default function PackLibrary({
   );
 }
 
-/** The 18+ mark on a pack for adult tables (#141): a badge, so it is seen, not hidden. */
-function AdultBadge({ t }) {
-  return (
-    <span className="tag pack-adult" title={t('library.adultTip')} aria-label={t('library.adult')}>
-      18+
-    </span>
-  );
-}
-
 /** A pack's second line: how many words, or, while searching, what matched. */
 function rowLine(t, pack, pairs, query) {
   const yours = pack.custom
@@ -244,7 +236,7 @@ function PackSheet({ pack, pairs, query, onClose, onEdit, onAdd, customPacks = [
   const added = customPacks.some((p) => p.lang === pack.lang && p.name.toLowerCase() === pack.name.toLowerCase());
   const full = customPacks.length >= PACK_LIMITS.packs;
   const add = () => {
-    const built = buildPack({ name: pack.name, emoji: pack.emoji, lang: pack.lang, pairs: pack.pairs });
+    const built = buildPack({ name: pack.name, emoji: pack.emoji, lang: pack.lang, pairs: pack.pairs, adult: pack.adult });
     if (built.pack) onAdd(built.pack);
   };
 
@@ -257,7 +249,7 @@ function PackSheet({ pack, pairs, query, onClose, onEdit, onAdd, customPacks = [
         {' · '}
         {t('library.hintLine', { hint: pack.hint })}
         {pack.by && ` · ${t('library.by', { name: pack.by })}`}
-        {pack.adult && <AdultBadge t={t} />}
+        {pack.adult && <AdultBadge />}
       </p>
       {onAdd && (
         <>

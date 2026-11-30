@@ -6,6 +6,7 @@
  * same place.
  */
 
+import { AdultBadge } from '../../packs/AdultBadge.jsx';
 import { Info } from '../../../ui/primitives/Info.jsx';
 import { CheckIcon, PencilIcon, PlusIcon } from '../../../ui/icons/index.jsx';
 import { OptionList } from '../../../ui/primitives/Choices.jsx';
@@ -70,6 +71,7 @@ export function Packs({ t, config, onChange, disabled, seats, cap, blind, wordLa
               >
                 <span className="pack-emoji" aria-hidden="true">{pack.emoji}</span>
                 <span className="pack-name">{pack.name}</span>
+                {pack.adult && <AdultBadge />}
                 <span className="choice-check" aria-hidden="true">{(allPacks || packIds.includes(pack.id)) && <CheckIcon size={14} />}</span>
               </button>
               {onEditPack && (
@@ -93,6 +95,7 @@ export function Packs({ t, config, onChange, disabled, seats, cap, blind, wordLa
             >
               <span className="pack-emoji" aria-hidden="true">{pack.emoji}</span>
               <span className="pack-name">{pack.name}</span>
+                {pack.adult && <AdultBadge />}
               <span className="choice-check" aria-hidden="true">{(allPacks || packIds.includes(pack.id)) && <CheckIcon size={14} />}</span>
             </button>
           ),

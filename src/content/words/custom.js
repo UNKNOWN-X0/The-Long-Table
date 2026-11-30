@@ -36,8 +36,10 @@ const CUSTOM_PREFIX = 'custom:';
  * Bump this when the shape changes, and add a step to `migratePack`.
  *
  *   1 — { id, name, emoji, lang, hint, custom, pairs: [{ word, decoy }] }
+ *   2 — adds an optional `adult: true`, for a pack meant for adult tables
+ *       (#149); a pack without it is for everyone
  */
-export const PACK_VERSION = 1;
+export const PACK_VERSION = 2;
 
 /** The share-code format, versioned in the prefix for the same reason. */
 const CODE_PREFIX = 'IMP1.';
@@ -151,7 +153,7 @@ export function toText(pairs = []) {
  * `lang` is the word language it belongs to: a pack of Thai words has no
  * business appearing when the table is playing in German.
  */
-export function buildPack({ id, name, emoji, lang, text, pairs }) {
+export function buildPack({ id, name, emoji, lang, text, pairs, adult }) {
   const parsed = pairs ? { pairs, skipped: [] } : parsePairs(text);
   const cleanName = clean(name).slice(0, PACK_LIMITS.name);
 
@@ -175,6 +177,7 @@ export function buildPack({ id, name, emoji, lang, text, pairs }) {
       // wrote, the pack's own name is the only category there is.
       hint: cleanName,
       custom: true,
+      ...(adult === true ? { adult: true } : {}),
       pairs: parsed.pairs,
     },
     skipped: parsed.skipped,
@@ -207,8 +210,10 @@ export function buildPack({ id, name, emoji, lang, text, pairs }) {
 export function migratePack(value) {
   if (!value || typeof value !== 'object') return null;
   const version = Number.isInteger(value.v) ? value.v : 0;
-  if (version === 0) return { ...value, v: 1 }; // the shape before there were numbers
-  return value;
+  let pack = value;
+  if (version < 1) pack = { ...pack, v: 1 }; // the shape before there were numbers
+  if (version < 2) pack = { ...pack, v: 2 }; // adult arrived as an optional field: absent means for everyone
+  return pack;
 }
 
 /**
@@ -255,6 +260,7 @@ export function validatePack(input, lang) {
     lang: value.lang || lang || 'en',
     hint: clean(value.hint).slice(0, PACK_LIMITS.name) || name,
     custom: true,
+    ...(value.adult === true ? { adult: true } : {}),
     pairs,
   };
 }
@@ -289,7 +295,9 @@ const fromBase64 = (code) => {
 
 /** The pack as one long string, safe to paste anywhere. */
 export function encodePack(pack) {
-  const header = [pack.name, pack.emoji, pack.lang].join('\u0001');
+  // An adult pack adds a fourth header field (#149). Older builds read the
+  // first three and ignore it; a pack for everyone keeps its old code.
+  const header = [pack.name, pack.emoji, pack.lang, ...(pack.adult ? ['18'] : [])].join('\u0001');
   return CODE_PREFIX + toBase64([header, toText(pack.pairs)].join('\n'));
 }
 
@@ -305,8 +313,8 @@ export function decodePack(code) {
   try {
     const text = fromBase64(trimmed.slice(CODE_PREFIX.length));
     const [header, ...lines] = text.split('\n');
-    const [name, emoji, lang] = header.split('\u0001');
-    const built = buildPack({ name, emoji, lang, text: lines.join('\n') });
+    const [name, emoji, lang, adult] = header.split('\u0001');
+    const built = buildPack({ name, emoji, lang, adult: adult === '18', text: lines.join('\n') });
     return built.pack ?? null;
   } catch {
     return null;

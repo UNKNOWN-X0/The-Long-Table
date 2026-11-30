@@ -87,7 +87,7 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
   const langName = WORD_LANGUAGES.find((l) => l.id === lang)?.label ?? lang;
 
   const save = () => {
-    const built = buildPack({ id: pack?.id, name, emoji, lang, text });
+    const built = buildPack({ id: pack?.id, name, emoji, lang, text, adult: pack?.adult });
     if (built.error) {
       setError({ code: built.error, params: built.params });
       return;
@@ -113,7 +113,7 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
   };
 
   const share = async () => {
-    const built = buildPack({ id: pack?.id, name, emoji, lang, text });
+    const built = buildPack({ id: pack?.id, name, emoji, lang, text, adult: pack?.adult });
     if (built.error) {
       setError({ code: built.error, params: built.params });
       return;
