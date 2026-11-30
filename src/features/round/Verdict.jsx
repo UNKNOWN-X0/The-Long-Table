@@ -264,6 +264,7 @@ export function GameOverCard({ state, onPlayAgain, canRestart = true }) {
           scores={state.scores}
           gained={state.lastWinners ?? []}
           award={state.lastAward ?? 1}
+          bonus={state.lastBonus ?? {}}
         />
       )}
 

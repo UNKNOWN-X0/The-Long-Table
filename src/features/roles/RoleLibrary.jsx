@@ -47,9 +47,8 @@ export function roleFacts(t, card) {
       t('roles.factScore'),
       ending
         ? t('roles.score.own', { count: pointsFor(ending.reason, [card]) })
-        : card.turnsTo
-          ? t('roles.score.turns')
-          : t(`roles.score.${card.side}`),
+        : (card.turnsTo ? t('roles.score.turns') : t(`roles.score.${card.side}`)) +
+          (card.bonus ? t(card.turnsTo ? 'roles.score.turnedBonus' : 'roles.score.bonus', { count: card.bonus }) : ''),
     ],
   ];
 }
@@ -247,6 +246,7 @@ function RoleEditor({ t, back, card, wordLang, onSave }) {
   const [side, setSide] = useState(card?.side ?? 'crew');
   const [reveals, setReveals] = useState(card?.reveals ?? 'word');
   const [points, setPoints] = useState(card?.score ? Object.values(card.score)[0] : 3);
+  const [bonus, setBonus] = useState(card?.bonus ?? 0);
   const [state, setState] = useState({ checking: false, problems: [], error: null });
 
   const save = () => {
@@ -259,6 +259,7 @@ function RoleEditor({ t, back, card, wordLang, onSave }) {
       tip,
       side,
       ...(reveals === 'word' ? {} : { reveals }),
+      ...(side !== 'nobody' && bonus > 0 ? { bonus } : {}),
       ...(side === 'nobody' ? { endsGameWhenVotedOut: { winner: id, reason: id }, score: { [id]: points } } : {}),
     });
     if (!draft) return setState({ checking: false, problems: [], error: t('roles.needsName') });
@@ -331,6 +332,17 @@ function RoleEditor({ t, back, card, wordLang, onSave }) {
         onChange={setReveals}
         options={['word', 'cleared', 'imposters'].map((r) => ({ value: r, label: t(`roles.shows.${r}`) }))}
       />
+      {side !== 'nobody' && (
+        <>
+          <h4 className="settings-group-title">{t('roles.bonus')}</h4>
+          <NumberTiles
+            label={t('roles.bonus')}
+            value={bonus}
+            onChange={setBonus}
+            options={[0, 1, 2, 3].map((n) => ({ value: n, label: n === 0 ? t('settings.off') : `+${n}`, title: n === 0 ? t('settings.off') : t('roles.score.bonus', { count: n }) }))}
+          />
+        </>
+      )}
       {side === 'nobody' && (
         <>
           <h4 className="settings-group-title">{t('roles.factScore')}</h4>

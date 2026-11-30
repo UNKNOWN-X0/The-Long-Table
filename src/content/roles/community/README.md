@@ -26,6 +26,9 @@ Roles players shared for everybody (#153). Each one is a file at
 - `turnsTo` and `turnsAfter` (1 to 5), together, for a crew or imposters role
   that switches sides: from round `turnsAfter + 1` it plays for `turnsTo`.
   One that turns to the imposters is told who they are when it turns.
+- `bonus` (1 to 3) is optional for a crew or imposters role: extra points on
+  top of its side's win. A role that turns earns it only if the game ended
+  after it turned.
 - `points` (1 to 5) is only for a role that plays alone: what being voted out
   pays them. A crew or imposters role scores with its side.
 - `tip` and `by` are optional. `by` is the name the sharer asked to be

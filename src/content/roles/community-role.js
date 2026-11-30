@@ -28,6 +28,7 @@ export function roleFileFor(card, by) {
     side: card.side,
     ...(card.reveals ? { reveals: card.reveals } : {}),
     ...(card.turnsTo ? { turnsTo: card.turnsTo, turnsAfter: card.turnsAfter } : {}),
+    ...(card.bonus ? { bonus: card.bonus } : {}),
     ...(card.side === 'nobody' ? { points: Object.values(card.score ?? {})[0] } : {}),
   };
 }
@@ -45,6 +46,7 @@ export function readCommunityRole(data, slug) {
     side: data.side,
     ...(data.reveals ? { reveals: data.reveals } : {}),
     ...(data.turnsTo !== undefined ? { turnsTo: data.turnsTo, turnsAfter: data.turnsAfter } : {}),
+    ...(data.bonus !== undefined ? { bonus: data.bonus } : {}),
     ...(data.side === 'nobody' ? { endsGameWhenVotedOut: { winner: id, reason: id }, score: { [id]: data.points } } : {}),
   });
   if (!card) return null;

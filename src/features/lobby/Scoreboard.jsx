@@ -15,7 +15,7 @@ import { Avatar } from '../../ui/primitives/Avatar.jsx';
  * `gained` marks who just scored, so the end of a game shows what changed
  * rather than only where things stand.
  */
-export function Scoreboard({ players, scores = {}, gained = [], award = 1, onClear }) {
+export function Scoreboard({ players, scores = {}, gained = [], award = 1, bonus = {}, onClear }) {
   const { t } = useT();
   const rows = players
     .map((p) => ({ ...p, points: scores[p.id] || 0 }))
@@ -42,7 +42,7 @@ export function Scoreboard({ players, scores = {}, gained = [], award = 1, onCle
               <Avatar name={row.name} />
               <span className="grow">{row.name}</span>
               {gained.includes(row.id) && (
-                <span className="score-gain">{t('score.gained', { count: award })}</span>
+                <span className="score-gain">{t('score.gained', { count: award + (bonus[row.id] ?? 0) })}</span>
               )}
               <b className="score-points">{t('score.points', { count: row.points })}</b>
             </div>
@@ -75,8 +75,10 @@ export function WinValues({ roles = [], roleCards = [] }) {
     const name = roleName(t, card.id, roleCards);
     const ending = card.endsGameWhenVotedOut;
     if (ending) return [t('score.worth.roleVotedOut', { name }), t('score.points', { count: pointsFor(ending.reason, roleCards) })];
-    if (card.turnsTo) return [t('score.worth.roleTurns', { name }), t('score.likeTheirSide')];
-    return [t(`score.worth.roleSide.${card.side}`, { name }), t(`score.likeSide.${card.side}`)];
+    // No words in "+2", so nothing to translate.
+    const plus = (text) => (card.bonus ? `${text} +${card.bonus}` : text);
+    if (card.turnsTo) return [t('score.worth.roleTurns', { name }), plus(t('score.likeTheirSide'))];
+    return [t(`score.worth.roleSide.${card.side}`, { name }), plus(t(`score.likeSide.${card.side}`))];
   };
   return (
     <div className="card stack tight">

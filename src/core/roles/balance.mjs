@@ -61,7 +61,7 @@ export function playMany({ roles = [], roleCards, players = 6, games = 200, seed
     for (const p of state.players) {
       const dealt = state.imposterIds.includes(p.id) ? 'imposter' : state.roles[p.id] ?? 'crew';
       seats[dealt] = (seats[dealt] ?? 0) + 1;
-      earned[dealt] = (earned[dealt] ?? 0) + (state.lastWinners.includes(p.id) ? state.lastAward : 0);
+      earned[dealt] = (earned[dealt] ?? 0) + (state.lastWinners.includes(p.id) ? state.lastAward + (state.lastBonus?.[p.id] ?? 0) : 0);
     }
   }
   return {

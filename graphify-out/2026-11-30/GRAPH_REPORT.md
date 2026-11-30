@@ -1,17 +1,17 @@
 # Graph Report - The-Long-Table  (2026-11-30)
 
 ## Corpus Check
-- 247 files · ~208,858 words
+- 247 files · ~209,748 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 25 file(s) not represented in the graph (top: .css 15, (none) 3, .bat 1)
 
 ## Summary
-- 1544 nodes · 4366 edges · 74 communities (71 shown, 3 thin omitted)
+- 1550 nodes · 4376 edges · 71 communities (68 shown, 3 thin omitted)
 - Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 136 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `b1254ee3`
+- Built from commit: `5b72c1f2`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,23 +21,23 @@
 - Room Server
 - Room Client and App Shell
 - What's New and Motion
-- Settings.jsx
+- Lobby Settings and Presets
 - Style Checks
 - Custom Pack Codes
 - Build Dependencies
 - Continuous Integration
 - Pack Library and Community Shelf
-- String Checks
+- Verdict.jsx
 - Every-Screen Browser Sweep
 - Pages Deployment
 - Icon and Stylesheet Checks
 - Share-a-Pack Issue Form
-- round/index.js
+- Clue and Call Panels
 - Every-Room Browser Sweep
 - Coverage Reporting
 - Randomised Game Fuzzing
 - createGame
-- Sound and Themes
+- icons/index.jsx
 - Engine Tests
 - Word Loading
 - ref_node_assert
@@ -55,37 +55,34 @@
 - App Icons
 - README Screenshot
 - Product Principles
-- LocalGame.jsx
+- Local Game Storage and Phase Routing
 - Community Pack Files
 - Security Policy
 - Role Cards and Role Library
-- Source Name Checks
+- dead.test.js
 - Room Recovery File
 - attributes
-- Pack Lint
+- balance.mjs
 - Code of Conduct
-- Scoring
+- CheckIcon
 - Roadmap
-- dead.test.js
-- Translations
-- Content licence
-- PackLibrary.jsx
+- ImposterMark
+- strings/index.js
+- make-icons.mjs
+- search.test.js
 - Design Components
 - ref_node_path
-- Fingerprint Tool
-- i18n/index.jsx
-- OnlineGame.jsx
+- App Shell and Rules Screens
+- Round Screens and Role Card
 - Feature Request Form
-- Motion
 - roles/community/README.md
 - Avatar
-- local/screens/Lobby.jsx
+- Lobby and Table Scene
 - useT
 - rules.js
 - Issue Template Links
 - Icons and Lobby Parts
-- main.jsx
-- index.test.js
+- Sound Engine Tests
 - Pull Request Template
 - playerById
 - Error Reporting
@@ -96,7 +93,7 @@
 3. `Icon()` - 46 edges
 4. `LocalGame()` - 40 edges
 5. `reduce()` - 39 edges
-6. `step()` - 33 edges
+6. `step()` - 34 edges
 7. `createGame()` - 31 edges
 8. `CHANGELOG` - 31 edges
 9. `Shell()` - 29 edges
@@ -105,14 +102,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `Table and Seats` --references--> `chairsFor()`  [INFERRED]
   DESIGN.md → src/ui/table/TableScene.jsx
-- `Invariants` --references--> `normaliseConfig()`  [INFERRED]
-  STANDARDS.md → src/core/rules.js
 - `Invariants` --references--> `publicState()`  [INFERRED]
   STANDARDS.md → src/core/select.js
 - `Lessons` --references--> `publicState()`  [INFERRED]
   STANDARDS.md → src/core/select.js
 - `The plan (owner, 2026-11-26, issue #103)` --references--> `onWinningSide()`  [INFERRED]
   DESIGN.md → src/core/select.js
+- `The plan (owner, 2026-11-26, issue #103)` --references--> `motionMs()`  [INFERRED]
+  DESIGN.md → src/ui/motionMs.js
 
 ## Import Cycles
 - 2-file cycle: `src/App.jsx -> src/features/packs/Library.jsx -> src/App.jsx`
@@ -124,19 +121,19 @@
 - **Community pack pipeline** — readme_community_library, src_content_words_community_readme_pack_format, src_content_words_community_readme_add_command, agents_community_pack_flow [INFERRED 0.85]
 - **Change verification ladder** — standards_checks, standards_fingerprint, standards_definition_of_done, _github_pull_request_template_checklist [INFERRED 0.85]
 
-## Communities (74 total, 3 thin omitted)
+## Communities (71 total, 3 thin omitted)
 
 ### Community -1 - "Release History"
-Cohesion: 0.15
-Nodes (17): CHANGELOG, Legal lobby could deal a lost game, Broadcast seed leak bug, 1.0.0 first working game, 1.13.0 light/dark and themes, 1.15.0 optional roles and scoring, 1.16.0 win payouts and clean sweep, 1.1.0 three languages and hold-to-reveal (+9 more)
+Cohesion: 0.14
+Nodes (18): CHANGELOG, Legal lobby could deal a lost game, Broadcast seed leak bug, 1.0.0 first working game, 1.13.0 light/dark and themes, 1.15.0 optional roles and scoring, 1.16.0 win payouts and clean sweep, 1.1.0 three languages and hold-to-reveal (+10 more)
 
 ### Community 0 - "Every-Ending Browser Sweep"
-Cohesion: 0.16
-Nodes (14): choose(), dealAndReveal(), declare(), dist, here, newest(), openGame(), PLANS (+6 more)
+Cohesion: 0.15
+Nodes (15): choose(), dealAndReveal(), declare(), dist, here, newest(), openGame(), PLANS (+7 more)
 
 ### Community 1 - "Room Server"
 Cohesion: 0.06
-Nodes (54): aRoom(), same(), callerOf(), Limit, LIMITS, _resetLimits(), sweepLimits(), withServer() (+46 more)
+Nodes (56): aRoom(), same(), callerOf(), Limit, LIMITS, _resetLimits(), sweepLimits(), withServer() (+48 more)
 
 ### Community 2 - "Room Client and App Shell"
 Cohesion: 0.14
@@ -146,16 +143,16 @@ Nodes (18): api(), ApiError, clearSession(), connect(), createRoom(), joinRoom()
 Cohesion: 0.38
 Nodes (7): hasNews(), noteKey(), RELEASES, since(), pkg, VERSION, Changelog()
 
-### Community 4 - "Settings.jsx"
-Cohesion: 0.12
-Nodes (33): DECOY, DEFAULT_CONFIG, IMPOSTERS_AUTO, IMPOSTERS_RANDOM, ROUNDS_UNLIMITED, closestPreset(), PRESET_KEYS, presetFor() (+25 more)
+### Community 4 - "Lobby Settings and Presets"
+Cohesion: 0.09
+Nodes (38): loadCommunity(), WORD_LANGUAGES, imposterHint(), HowMany(), WhatTheySee(), WhetherTheyKnow(), ClueTimer(), Rounds() (+30 more)
 
 ### Community 5 - "Style Checks"
 Cohesion: 0.20
 Nodes (10): braces(), code(), gateAt, here, index, motion, parts, projectRoot (+2 more)
 
 ### Community 7 - "Custom Pack Codes"
-Cohesion: 0.19
+Cohesion: 0.20
 Nodes (20): buildPack(), clean(), CODE_VERSION, decodePack(), encodePack(), fromBase64(), hasAWord(), isCustomPackId() (+12 more)
 
 ### Community 8 - "Build Dependencies"
@@ -167,12 +164,12 @@ Cohesion: 0.09
 Nodes (25): name, runs-on, steps, jobs, browser, tests, node, name (+17 more)
 
 ### Community 10 - "Pack Library and Community Shelf"
-Cohesion: 0.16
-Nodes (8): cache, files, SHARE_URL, shareLink(), PACK_LIMITS, AiPrompt, COUNTS, EMOJI
+Cohesion: 0.15
+Nodes (11): cache, files, SHARE_URL, shareLink(), foldLatinAccents(), INFLECTIONS, lintPack(), lintPacks() (+3 more)
 
-### Community 11 - "String Checks"
-Cohesion: 0.31
-Nodes (10): FILTERS, StringBoard(), StringRow(), compareAll(), compareKey(), hasTrouble(), placeholdersIn(), placeholderTrouble() (+2 more)
+### Community 11 - "Verdict.jsx"
+Cohesion: 0.12
+Nodes (11): PlayerList(), Scoreboard(), WinValues(), RoleFace(), roleName(), GameOverCard(), Tally(), SeatActions() (+3 more)
 
 ### Community 12 - "Every-Screen Browser Sweep"
 Cohesion: 0.16
@@ -183,48 +180,48 @@ Cohesion: 0.06
 Nodes (31): runs-on, steps, concurrency, cancel-in-progress, group, environment, needs, runs-on (+23 more)
 
 ### Community 14 - "Icon and Stylesheet Checks"
-Cohesion: 0.15
-Nodes (16): inPublic(), linkedFiles(), manifestIcons(), missing(), PNG_MAGIC, pngSize(), cssFilesIn(), parseStrictly() (+8 more)
+Cohesion: 0.10
+Nodes (28): inPublic(), linkedFiles(), manifestIcons(), missing(), PNG_MAGIC, pngSize(), AMBIENT, bindings() (+20 more)
 
 ### Community 15 - "Share-a-Pack Issue Form"
 Cohesion: 0.11
 Nodes (17): description, label, options, render, value, body, attributes, id (+9 more)
 
-### Community 16 - "round/index.js"
-Cohesion: 0.21
-Nodes (18): PackChip(), CallButton(), CallPanel(), NotTheImposter(), ClueGrid(), ClueInput(), ClueList(), roundLabel() (+10 more)
+### Community 16 - "Clue and Call Panels"
+Cohesion: 0.28
+Nodes (17): PackChip(), CallButton(), CallPanel(), NotTheImposter(), ClueGrid(), ClueInput(), ClueList(), roundLabel() (+9 more)
 
 ### Community 17 - "Every-Room Browser Sweep"
-Cohesion: 0.13
-Nodes (17): code, dealAndLook(), dist, errors, fail(), guests, here, newest() (+9 more)
+Cohesion: 0.14
+Nodes (16): code, dealAndLook(), dist, errors, fail(), guests, here, newest() (+8 more)
 
 ### Community 18 - "Coverage Reporting"
 Cohesion: 0.12
 Nodes (14): all, floorsFile, isHarness(), isTest(), measured, MODULES, order, out (+6 more)
 
 ### Community 19 - "Randomised Game Fuzzing"
-Cohesion: 0.14
-Nodes (22): chaosAction(), FIRST, NAMES, PHASES, ROLE_IDS, RUNS, sensibleAction(), someAction() (+14 more)
+Cohesion: 0.15
+Nodes (19): clueRound(), voteOut(), chaosAction(), FIRST, NAMES, PHASES, ROLE_IDS, RUNS (+11 more)
 
 ### Community 20 - "createGame"
-Cohesion: 0.12
-Nodes (25): createGame(), reduce(), clueRound(), voteOut(), publicState(), deepFreeze(), guard(), isStrict() (+17 more)
+Cohesion: 0.17
+Nodes (15): createGame(), reduce(), deepFreeze(), guard(), isStrict(), setStrict(), strict, table() (+7 more)
 
-### Community 21 - "Sound and Themes"
-Cohesion: 0.10
-Nodes (25): AppSettings(), setSoundEnabled(), loadSound(), saveSound(), SOUND_KEY, read(), systemMode(), ThemeContext (+17 more)
+### Community 21 - "icons/index.jsx"
+Cohesion: 0.20
+Nodes (14): FirstRun(), ImposterRules(), RULES, IMPOSTER_STEPS, imposterSteps(), RuleSteps(), base, CardBackIcon() (+6 more)
 
 ### Community 22 - "Engine Tests"
 Cohesion: 0.23
 Nodes (12): EMPTY_HISTORY, applyAll(), deals(), FIVE, one(), OURS, revealAll(), roleIds() (+4 more)
 
 ### Community 23 - "Word Loading"
-Cohesion: 0.12
-Nodes (22): BUILTIN_LANGUAGES, _forgetWords(), inFlight, loadAllWords(), loaded, LOADERS, loadWords(), wordsReady() (+14 more)
+Cohesion: 0.10
+Nodes (28): BUILTIN_LANGUAGES, _forgetWords(), inFlight, loadAllWords(), loaded, LOADERS, loadWords(), wordsReady() (+20 more)
 
 ### Community 24 - "ref_node_assert"
-Cohesion: 0.15
-Nodes (6): files(), src, here, contents, plist, root
+Cohesion: 0.11
+Nodes (13): roleFileFor(), KEYS, root, files(), src, here, contents, plist (+5 more)
 
 ### Community 25 - "Room Hosting Configuration"
 Cohesion: 0.17
@@ -243,16 +240,16 @@ Cohesion: 0.13
 Nodes (14): description, label, options, placeholder, body, attributes, id, type (+6 more)
 
 ### Community 29 - "Verify, Icons and Playwright Loader"
-Cohesion: 0.10
-Nodes (15): loadPlaywright(), root, SHARED, APP_ICON, here, ICO, ICONS, PUBLIC (+7 more)
+Cohesion: 0.13
+Nodes (10): loadPlaywright(), root, SHARED, canBuild, failed, hasBrowser, mark, results (+2 more)
 
 ### Community 30 - "Agent Instructions"
-Cohesion: 0.29
-Nodes (7): Fingerprint bless procedure, Local workflow, Project data, Project instructions, Redesign issues, 1.23.0 reload keeps the round, verify and CI, Behaviour fingerprint (400 scripted games)
+Cohesion: 0.22
+Nodes (9): Community pack intake, Fingerprint bless procedure, Local workflow, Project data, Project instructions, Redesign issues, 1.23.0 reload keeps the round, verify and CI, npm run community add (+1 more)
 
 ### Community 31 - "Dealing, Errors and Randomness"
-Cohesion: 0.27
-Nodes (16): dealRoles(), decoyFor(), hintFor(), makePlayerId(), nextHistory(), pickImposters(), pickWord(), recentWordWindow() (+8 more)
+Cohesion: 0.15
+Nodes (28): dealRoles(), decoyFor(), hintFor(), makePlayerId(), nextHistory(), pickImposters(), pickWord(), recentWordWindow() (+20 more)
 
 ### Community 32 - "Design System Overview"
 Cohesion: 0.13
@@ -263,8 +260,8 @@ Cohesion: 0.10
 Nodes (20): 1.18.0 custom word packs and share codes, Accessibility & Inclusion, Brand Commitments, Capabilities and Constraints, Evidence on Hand, Free and highly customisable, Imposter game, The Long Table (product) (+12 more)
 
 ### Community 34 - "step"
-Cohesion: 0.16
-Nodes (22): advanceAfterVerdict(), finish(), resolveOutcome(), resolveVote(), tally(), BY_ID, endingFor(), ROLE (+14 more)
+Cohesion: 0.15
+Nodes (19): resolveVote(), tally(), BY_ID, ROLE, roleSpec(), sideOf(), SPECIAL_ROLES, winsWithImposters() (+11 more)
 
 ### Community 35 - "Tavern Redesign"
 Cohesion: 0.22
@@ -279,28 +276,28 @@ Cohesion: 0.47
 Nodes (6): The Long Table README preview screenshot (three phone screens composited), Clues screen (dark theme): Round 1 of 4, Places, 'Give your clues', Cat speaking, Next: Ben button, vote prompt, Home screen: 'Make room for everyone.' with wooden table, 5 seated player avatars (Ben, Ann, Dan, Cat, Eve, Open seat), Add a player input, light theme, Wooden long-table seating motif with player avatar tokens, Warm wood palette with light and dark themes, gold accent buttons, Word packs screen: 1,000 words across 10 packs, word language, search, Add a pack, Built in list (Food & Drink, Animals, Places, Movies & TV, Sports & Hobbies)
 
 ### Community 38 - "Product Principles"
-Cohesion: 0.13
-Nodes (16): 1.24.0 rooms survive restart, rate limits, Code of Conduct, Contributor Covenant, Contributing, Report a problem, Send a change, Playtest guide, One site, shared table, many games (+8 more)
+Cohesion: 0.10
+Nodes (19): 1.24.0 rooms survive restart, rate limits, Word packs under CC BY-NC-SA 4.0, Content licence, Code under MIT, What this licence does not cover, Icons, Third-party notices, Playtest guide (+11 more)
 
-### Community 39 - "LocalGame.jsx"
+### Community 39 - "Local Game Storage and Phase Routing"
 Cohesion: 0.11
-Nodes (38): MAX_PLAYERS, nameProblem(), LocalGame(), Resume(), clearGame(), CLUE_TIMER_KEY, CONFIG_KEY, GAME_KEY (+30 more)
+Nodes (36): nameProblem(), EndGameButton(), LocalGame(), clearGame(), CLUE_TIMER_KEY, CONFIG_KEY, GAME_KEY, isResumable() (+28 more)
 
 ### Community 40 - "Community Pack Files"
-Cohesion: 0.17
-Nodes (14): clean(), CREDIT_MAX, readCommunityPack(), slugFor(), KEYS, root, WORD_LANGUAGES, addRole() (+6 more)
+Cohesion: 0.18
+Nodes (12): clean(), CREDIT_MAX, readCommunityPack(), slugFor(), KEYS, root, byAt, [command, code, ...rest] (+4 more)
 
 ### Community 41 - "Security Policy"
-Cohesion: 0.25
-Nodes (7): Secrets never leave the server, Private vulnerability reporting, Reporting a vulnerability, Secrecy at the table is the vulnerability, Security policy, Supported versions, publicState strips secrets
+Cohesion: 0.22
+Nodes (9): Contributing, Report a problem, Send a change, Secrets never leave the server, Private vulnerability reporting, Reporting a vulnerability, Secrecy at the table is the vulnerability, Security policy (+1 more)
 
 ### Community 42 - "Role Cards and Role Library"
-Cohesion: 0.05
-Nodes (50): files, loadCommunityRoles(), clean(), communityRoleId(), CREDIT_MAX, readCommunityRole(), roleFileFor(), SHARE_ROLE_URL (+42 more)
+Cohesion: 0.08
+Nodes (44): files, loadCommunityRoles(), clean(), communityRoleId(), CREDIT_MAX, readCommunityRole(), SHARE_ROLE_URL, shareRoleLink() (+36 more)
 
-### Community 43 - "Source Name Checks"
-Cohesion: 0.16
-Nodes (19): AMBIENT, bindings(), NOT_SOURCE, sourceFiles(), stripNonCode(), unresolvedNames(), answers(), askedKeys() (+11 more)
+### Community 43 - "dead.test.js"
+Cohesion: 0.23
+Nodes (10): builtAtRuntime(), errorCodesInSource(), root, sourceFiles(), keysMentionedIn(), mentionedKeys(), classesRendered(), classesStyled() (+2 more)
 
 ### Community 44 - "Room Recovery File"
 Cohesion: 0.25
@@ -310,125 +307,113 @@ Nodes (8): flush(), fromRecord(), here, load(), save(), saveNow(), STORE_PATH, t
 Cohesion: 0.11
 Nodes (17): description, label, options, render, value, body, attributes, id (+9 more)
 
-### Community 46 - "Pack Lint"
-Cohesion: 0.38
-Nodes (6): foldLatinAccents(), INFLECTIONS, lintPack(), lintPacks(), normalise(), sameWordDifferentEnding()
+### Community 46 - "balance.mjs"
+Cohesion: 0.16
+Nodes (11): PHASE, BALANCE, balanceProblems(), NAMES, ownBalanceProblems(), plainAt(), plainGames, playMany() (+3 more)
 
 ### Community 47 - "Code of Conduct"
-Cohesion: 0.17
-Nodes (12): 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Enforcement, Enforcement Guidelines (+4 more)
+Cohesion: 0.14
+Nodes (14): Code of Conduct, 1. Correction, 2. Warning, 3. Temporary Ban, 4. Permanent Ban, Attribution, Contributor Covenant Code of Conduct, Contributor Covenant (+6 more)
 
-### Community 48 - "Scoring"
-Cohesion: 0.36
-Nodes (7): MAX_WIN_POINTS, paysTheEliminated(), pointsFor(), ROLE_POINTS, WIN_POINTS, WIN_REASONS, here
+### Community 48 - "CheckIcon"
+Cohesion: 0.31
+Nodes (8): AiPrompt, COUNTS, inRound(), PhaseStepper(), STEP_PHASES, CheckIcon(), CopyIcon(), RoomCode()
 
 ### Community 49 - "Roadmap"
 Cohesion: 0.21
 Nodes (14): Site-wide customization promise, ROADMAP, Candidate games, Decisions to settle before broad extraction, Delivery plan, Direction, Later, Now (+6 more)
 
-### Community 50 - "dead.test.js"
-Cohesion: 0.25
-Nodes (6): REVEALS, SIDES, builtAtRuntime(), errorCodesInSource(), root, STRINGS
+### Community 50 - "ImposterMark"
+Cohesion: 0.31
+Nodes (7): Icons, IconBoard(), Resume(), BrandMark(), CHAIR_LINES, CHAIR_SOLIDS, ImposterMark()
 
-### Community 51 - "Translations"
-Cohesion: 0.13
-Nodes (11): hintLine(), translator(), FALLBACK_LANG, inFlight, LANGUAGES, LOADERS, localeNumber(), numbers (+3 more)
+### Community 51 - "strings/index.js"
+Cohesion: 0.09
+Nodes (28): FILTERS, StringBoard(), StringRow(), hintLine(), translator(), compareAll(), compareKey(), hasTrouble() (+20 more)
 
-### Community 52 - "Content licence"
+### Community 52 - "make-icons.mjs"
 Cohesion: 0.25
-Nodes (8): Community pack intake, Word packs under CC BY-NC-SA 4.0, Content licence, Code under MIT, What this licence does not cover, npm run community add, Community packs, Community pack JSON format
+Nodes (5): APP_ICON, here, ICO, ICONS, PUBLIC
 
-### Community 53 - "PackLibrary.jsx"
-Cohesion: 0.25
-Nodes (13): loadCommunity(), AdultBadge(), Marked(), PackLibrary(), PackSheet(), rowLine(), filterPack(), matchAt() (+5 more)
+### Community 53 - "search.test.js"
+Cohesion: 0.42
+Nodes (6): filterPack(), matchAt(), shelfFor(), en, food, th
 
 ### Community 54 - "Design Components"
 Cohesion: 0.08
-Nodes (31): Reduced motion single media block, Unreleased: sound, community packs, settings sheet, Accent follows the wood rule, Banners and Dialogs, Buttons, Choices, Components, Twelve player emblems (+23 more)
+Nodes (33): Reduced motion single media block, Unreleased: sound, community packs, settings sheet, Accent follows the wood rule, Banners and Dialogs, Buttons, Choices, Components, Twelve player emblems (+25 more)
 
 ### Community 55 - "ref_node_path"
 Cohesion: 0.38
 Nodes (6): here, LAYOUTS, measure(), SHOTS, slug(), snapshot()
 
-### Community 56 - "Fingerprint Tool"
-Cohesion: 0.29
-Nodes (4): args, file, here, { lines, text, hash }
-
-### Community 57 - "i18n/index.jsx"
+### Community 57 - "App Shell and Rules Screens"
 Cohesion: 0.16
-Nodes (26): App(), IconBoard, LIB_LANG_KEY, read(), readHash(), StringBoard, write(), Crash() (+18 more)
+Nodes (24): App(), IconBoard, LIB_LANG_KEY, read(), readHash(), StringBoard, write(), Crash() (+16 more)
 
-### Community 58 - "OnlineGame.jsx"
-Cohesion: 0.11
-Nodes (15): EndGameButton(), OWN_TONE, RoleCard(), VerdictCard(), OnlineGame(), Room(), OnlineLobby(), OnlineReveal() (+7 more)
+### Community 58 - "Round Screens and Role Card"
+Cohesion: 0.14
+Nodes (10): OWN_TONE, RoleCard(), VerdictCard(), OnlineGame(), Room(), OnlineReveal(), Announce(), HoldCard() (+2 more)
 
 ### Community 59 - "Feature Request Form"
 Cohesion: 0.15
 Nodes (12): description, label, body, attributes, id, type, validations, description (+4 more)
 
-### Community 60 - "Motion"
-Cohesion: 0.50
-Nodes (4): Motion, The plan (owner, 2026-11-26, issue #103), Vocabulary (tokens in `tokens.css`), Where it is used
-
 ### Community 62 - "Avatar"
-Cohesion: 0.19
-Nodes (21): JoinScreen(), AddPlayerForm(), EmblemChoice(), EmblemPicker(), LobbyHint(), SeatActions(), EmblemIcon(), byId (+13 more)
+Cohesion: 0.24
+Nodes (17): PartyHub(), Credit(), useErrorText(), JoinScreen(), AddPlayerForm(), EmblemChoice(), EmblemPicker(), LobbyHint() (+9 more)
 
-### Community 63 - "local/screens/Lobby.jsx"
+### Community 63 - "Lobby and Table Scene"
 Cohesion: 0.17
-Nodes (12): MIN_PLAYERS, Lobby(), CLUE_TIMER_CHOICES, loadClueTimer(), Candle(), chairsFor(), Crown(), Mug() (+4 more)
+Nodes (13): useWords(), Lobby(), CLUE_TIMER_CHOICES, saveClueTimer(), OnlineLobby(), Candle(), chairsFor(), Crown() (+5 more)
 
 ### Community 64 - "useT"
 Cohesion: 0.22
-Nodes (14): react, inRound(), PhaseStepper(), STEP_PHASES, ConfirmBar(), Tally(), VoteGrid(), VoteProgress() (+6 more)
+Nodes (14): react, ConfirmBar(), VoteGrid(), VoteProgress(), detectLanguage(), LanguageContext, LanguageProvider(), supported() (+6 more)
 
 ### Community 65 - "rules.js"
-Cohesion: 0.18
-Nodes (15): ownRoleCards(), everWithImposters(), loner, lookout, table(), autoImposterCount(), MAX_NAME, maxImpostersFor() (+7 more)
+Cohesion: 0.16
+Nodes (22): ownRoleCards(), everWithImposters(), autoImposterCount(), DECOY, DEFAULT_CONFIG, IMPOSTERS_AUTO, IMPOSTERS_RANDOM, MAX_NAME (+14 more)
 
 ### Community 66 - "Issue Template Links"
 Cohesion: 0.33
 Nodes (5): blank_issues_enabled, contact_links, about, name, url
 
 ### Community 67 - "Icons and Lobby Parts"
-Cohesion: 0.08
-Nodes (59): Icons, IconBoard(), ICONS, ICONS, Presets(), FirstRun(), STEPS, ImposterRules() (+51 more)
+Cohesion: 0.14
+Nodes (35): ICONS, ICONS, Presets(), ArmchairIcon(), BookIcon(), BrainIcon(), ChevronLeftIcon(), ContrastIcon() (+27 more)
 
-### Community 68 - "main.jsx"
-Cohesion: 0.21
-Nodes (7): detectLanguage(), LanguageProvider(), supported(), loadStrings(), stringsReady(), startIn, Backdrop()
-
-### Community 69 - "index.test.js"
+### Community 69 - "Sound Engine Tests"
 Cohesion: 0.24
 Nodes (5): events, FakeAudio, made, node(), param()
 
 ### Community 71 - "playerById"
-Cohesion: 0.44
-Nodes (6): playerById(), DealStrip(), PassGate(), StealCard(), Reveal(), Steal()
+Cohesion: 0.56
+Nodes (6): DealStrip(), PassGate(), StealCard(), useT(), Reveal(), Steal()
 
 ### Community 75 - "Error Reporting"
-Cohesion: 0.14
-Nodes (26): ErrorBoundary, ErrorScreen(), FailureNotice(), breadcrumbs, currentSecrets(), describe(), described(), facts (+18 more)
+Cohesion: 0.06
+Nodes (47): ErrorBoundary, ErrorScreen(), FailureNotice(), breadcrumbs, currentSecrets(), describe(), described(), facts (+39 more)
 
 ## Knowledge Gaps
 - **27 isolated node(s):** `1.0.0 first working game`, `1.13.0 light/dark and themes`, `1.1.0 three languages and hold-to-reveal`, `1.25.0 languages fetched on demand`, `1.5.0 rounds and clue grid` (+22 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 513 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 518 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Invariants` connect `Project Standards` to `rules.js`, `Product Context`, `Custom Pack Codes`, `Security Policy`, `createGame`, `Agent Instructions`?**
-  _High betweenness centrality (0.105) - this node is a cross-community bridge._
+- **Why does `Invariants` connect `Project Standards` to `rules.js`, `Room Server`, `Product Context`, `Custom Pack Codes`, `Release History`, `Agent Instructions`?**
+  _High betweenness centrality (0.126) - this node is a cross-community bridge._
 - **What connects `1.0.0 first working game`, `1.13.0 light/dark and themes`, `1.1.0 three languages and hold-to-reveal` to the rest of the system?**
   _27 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `Release History` be split into smaller, more focused modules?**
+  _Cohesion score 0.1437908496732026 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `useT` to `Room Client and App Shell`, `What's New and Motion`, `Lobby Settings and Presets`, `Build Dependencies`, `Pack Library and Community Shelf`, `Verdict.jsx`, `Clue and Call Panels`, `icons/index.jsx`, `Local Game Storage and Phase Routing`, `Role Cards and Role Library`, `CheckIcon`, `ImposterMark`, `strings/index.js`, `App Shell and Rules Screens`, `Round Screens and Role Card`, `Avatar`, `Lobby and Table Scene`, `Icons and Lobby Parts`, `Error Reporting`?**
+  _High betweenness centrality (0.074) - this node is a cross-community bridge._
 - **Should `Room Server` be split into smaller, more focused modules?**
-  _Cohesion score 0.06278538812785388 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `useT` to `Room Client and App Shell`, `What's New and Motion`, `Settings.jsx`, `Build Dependencies`, `Pack Library and Community Shelf`, `String Checks`, `round/index.js`, `Sound and Themes`, `Word Loading`, `LocalGame.jsx`, `Role Cards and Role Library`, `PackLibrary.jsx`, `i18n/index.jsx`, `OnlineGame.jsx`, `Avatar`, `local/screens/Lobby.jsx`, `Icons and Lobby Parts`, `main.jsx`, `Error Reporting`?**
-  _High betweenness centrality (0.062) - this node is a cross-community bridge._
+  _Cohesion score 0.06368011847463902 - nodes in this community are weakly interconnected._
+- **Why does `normaliseConfig()` connect `rules.js` to `Custom Pack Codes`, `balance.mjs`, `createGame`, `Word Loading`, `Project Standards`, `Dealing, Errors and Randomness`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
 - **Should `Room Client and App Shell` be split into smaller, more focused modules?**
   _Cohesion score 0.13636363636363635 - nodes in this community are weakly interconnected._
-- **Why does `normaliseConfig()` connect `rules.js` to `Settings.jsx`, `Custom Pack Codes`, `createGame`, `Word Loading`, `Project Standards`, `Dealing, Errors and Randomness`?**
-  _High betweenness centrality (0.044) - this node is a cross-community bridge._
-- **Should `Settings.jsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.11748381128584644 - nodes in this community are weakly interconnected._

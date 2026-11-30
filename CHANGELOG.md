@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- Roles can score extra on top of their side's win, which the balance check keeps fair. The **Pretender** earns +2 when the crew wins despite the lie on their card, the **Defector** +2 for winning after turning on the imposters, and the **Turncoat** +1 for winning after switching. Writing your own crew or imposters role, pick an extra +1 to +3. The scoreboard and **What a win is worth** show it.
 - **What a win is worth** lists every role you switch on for the game, with how it wins and what that pays, including roles you wrote or added from the community. A role that is not in the game is not listed, so the Jester's line now appears only when the Jester is in.
 - Writing a role, pick its face from a bar of emoji or a bar of icons instead of typing one. The Turncoat, Pretender and Defector now show icons (repeat arrows, glasses, a white flag).
 - Three community roles: the **Turncoat** helps the crew for two rounds, then plays for the imposters and learns who they are; the **Pretender** is told they are the Detective, but the name they trust is an imposter's; the **Defector** covers for the imposters for two rounds, then turns on them.
