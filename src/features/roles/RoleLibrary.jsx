@@ -28,8 +28,24 @@ export function roleFacts(t, card) {
   return [
     [t('roles.factSide'), t(`roles.side.${card.side}`)],
     [t('roles.factCard'), t(`roles.shows.${card.reveals ?? 'word'}`)],
-    [t('roles.factWins'), ending ? t('roles.wins.votedOut') : t(`roles.wins.${card.side}`)],
-    [t('roles.factScore'), ending ? t('roles.score.own', { count: pointsFor(ending.reason, [card]) }) : t(`roles.score.${card.side}`)],
+    [
+      t('roles.factWins'),
+      ending
+        ? t('roles.wins.votedOut')
+        : card.turnsTo
+          ? card.turnsTo === 'imposters'
+            ? t('roles.wins.turnsToImposters', { round: card.turnsAfter + 1 })
+            : t('roles.wins.turnsToCrew', { round: card.turnsAfter + 1 })
+          : t(`roles.wins.${card.side}`),
+    ],
+    [
+      t('roles.factScore'),
+      ending
+        ? t('roles.score.own', { count: pointsFor(ending.reason, [card]) })
+        : card.turnsTo
+          ? t('roles.score.turns')
+          : t(`roles.score.${card.side}`),
+    ],
   ];
 }
 
@@ -158,7 +174,9 @@ export function RoleLibrary({ t, roles, roleCards = [], onChange, disabled, blin
               <span className="setting-row-end setting-row-chevron" aria-hidden="true" />
             </a>
           )}
-          {mineToo && !disabled && <SettingRow title={t('roles.edit')} onOpen={() => setView({ edit: card })} />}
+          {mineToo && !disabled && !card.turnsTo && card.reveals !== 'misleading' && (
+            <SettingRow title={t('roles.edit')} onOpen={() => setView({ edit: card })} />
+          )}
           {mineToo && !disabled && (
             <SettingRow
               title={t('roles.delete')}

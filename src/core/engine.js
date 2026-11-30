@@ -136,8 +136,13 @@ function step(state, action) {
       for (const roleId of Object.values(roles)) {
         // A card is data (#151): 'cleared' is a block the engine plays, one
         // innocent name drawn from the plain crew.
-        if (roleSpec(roleId, config.roleCards)?.reveals === 'cleared' && plainCrew.length > 0) {
+        const reveals = roleSpec(roleId, config.roleCards)?.reveals;
+        if (reveals === 'cleared' && plainCrew.length > 0) {
           dealt.clearedId = plainCrew[Math.floor(rng() * plainCrew.length)];
+        }
+        // 'misleading': the name they are told is innocent is an imposter's.
+        if (reveals === 'misleading') {
+          dealt.misleadingId = imposterIds[Math.floor(rng() * imposterIds.length)];
         }
       }
 

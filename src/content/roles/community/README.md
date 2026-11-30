@@ -18,6 +18,12 @@ Roles players shared for everybody (#153). Each one is a file at
 - `side` is `crew`, `imposters` or `nobody` (plays alone).
 - `reveals` is optional: `cleared` (one player who is not an imposter) or
   `imposters` (who the imposters are). Leave it out for the word alone.
+- `reveals` can also be `misleading`, for a crew role only: their card looks
+  exactly like the Detective's, but the name they are told is innocent is an
+  imposter's.
+- `turnsTo` and `turnsAfter` (1 to 5), together, for a crew or imposters role
+  that switches sides: from round `turnsAfter + 1` it plays for `turnsTo`.
+  One that turns to the imposters is told who they are when it turns.
 - `points` (1 to 5) is only for a role that plays alone: what being voted out
   pays them. A crew or imposters role scores with its side.
 - `tip` and `by` are optional. `by` is the name the sharer asked to be

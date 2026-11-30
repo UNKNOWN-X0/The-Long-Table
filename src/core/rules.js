@@ -8,7 +8,7 @@
 
 import { DEFAULT_WORD_LANG, WORD_LANGUAGES, packsFor } from '../content/words/index.js';
 import { isCustomPackId } from '../content/words/custom.js';
-import { ROLE, SPECIAL_ROLES, endingFor, roleSpec, winsWithImposters } from './roles/index.js';
+import { ROLE, SPECIAL_ROLES, endingFor, everWithImposters, roleSpec, winsWithImposters } from './roles/index.js';
 import { pointsFor } from './scoring/index.js';
 import { ownRoleCards } from './roles/card.js';
 
@@ -197,7 +197,7 @@ export function normaliseConfig(config) {
  * with no special roles.
  */
 export function maxImpostersFor(playerCount, roles = [], cards = []) {
-  const allies = [...new Set(roles ?? [])].filter((id) => winsWithImposters(id, cards)).length;
+  const allies = [...new Set(roles ?? [])].filter((id) => everWithImposters(id, cards)).length;
   return Math.max(1, Math.floor((playerCount - 1) / 2) - allies);
 }
 
