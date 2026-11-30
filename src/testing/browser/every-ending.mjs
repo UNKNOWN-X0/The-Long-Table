@@ -131,12 +131,17 @@ async function openGame(seats, settings = {}) {
     for (const role of settings.roles) {
       // A setting that silently does not take is a harness that silently
       // tests the default, so each one is read back after it is clicked.
-      const button = sheet.locator('button.role-choice', { hasText: role }).first();
-      await button.click();
+      // The role library (#152): open the role, switch it on, go back.
+      await sheet.locator('button.setting-row', { hasText: role }).first().click();
+      await wait(250);
+      const on = sheet.getByRole('switch', { name: role });
+      await on.click();
       await wait(200);
-      if ((await button.getAttribute('aria-pressed')) !== 'true') {
+      if ((await on.getAttribute('aria-checked')) !== 'true') {
         throw new Error(`could not switch on the ${role} role`);
       }
+      await sheet.getByRole('button', { name: /back/i }).click();
+      await wait(250);
     }
     await done();
   }
