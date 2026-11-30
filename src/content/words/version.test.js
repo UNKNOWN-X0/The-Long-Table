@@ -172,3 +172,18 @@ test('a pack for everyone has the same share code as before the adult mark exist
   const text = Buffer.from(encodePack(pack).slice('IMP1.'.length).replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
   assert.equal(text.split('\n')[0].split('\u0001').length, 3, 'name, emoji and language, as before');
 });
+
+test('a pack can carry a Lucide icon through saving, reading back and sharing', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { PACK_ICON_NAMES } = await import('./icons.js');
+  const drawn = [...readFileSync(new URL('../../ui/icons/packIcons.jsx', import.meta.url), 'utf8').matchAll(/^ {2}'([a-z0-9-]+)': \(p\) =>/gm)].map((m) => m[1]);
+  assert.deepEqual(drawn, PACK_ICON_NAMES, 'packIcons.jsx and icons.js list the same icons');
+  const lines = aPack().pairs.map((p) => `${p.word}, ${p.decoy}`).join('\n');
+  const { pack } = buildPack({ name: 'Records', emoji: '🎵', icon: 'music', lang: 'en', text: lines, adult: true });
+  assert.equal(pack.icon, 'music');
+  assert.equal(validatePack(JSON.parse(JSON.stringify(pack))).icon, 'music', 'survives localStorage');
+  const back = decodePack(encodePack(pack));
+  assert.equal(back.icon, 'music', 'survives a share code');
+  assert.equal(back.adult, true, 'next to the 18+ mark');
+  assert.equal(buildPack({ name: 'X', emoji: '🎵', icon: 'rocket', lang: 'en', text: lines }).pack.icon, undefined, 'only an icon the game draws');
+});

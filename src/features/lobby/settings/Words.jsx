@@ -6,6 +6,7 @@
  * same place.
  */
 
+import { PackFace } from '../../packs/PackFace.jsx';
 import { AdultBadge } from '../../packs/AdultBadge.jsx';
 import { Info } from '../../../ui/primitives/Info.jsx';
 import { CheckIcon, PencilIcon, PlusIcon } from '../../../ui/icons/index.jsx';
@@ -69,7 +70,7 @@ export function Packs({ t, config, onChange, disabled, seats, cap, blind, wordLa
                 disabled={disabled}
                 onClick={() => togglePack(pack.id)}
               >
-                <span className="pack-emoji" aria-hidden="true">{pack.emoji}</span>
+                <PackFace pack={pack} size={16} />
                 <span className="pack-name">{pack.name}</span>
                 {pack.adult && <AdultBadge />}
                 <span className="choice-check" aria-hidden="true">{(allPacks || packIds.includes(pack.id)) && <CheckIcon size={14} />}</span>
@@ -93,7 +94,7 @@ export function Packs({ t, config, onChange, disabled, seats, cap, blind, wordLa
               disabled={disabled}
               onClick={() => togglePack(pack.id)}
             >
-              <span className="pack-emoji" aria-hidden="true">{pack.emoji}</span>
+              <PackFace pack={pack} size={16} />
               <span className="pack-name">{pack.name}</span>
                 {pack.adult && <AdultBadge />}
               <span className="choice-check" aria-hidden="true">{(allPacks || packIds.includes(pack.id)) && <CheckIcon size={14} />}</span>

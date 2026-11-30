@@ -28,6 +28,7 @@ import { useT } from '../../i18n/index.jsx';
 import { CopyIcon, CheckIcon, GlobeIcon, PencilIcon, PlusIcon } from '../../ui/icons/index.jsx';
 import { WordLanguageList } from '../lobby/settings/Words.jsx';
 import { AdultBadge } from './AdultBadge.jsx';
+import { PackFace } from './PackFace.jsx';
 import { Sheet, SettingRow } from '../../ui/primitives/Sheet.jsx';
 import { matchAt, shelfFor } from './search.js';
 
@@ -153,7 +154,7 @@ export default function PackLibrary({
               {rows.map(({ pack, pairs }) => (
                 <SettingRow
                   key={pack.id}
-                  icon={<span className="pack-row-emoji" aria-hidden="true">{pack.emoji}</span>}
+                  icon={<PackFace pack={pack} size={22} className="pack-row-emoji" />}
                   title={pack.adult ? <>{pack.name}<AdultBadge /></> : pack.name}
                   value={rowLine(t, pack, pairs, q)}
                   onOpen={() => setOpen(pack.id)}
@@ -236,12 +237,12 @@ function PackSheet({ pack, pairs, query, onClose, onEdit, onAdd, customPacks = [
   const added = customPacks.some((p) => p.lang === pack.lang && p.name.toLowerCase() === pack.name.toLowerCase());
   const full = customPacks.length >= PACK_LIMITS.packs;
   const add = () => {
-    const built = buildPack({ name: pack.name, emoji: pack.emoji, lang: pack.lang, pairs: pack.pairs, adult: pack.adult });
+    const built = buildPack({ name: pack.name, emoji: pack.emoji, icon: pack.icon, lang: pack.lang, pairs: pack.pairs, adult: pack.adult });
     if (built.pack) onAdd(built.pack);
   };
 
   return (
-    <Sheet label={pack.name} title={`${pack.emoji} ${pack.name}`} doneLabel={t('lobby.done')} onClose={onClose} quietDone={Boolean(onAdd)}>
+    <Sheet label={pack.name} title={<><PackFace pack={pack} size={20} className="pack-title-face" /> {pack.name}</>} doneLabel={t('lobby.done')} onClose={onClose} quietDone={Boolean(onAdd)}>
       <p className="hint">
         {query
           ? t('library.matches', { count: pairs.length, total: pack.pairs.length })

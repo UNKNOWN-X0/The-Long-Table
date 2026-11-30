@@ -32,8 +32,11 @@ import { CheckIcon, CopyIcon, GlobeIcon, SparklesIcon } from '../../ui/icons/ind
 import { Banner } from '../../ui/primitives/index.js';
 import { Sheet, SettingRow } from '../../ui/primitives/Sheet.jsx';
 import { AiPrompt } from './AiPrompt.jsx';
+import { FacePicker } from '../../ui/primitives/FacePicker.jsx';
+import { PACK_ICONS } from '../../ui/icons/packIcons.jsx';
+import { PackFace } from './PackFace.jsx';
 
-const EMOJI = ['✏️', '🏠', '💼', '🎬', '🎵', '🍜', '⚽️', '🐈', '🌏', '🎉', '💀', '🧠'];
+const EMOJI = ['✏️', '🏠', '💼', '🎬', '🎵', '🍜', '⚽️', '🐈', '🌏', '🎉', '💀', '🧠', '🍿', '🎮', '✈️'];
 
 /**
  * @param pack     the pack being edited, or null for a new one
@@ -46,6 +49,7 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
   const errorText = useErrorText();
   const [name, setName] = useState(pack?.name ?? '');
   const [emoji, setEmoji] = useState(pack?.emoji ?? EMOJI[0]);
+  const [icon, setIcon] = useState(pack?.icon ?? null);
   const [text, setText] = useState(pack ? toText(pack.pairs) : '');
   const [code, setCode] = useState('');
   const [error, setError] = useState(null);
@@ -87,7 +91,7 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
   const langName = WORD_LANGUAGES.find((l) => l.id === lang)?.label ?? lang;
 
   const save = () => {
-    const built = buildPack({ id: pack?.id, name, emoji, lang, text, adult: pack?.adult });
+    const built = buildPack({ id: pack?.id, name, emoji, icon, lang, text, adult: pack?.adult });
     if (built.error) {
       setError({ code: built.error, params: built.params });
       return;
@@ -105,6 +109,7 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
     // code from a friend should see what they are about to keep.
     setName(loaded.name);
     setEmoji(loaded.emoji);
+    setIcon(loaded.icon ?? null);
     setText(toText(loaded.pairs));
     setCode('');
     setError(null);
@@ -113,7 +118,7 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
   };
 
   const share = async () => {
-    const built = buildPack({ id: pack?.id, name, emoji, lang, text, adult: pack?.adult });
+    const built = buildPack({ id: pack?.id, name, emoji, icon, lang, text, adult: pack?.adult });
     if (built.error) {
       setError({ code: built.error, params: built.params });
       return;
@@ -143,7 +148,7 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
         <h2 className="settings-group-title">{t('packs.name')}</h2>
         <div className="setting-list">
           <SettingRow
-            icon={<span className="pack-row-emoji" aria-hidden="true">{emoji}</span>}
+            icon={<PackFace pack={{ emoji, icon }} size={22} className="pack-row-emoji" />}
             title={name.trim() || <span className="setting-row-empty">{t('packs.namePlaceholder')}</span>}
             value={t('packs.nameRow')}
             onOpen={() => setSheet('name')}
@@ -240,20 +245,19 @@ export default function PackEditor({ pack, lang, onSave, onDelete, onClose }) {
             aria-label={t('packs.name')}
             autoComplete="off"
           />
-          <span className="field-label">{t('packs.emoji')}</span>
-          <div className="emoji-grid">
-            {EMOJI.map((option) => (
-              <button
-                key={option}
-                className="emoji-pick"
-                aria-pressed={emoji === option}
-                aria-label={option}
-                onClick={() => setEmoji(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
+          <FacePicker
+            emojis={EMOJI}
+            icons={PACK_ICONS}
+            emoji={emoji}
+            icon={icon}
+            onEmoji={(e) => {
+              setEmoji(e);
+              setIcon(null);
+            }}
+            onIcon={setIcon}
+            emojiLabel={t('packs.emoji')}
+            iconLabel={t('roles.icon')}
+          />
         </Sheet>
       )}
 

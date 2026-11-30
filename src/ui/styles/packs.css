@@ -85,6 +85,10 @@
   cursor: pointer;
 }
 
+.face-icon-pick { color: var(--accent-text); }
+.pack-face-icon { display: inline-flex; align-items: center; justify-content: center; color: var(--accent-text); }
+.pack-face-icon svg { display: block; }
+
 .emoji-pick[aria-pressed='true'] {
   border-color: var(--accent-text);
   background: var(--accent-deep);

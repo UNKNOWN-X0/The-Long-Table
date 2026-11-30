@@ -180,7 +180,6 @@
 .role-fact dd { margin: 0; font-size: 15px; line-height: 1.45; }
 .role-actions { display: grid; gap: 10px; }
 .role-emoji { display: inline-block; line-height: 1; }
-.role-icon-pick { color: var(--accent-text); }
 .role-code { word-break: break-all; }
 .role-problems { margin: 6px 0 0; padding-left: 18px; line-height: 1.45; }
 

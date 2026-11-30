@@ -339,7 +339,7 @@ export default {
   'packs.name': 'What is it called?',
   'packs.namePlaceholder': 'Our flat, Work, Bad films…',
   'packs.nameRow': 'Tap to change the name or the icon',
-  'packs.emoji': 'Icon',
+  'packs.emoji': 'Emoji',
   'packs.words': 'The words',
   'packs.wordsHelp': 'One per line. Add a near miss after a comma if you want one — “Sushi, Sashimi”. Without it, the imposter gets another word from your pack.',
   'packs.ai.title': 'Write it with AI',

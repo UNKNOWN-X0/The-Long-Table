@@ -13,6 +13,8 @@
  */
 
 /** Limits, so a pasted novel cannot fill somebody's phone or a room's memory. */
+import { PACK_ICON_NAMES } from './icons.js';
+
 export const PACK_LIMITS = {
   packs: 20, // custom packs kept on one device
   pairs: 400, // entries in one pack
@@ -37,7 +39,8 @@ const CUSTOM_PREFIX = 'custom:';
  *
  *   1 — { id, name, emoji, lang, hint, custom, pairs: [{ word, decoy }] }
  *   2 — adds an optional `adult: true`, for a pack meant for adult tables
- *       (#149); a pack without it is for everyone
+ *       (#149); a pack without it is for everyone. An optional `icon` (a
+ *       Lucide name from ./icons.js) came later as a plain extra field.
  */
 export const PACK_VERSION = 2;
 
@@ -153,7 +156,7 @@ export function toText(pairs = []) {
  * `lang` is the word language it belongs to: a pack of Thai words has no
  * business appearing when the table is playing in German.
  */
-export function buildPack({ id, name, emoji, lang, text, pairs, adult }) {
+export function buildPack({ id, name, emoji, icon, lang, text, pairs, adult }) {
   const parsed = pairs ? { pairs, skipped: [] } : parsePairs(text);
   const cleanName = clean(name).slice(0, PACK_LIMITS.name);
 
@@ -177,6 +180,7 @@ export function buildPack({ id, name, emoji, lang, text, pairs, adult }) {
       // wrote, the pack's own name is the only category there is.
       hint: cleanName,
       custom: true,
+      ...(PACK_ICON_NAMES.includes(icon) ? { icon } : {}),
       ...(adult === true ? { adult: true } : {}),
       pairs: parsed.pairs,
     },
@@ -260,6 +264,7 @@ export function validatePack(input, lang) {
     lang: value.lang || lang || 'en',
     hint: clean(value.hint).slice(0, PACK_LIMITS.name) || name,
     custom: true,
+    ...(PACK_ICON_NAMES.includes(value.icon) ? { icon: value.icon } : {}),
     ...(value.adult === true ? { adult: true } : {}),
     pairs,
   };
@@ -297,7 +302,8 @@ const fromBase64 = (code) => {
 export function encodePack(pack) {
   // An adult pack adds a fourth header field (#149). Older builds read the
   // first three and ignore it; a pack for everyone keeps its old code.
-  const header = [pack.name, pack.emoji, pack.lang, ...(pack.adult ? ['18'] : [])].join('\u0001');
+  // An icon rides as a tagged field ('i:music') after it, ignored the same way.
+  const header = [pack.name, pack.emoji, pack.lang, ...(pack.adult ? ['18'] : []), ...(pack.icon ? [`i:${pack.icon}`] : [])].join('\u0001');
   return CODE_PREFIX + toBase64([header, toText(pack.pairs)].join('\n'));
 }
 
@@ -313,8 +319,9 @@ export function decodePack(code) {
   try {
     const text = fromBase64(trimmed.slice(CODE_PREFIX.length));
     const [header, ...lines] = text.split('\n');
-    const [name, emoji, lang, adult] = header.split('\u0001');
-    const built = buildPack({ name, emoji, lang, adult: adult === '18', text: lines.join('\n') });
+    const [name, emoji, lang, ...extra] = header.split('\u0001');
+    const icon = extra.find((f) => f.startsWith('i:'))?.slice(2);
+    const built = buildPack({ name, emoji, icon, lang, adult: extra.includes('18'), text: lines.join('\n') });
     return built.pack ?? null;
   } catch {
     return null;

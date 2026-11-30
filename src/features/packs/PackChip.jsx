@@ -2,6 +2,7 @@
  * Which pack a word came from.
  */
 
+import { PackFace } from './PackFace.jsx';
 import { packById } from '../../content/words/index.js';
 
 /**
@@ -19,7 +20,7 @@ export function PackChip({ lang, packId, customPacks = [] }) {
   if (!pack) return null;
   return (
     <span className="pack-chip">
-      <span aria-hidden="true">{pack.emoji}</span> {pack.name}
+      <PackFace pack={pack} size={14} className="pack-chip-face" /> {pack.name}
     </span>
   );
 }

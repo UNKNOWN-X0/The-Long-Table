@@ -13,7 +13,7 @@ import { WORD_LANGUAGES } from './index.js';
 import { CREDIT_MAX, readCommunityPack, slugFor } from './community-pack.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), 'community');
-const KEYS = new Set(['name', 'emoji', 'by', 'adult', 'words']);
+const KEYS = new Set(['name', 'emoji', 'icon', 'by', 'adult', 'words']);
 
 function files() {
   if (!existsSync(root)) return [];
