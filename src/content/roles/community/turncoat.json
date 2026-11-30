@@ -1,6 +1,7 @@
 {
   "name": "Turncoat",
   "emoji": "🔄",
+  "icon": "repeat",
   "tip": "Helps the crew for two rounds, then plays for the imposters, and finds out who they are.",
   "side": "crew",
   "turnsTo": "imposters",

@@ -19,6 +19,11 @@ import { SettingRow } from '../../ui/primitives/Sheet.jsx';
 import { NumberTiles, OnOff, OptionList } from '../../ui/primitives/Choices.jsx';
 import { ChevronLeftIcon, CopyIcon, GlobeIcon, PlusIcon } from '../../ui/icons/index.jsx';
 import { RoleFace, isOwnRole } from './names.jsx';
+import { ROLE_ICONS } from '../../ui/icons/roleIcons.jsx';
+import { ROLE_ICON_NAMES } from '../../core/roles/icons.js';
+
+/** Faces to pick from: a few emoji, and the Lucide icons a card may name. */
+const ROLE_EMOJI = ['🎭', '👻', '🦉', '🐺', '🦊', '🐍', '🕵️', '👑', '💀', '🔮', '🗡️', '🛡️', '🌙', '🔥', '🧪'];
 import { loadOwnRoles, saveOwnRoles } from './store.js';
 import { loadCommunityRoles, shareRoleLink } from '../../content/roles/community.js';
 
@@ -237,6 +242,7 @@ export function RoleLibrary({ t, roles, roleCards = [], onChange, disabled, blin
 function RoleEditor({ t, back, card, wordLang, onSave }) {
   const [name, setName] = useState(card?.name ?? '');
   const [emoji, setEmoji] = useState(card?.emoji ?? '🎭');
+  const [icon, setIcon] = useState(card?.icon ?? null);
   const [tip, setTip] = useState(card?.tip ?? '');
   const [side, setSide] = useState(card?.side ?? 'crew');
   const [reveals, setReveals] = useState(card?.reveals ?? 'word');
@@ -249,6 +255,7 @@ function RoleEditor({ t, back, card, wordLang, onSave }) {
       id,
       name,
       emoji,
+      ...(icon ? { icon } : {}),
       tip,
       side,
       ...(reveals === 'word' ? {} : { reveals }),
@@ -274,9 +281,42 @@ function RoleEditor({ t, back, card, wordLang, onSave }) {
     <div className="role-detail role-editor">
       {back}
       <h3 className="sheet-title">{card ? t('roles.editTitle') : t('roles.write')}</h3>
-      <div className="role-editor-name">
-        <input className="input emoji-input" value={emoji} maxLength={8} aria-label={t('roles.emoji')} onChange={(e) => setEmoji(e.target.value)} />
-        <input className="input" value={name} maxLength={OWN_LIMITS.name} placeholder={t('roles.namePlaceholder')} aria-label={t('roles.name')} onChange={(e) => setName(e.target.value)} />
+      <input className="input" value={name} maxLength={OWN_LIMITS.name} placeholder={t('roles.namePlaceholder')} aria-label={t('roles.name')} onChange={(e) => setName(e.target.value)} />
+      <span className="field-label">{t('roles.emoji')}</span>
+      <div className="emoji-grid">
+        {ROLE_EMOJI.map((option) => (
+          <button
+            key={option}
+            type="button"
+            className="emoji-pick"
+            aria-pressed={!icon && emoji === option}
+            aria-label={option}
+            onClick={() => {
+              setEmoji(option);
+              setIcon(null);
+            }}
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+      <span className="field-label">{t('roles.icon')}</span>
+      <div className="emoji-grid">
+        {ROLE_ICON_NAMES.map((name) => {
+          const Drawn = ROLE_ICONS[name];
+          return (
+            <button
+              key={name}
+              type="button"
+              className="emoji-pick role-icon-pick"
+              aria-pressed={icon === name}
+              aria-label={name.replace(/-/g, ' ')}
+              onClick={() => setIcon(name)}
+            >
+              <Drawn size={22} />
+            </button>
+          );
+        })}
       </div>
       <textarea className="input" rows={2} value={tip} maxLength={OWN_LIMITS.tip} placeholder={t('roles.tipPlaceholder')} aria-label={t('roles.tip')} onChange={(e) => setTip(e.target.value)} />
       <h4 className="settings-group-title">{t('roles.factSide')}</h4>

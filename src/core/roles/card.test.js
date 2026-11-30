@@ -43,3 +43,13 @@ test('no shipped role tips the game', () => {
     assert.deepEqual(balanceProblems(role.id, { solo }), [], role.id);
   }
 });
+
+test('a card may name exactly the icons that are drawn, and nothing else', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { ROLE_ICON_NAMES } = await import('./icons.js');
+  const drawn = [...readFileSync(new URL('../../ui/icons/roleIcons.jsx', import.meta.url), 'utf8').matchAll(/^ {2}'([a-z0-9-]+)': \(p\) =>/gm)].map((m) => m[1]);
+  assert.deepEqual(drawn, ROLE_ICON_NAMES, 'roleIcons.jsx and icons.js list the same icons');
+  const base = { id: 'mole', side: 'crew' };
+  assert.deepEqual(cardProblems({ ...base, icon: 'ghost' }), []);
+  assert.ok(cardProblems({ ...base, icon: 'rocket' }).includes('icon'), 'an icon the game does not draw');
+});

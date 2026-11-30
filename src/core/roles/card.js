@@ -27,15 +27,18 @@
  *            or the imposters' wins) pay the plain game's points.
  *
  * A table's own role (#153) is the same card plus the words a built-in role
- * keeps in src/i18n: `name`, `emoji` and an optional `tip`. Its id starts with
+ * keeps in src/i18n: `name`, `emoji` (or a Lucide `icon` from
+ * ROLE_ICON_NAMES, shown instead) and an optional `tip`. Its id starts with
  * `own-`, so it never clashes with a built-in one.
  */
+
+import { ROLE_ICON_NAMES } from './icons.js';
 
 export const SIDES = ['crew', 'imposters', 'nobody'];
 export const REVEALS = ['cleared', 'imposters', 'misleading'];
 export const MAX_ROLE_POINTS = 5;
 
-const KEYS = new Set(['id', 'side', 'reveals', 'countsWhenCatching', 'endsGameWhenVotedOut', 'score', 'name', 'emoji', 'tip', 'turnsTo', 'turnsAfter']);
+const KEYS = new Set(['id', 'side', 'reveals', 'countsWhenCatching', 'endsGameWhenVotedOut', 'score', 'name', 'emoji', 'tip', 'turnsTo', 'turnsAfter', 'icon']);
 export const MAX_TURN_AFTER = 5;
 const ID = /^[a-z][a-z0-9-]{1,23}$/;
 const isPoints = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_ROLE_POINTS;
@@ -54,6 +57,7 @@ export function cardProblems(card) {
   if (card.countsWhenCatching !== undefined && typeof card.countsWhenCatching !== 'boolean') {
     problems.push('countsWhenCatching');
   }
+  if (card.icon !== undefined && !ROLE_ICON_NAMES.includes(card.icon)) problems.push('icon');
   if (card.reveals === 'misleading' && card.side !== 'crew') problems.push('misleadingNeedsCrew');
   if (card.turnsTo !== undefined || card.turnsAfter !== undefined) {
     const turns = ['crew', 'imposters'].includes(card.turnsTo) && card.turnsTo !== card.side && card.side !== 'nobody';
@@ -108,6 +112,7 @@ export function normaliseOwnCard(raw) {
     emoji: tidy(raw.emoji, OWN_LIMITS.emoji) || '🎭',
     side: raw.side,
   };
+  if (ROLE_ICON_NAMES.includes(raw.icon)) card.icon = raw.icon;
   const tip = tidy(raw.tip, OWN_LIMITS.tip);
   if (tip) card.tip = tip;
   if (raw.reveals !== undefined) card.reveals = raw.reveals;

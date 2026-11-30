@@ -128,6 +128,7 @@ export default {
   'roles.name': 'ชื่อ',
   'roles.namePlaceholder': 'ชื่อ เช่น นกฮูกกลางคืน',
   'roles.emoji': 'อีโมจิ',
+  'roles.icon': 'หรือไอคอน',
   'roles.tip': 'สิ่งที่เขาควรรู้',
   'roles.tipPlaceholder': 'ข้อความบนไพ่ของเขา (ไม่ใส่ก็ได้)',
   'roles.save': 'ตรวจความสมดุลแล้วบันทึก',
