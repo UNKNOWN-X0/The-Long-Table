@@ -18,6 +18,7 @@
  * It is not part of `npm test` because it needs a browser, and the game
  * itself needs nothing but React. Run it before releasing.
  */
+import { loadPlaywright } from './playwright.mjs';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -48,9 +49,9 @@ if (newest(path.join(root, 'src')) > statSync(dist).mtimeMs) {
 
 let chromium;
 let webkit;
-try {
-  ({ chromium, webkit } = await import('playwright'));
-} catch {
+const playwright = await loadPlaywright();
+if (playwright) ({ chromium, webkit } = playwright);
+else {
   console.error(
     'This one needs a real browser, which is not part of the game:\n' +
       '  npm install --no-save playwright && npx playwright install chromium\n' +

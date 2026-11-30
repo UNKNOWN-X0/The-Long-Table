@@ -10,6 +10,7 @@
  * that should not have it: the imposters' screens are searched for the crew's
  * word at every step.
  */
+import { loadPlaywright } from './playwright.mjs';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -39,9 +40,9 @@ if (newest(path.join(root, 'src')) > statSync(dist).mtimeMs) {
 }
 
 let chromium;
-try {
-  ({ chromium } = await import('playwright'));
-} catch {
+const playwright = await loadPlaywright();
+if (playwright) ({ chromium } = playwright);
+else {
   console.error(
     'This one needs a real browser, which is not part of the game:\n' +
       '  npm install --no-save playwright && npx playwright install chromium\n' +

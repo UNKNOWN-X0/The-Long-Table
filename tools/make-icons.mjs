@@ -25,6 +25,7 @@ import { execFileSync } from 'node:child_process';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadPlaywright } from '../src/testing/browser/playwright.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.join(here, '..', 'public');
@@ -39,9 +40,9 @@ const ICONS = [
 ];
 
 let chromium;
-try {
-  ({ chromium } = await import('playwright'));
-} catch {
+const playwright = await loadPlaywright();
+if (playwright) ({ chromium } = playwright);
+else {
   console.error(
     'Redrawing the icons needs a browser, which the game itself does not:\n' +
       '  npm install --no-save playwright && npx playwright install chromium\n' +

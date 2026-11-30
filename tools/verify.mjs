@@ -14,6 +14,7 @@
  * verification, and the summary says so rather than quietly printing green.
  */
 
+import { loadPlaywright } from '../src/testing/browser/playwright.mjs';
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -66,13 +67,7 @@ if (!canBuild) {
   built = run('build', npm, ['run', 'build']) === 'ok';
 }
 
-let hasBrowser = false;
-try {
-  await import('playwright');
-  hasBrowser = true;
-} catch {
-  hasBrowser = false;
-}
+const hasBrowser = Boolean(await loadPlaywright());
 
 const browserWhy = !built
   ? 'Needs a build first.'
