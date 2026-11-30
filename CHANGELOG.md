@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
-- Text boxes of several lines (a role's line, pasting a role code, the AI prompt) use the game's own font with room above the first line, instead of a typewriter font squeezed against the top. A long role code wraps inside its box.
+- Text boxes of several lines (a role's line, pasting a role code) use the game's own font with room above the first line, instead of a typewriter font squeezed against the top. A long role code wraps inside its box.
 - The six community packs read better at a table. Near misses only a specialist would know (Liopleurodon, PL/I, Aquavit and the like) are now ones everybody can bluff with: T. rex or Allosaurus, Parasaurolophus or a duck, MATLAB or Excel. The packs keep 60 entries each.
 
 ## [2.0.1] - 2026-11-27
