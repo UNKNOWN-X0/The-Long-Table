@@ -3,55 +3,9 @@
  * and keeping score across the night.
  */
 
-import { SPECIAL_ROLES } from '../../../core/engine.js';
-import { Info } from '../../../ui/primitives/Info.jsx';
-import { RoleGlyph } from '../../../ui/primitives/RoleGlyph.jsx';
-import { CheckIcon } from '../../../ui/icons/index.jsx';
+import { RoleLibrary } from '../../roles/RoleLibrary.jsx';
 
-export function Roles({ t, config, onChange, disabled, seats, cap, blind, wordLang, packs, myPacks, packIds, allPacks, roles, words, togglePack, onEditPack, onBrowsePacks, customPacks }) {
-  return (
-    <div className="setting block">
-      <div className="label">
-        <b>
-          {t('settings.roles')}{' '}
-          <Info
-            text={t('tip.rolesLead')}
-            lines={SPECIAL_ROLES.map((role) => [t(`role.${role}`), t(`role.${role}Tip`)])}
-          />
-        </b>
-        <span>
-          {blind
-            ? t('settings.lockedByBlind')
-            : roles.length === 0
-              ? t('settings.rolesNone')
-              : t('settings.rolesSome', { count: roles.length })}
-        </span>
-      </div>
-      <div className="role-grid">
-        {SPECIAL_ROLES.map((role) => (
-          <button
-            key={role}
-            className="role-choice"
-            aria-pressed={roles.includes(role)}
-            // Every one of these is something you are told about yourself,
-            // and blind mode is the mode where nobody is told anything.
-            disabled={disabled || blind}
-            title={blind ? t('settings.lockedByBlind') : undefined}
-            onClick={() =>
-              onChange({
-                roles: roles.includes(role)
-                  ? roles.filter((r) => r !== role)
-                  : [...roles, role],
-              })
-            }
-          >
-            <RoleGlyph role={role} size={22} />
-            <span className="role-choice-title">{t(`role.${role}`)}</span>
-            <span className="role-choice-description">{t(`role.${role}Tip`)}</span>
-            <span className="choice-check" aria-hidden="true">{roles.includes(role) && <CheckIcon size={16} />}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
+/** The Roles row's sheet: the role library (#152). */
+export function Roles({ t, config, onChange, disabled, blind, roles }) {
+  return <RoleLibrary t={t} roles={roles ?? config.roles ?? []} onChange={onChange} disabled={disabled} blind={blind} />;
 }

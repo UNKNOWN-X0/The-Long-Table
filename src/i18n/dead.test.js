@@ -25,6 +25,7 @@ import { deadKeys, mentionedKeys } from '../testing/checks/strings.js';
 import { sourceFiles } from '../testing/checks/names.js';
 import { STRINGS, LANGUAGES } from './strings/index.js';
 import { ROLES, WIN_POINTS } from '../core/engine.js';
+import { REVEALS, SIDES } from '../core/roles/card.js';
 import { RELEASES } from '../content/history/changelog.js';
 import { MODES, THEMES } from '../ui/theme/themes.js';
 import { EMBLEM_IDS } from '../ui/icons/emblems.js';
@@ -43,6 +44,13 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..')
 function builtAtRuntime() {
   const keys = new Set();
 
+  // The role library describes a card from its fields (#152).
+  for (const side of SIDES) {
+    keys.add(`roles.side.${side}`);
+    keys.add(`roles.wins.${side}`);
+    keys.add(`roles.score.${side}`);
+  }
+  for (const shows of ['word', ...REVEALS]) keys.add(`roles.shows.${shows}`);
   for (const role of ROLES) {
     keys.add(`role.${role.id}`);
     keys.add(`role.${role.id}Tip`);
