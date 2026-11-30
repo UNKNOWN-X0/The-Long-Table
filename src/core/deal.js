@@ -151,14 +151,14 @@ export function pickImposters(ids, count, rng, history) {
  * for a role simply does not get it — quietly, because announcing "no jester
  * tonight" would tell everyone something about the deal.
  */
-export function dealRoles(enabled, candidates, rng, imposterCount = 0) {
+export function dealRoles(enabled, candidates, rng, imposterCount = 0, cards = []) {
   const pool = [...candidates];
   const roles = {};
   // Where the two sides stand as each role is handed out. An ally moves a
   // seat across the table, so this changes underneath the loop.
   let side = imposterCount;
   let crew = candidates.length;
-  for (const role of enabledRoles(enabled)) {
+  for (const role of enabledRoles(enabled, cards)) {
     if (pool.length - 1 < PLAIN_CREW_FLOOR) break;
     const ally = role.side === 'imposters';
     // The cap in `maxImpostersFor` already leaves room for the allies a

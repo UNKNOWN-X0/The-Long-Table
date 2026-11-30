@@ -32,18 +32,24 @@ export const SPECIAL_ROLES = ROLES.map((role) => role.id);
 
 const BY_ID = new Map(ROLES.map((role) => [role.id, role]));
 
-/** One role by id, or null for plain crew and for anything unrecognised. */
-export const roleSpec = (id) => BY_ID.get(id) ?? null;
+/**
+ * One role by id, or null for plain crew and for anything unrecognised.
+ * `cards` are the table's own roles (#153), which travel in the game's config
+ * (`config.roleCards`); the built-in ones always win a clash, and own ids
+ * start with `own-` so there never is one.
+ */
+export const roleSpec = (id, cards) => BY_ID.get(id) ?? cards?.find((card) => card.id === id) ?? null;
 
 /** Does this role win with the imposters? */
-export const winsWithImposters = (id) => roleSpec(id)?.side === 'imposters';
+export const winsWithImposters = (id, cards) => roleSpec(id, cards)?.side === 'imposters';
 
 /** Does voting this role out end the game, and how? */
-export const endingFor = (id) => roleSpec(id)?.endsGameWhenVotedOut ?? null;
+export const endingFor = (id, cards) => roleSpec(id, cards)?.endsGameWhenVotedOut ?? null;
 
 /**
  * Roles the table asked for, in a fixed order, ignoring anything unknown —
  * a saved game or a room from another version can name a role this build has
  * never heard of, and that is a role fewer rather than a broken game.
  */
-export const enabledRoles = (ids = []) => ROLES.filter((role) => ids.includes(role.id));
+export const enabledRoles = (ids = [], cards = []) =>
+  [...ROLES, ...(cards ?? [])].filter((role) => ids.includes(role.id));

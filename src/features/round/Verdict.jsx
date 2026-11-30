@@ -2,6 +2,7 @@
  * How a round ends, and how a game does.
  */
 
+import { RoleFace, isOwnRole, roleName } from '../roles/names.jsx';
 import { useEffect, useState } from 'react';
 import { Avatar } from '../../ui/primitives/Avatar.jsx';
 import { motionMs } from '../../ui/motionMs.js';
@@ -85,8 +86,8 @@ export function VerdictCard({ state, onContinue, canContinue = true }) {
                   // A special role is worth naming — finding the detective is
                   // not the same news as finding a crew member, and the table
                   // has earned the difference.
-                  SPECIAL_ROLES.includes(lastVote.role)
-                    ? t('verdict.wasRole', { role: t(`role.${lastVote.role}`) })
+                  SPECIAL_ROLES.includes(lastVote.role) || isOwnRole(lastVote.role)
+                    ? t('verdict.wasRole', { role: roleName(t, lastVote.role, state.config?.roleCards) })
                     : lastVote.wasImposter
                       ? t('verdict.wasImposter')
                       : t('verdict.wasCrew')
@@ -169,11 +170,15 @@ export function GameOverCard({ state, onPlayAgain, canRestart = true }) {
   const { t } = useT();
   const { result, secretWord, imposterWord, imposterIds, players, stealGuess, call } = state;
   const crewWon = result?.winner === 'crew';
-  const jesterWon = result?.winner === 'jester';
+  // A table's own role that wins alone (#153) ends the game the jester's way.
+  const ownWinner = isOwnRole(result?.winner) ? roleName(t, result.winner, state.config?.roleCards) : null;
+  const jesterWon = result?.winner === 'jester' || Boolean(ownWinner);
   const imposterCount = imposterIds.length;
   const caller = call && players.find((p) => p.id === call.playerId);
 
-  const headline = jesterWon
+  const headline = ownWinner
+    ? t('over.ownWin', { name: ownWinner })
+    : jesterWon
     ? t('over.jesterWin')
     : result?.reason === 'cleanSweep'
       ? t('over.cleanSweep')
@@ -198,7 +203,9 @@ export function GameOverCard({ state, onPlayAgain, canRestart = true }) {
             and it is the funniest way this game ends. */}
         {(crewWon || jesterWon) && <Confetti />}
         <span className={`glyph big ${jesterWon ? 'wild' : crewWon ? 'good' : 'danger'}`}>
-          {jesterWon ? (
+          {ownWinner ? (
+            <RoleFace id={result.winner} cards={state.config?.roleCards} size={38} />
+          ) : jesterWon ? (
             <JesterIcon size={38} anim />
           ) : crewWon ? (
             <TrophyIcon size={38} anim />
@@ -207,7 +214,7 @@ export function GameOverCard({ state, onPlayAgain, canRestart = true }) {
           )}
         </span>
         <h2 className="title">{headline}</h2>
-        <p className="subtitle">{t(`over.reason.${result?.reason}`)}</p>
+        <p className="subtitle">{ownWinner ? t('over.reason.own', { name: ownWinner }) : t(`over.reason.${result?.reason}`)}</p>
       </div>
 
       <div className="card stack tight center">
@@ -245,6 +252,7 @@ export function GameOverCard({ state, onPlayAgain, canRestart = true }) {
           players={players}
           imposterIds={imposterIds}
           roles={state.roles}
+          cards={state.config?.roleCards}
           eliminated={state.eliminated}
           won={(id) => onWinningSide(state, id)}
         />

@@ -113,6 +113,7 @@ function step(state, action) {
         // The cap depends on the roles: anything that wins with the imposters
         // is a seat on their side of the table.
         config.roles,
+        config.roleCards,
       );
 
       const ids = state.players.map((p) => p.id);
@@ -120,7 +121,7 @@ function step(state, action) {
 
       // The optional roles come out of whoever is left.
       const others = ids.filter((id) => !imposterIds.includes(id));
-      const roles = dealRoles(config.roles, others, rng, imposterIds.length);
+      const roles = dealRoles(config.roles, others, rng, imposterIds.length, config.roleCards);
 
       // Some roles are dealt something beyond a word — the detective is
       // handed a name — so each one that was dealt gets asked. What it hands
@@ -135,7 +136,7 @@ function step(state, action) {
       for (const roleId of Object.values(roles)) {
         // A card is data (#151): 'cleared' is a block the engine plays, one
         // innocent name drawn from the plain crew.
-        if (roleSpec(roleId)?.reveals === 'cleared' && plainCrew.length > 0) {
+        if (roleSpec(roleId, config.roleCards)?.reveals === 'cleared' && plainCrew.length > 0) {
           dealt.clearedId = plainCrew[Math.floor(rng() * plainCrew.length)];
         }
       }
@@ -477,7 +478,7 @@ function advanceAfterVerdict(state) {
   // Some roles win by being voted out — the jester is the one we ship — and
   // that ends it there, which is the whole point of them: the crew has to be
   // right, not merely decisive.
-  const ending = v?.eliminatedId ? endingFor(roleOf(state, v.eliminatedId)) : null;
+  const ending = v?.eliminatedId ? endingFor(roleOf(state, v.eliminatedId), state.config.roleCards) : null;
   if (ending) return finish(state, ending);
 
   const owedAGuess = v?.wasImposter && !v.called && state.config.allowSteal;
@@ -504,7 +505,7 @@ function finish(state, result) {
     .map((p) => p.id)
     .filter((id) => {
       const role = roleOf(ended, id);
-      const spec = roleSpec(role);
+      const spec = roleSpec(role, state.config.roleCards);
       // A role that wins on its own wins on its own: nobody else is paid for
       // the jester's evening.
       if (spec?.endsGameWhenVotedOut) return result.winner === spec.endsGameWhenVotedOut.winner;
@@ -513,7 +514,7 @@ function finish(state, result) {
       return false;
     });
 
-  const award = pointsFor(result.reason);
+  const award = pointsFor(result.reason, state.config.roleCards);
   const scores = { ...state.scores };
   for (const id of winners) scores[id] = (scores[id] || 0) + award;
   return { ...ended, scores, lastWinners: winners, lastAward: award };

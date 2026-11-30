@@ -2,12 +2,14 @@
  * Who is at the table.
  */
 
+import { RoleFace, roleName } from '../roles/names.jsx';
 import { useT } from '../../i18n/index.jsx';
 import { Avatar } from '../../ui/primitives/Avatar.jsx';
 import { RoleGlyph } from '../../ui/primitives/RoleGlyph.jsx';
 
 export function PlayerList({
   players,
+  cards,
   eliminated = [],
   youId,
   hostId,
@@ -37,7 +39,7 @@ export function PlayerList({
               ) : roles[p.id] ? (
                 // At the end everyone finds out who was quietly what.
                 <span className={`tag role-${roles[p.id]}`}>
-                  <RoleGlyph role={roles[p.id]} size={13} /> {t(`role.${roles[p.id]}`)}
+                  <RoleFace id={roles[p.id]} cards={cards} size={13} /> {roleName(t, roles[p.id], cards)}
                 </span>
               ) : (
                 <span className="tag crew">{t('tag.crew')}</span>

@@ -10,6 +10,7 @@ import { DEFAULT_WORD_LANG, WORD_LANGUAGES, packsFor } from '../content/words/in
 import { isCustomPackId } from '../content/words/custom.js';
 import { ROLE, SPECIAL_ROLES, endingFor, roleSpec, winsWithImposters } from './roles/index.js';
 import { pointsFor } from './scoring/index.js';
+import { ownRoleCards } from './roles/card.js';
 
 /* ------------------------------------------------------------------ *
  * Config
@@ -158,9 +159,14 @@ export function normaliseConfig(config) {
       count && count >= 1 && count <= MAX_PLAYERS ? count : DEFAULT_CONFIG.imposterCount;
   }
 
-  next.roles = Array.isArray(next.roles)
-    ? SPECIAL_ROLES.filter((role) => next.roles.includes(role))
-    : [];
+  // A table's own roles (#153) travel with the config so every phone, a saved
+  // round and the server all play the same cards. Each one is checked like
+  // anything else from outside; a plain game carries no key at all.
+  const cards = ownRoleCards(next.roleCards);
+  if (cards.length > 0) next.roleCards = cards;
+  else delete next.roleCards;
+  const playable = [...SPECIAL_ROLES, ...cards.map((card) => card.id)];
+  next.roles = Array.isArray(next.roles) ? playable.filter((role) => next.roles.includes(role)) : [];
   next.scoring = flag(next.scoring, DEFAULT_CONFIG.scoring);
 
   if (next.imposterKnows === false) {
@@ -190,15 +196,15 @@ export function normaliseConfig(config) {
  * nothing asks the old question, which is still the right one for a table
  * with no special roles.
  */
-export function maxImpostersFor(playerCount, roles = []) {
-  const allies = [...new Set(roles ?? [])].filter(winsWithImposters).length;
+export function maxImpostersFor(playerCount, roles = [], cards = []) {
+  const allies = [...new Set(roles ?? [])].filter((id) => winsWithImposters(id, cards)).length;
   return Math.max(1, Math.floor((playerCount - 1) / 2) - allies);
 }
 
 /** The count 'auto' picks: roughly one imposter per three or four players. */
-export function autoImposterCount(playerCount, roles = []) {
+export function autoImposterCount(playerCount, roles = [], cards = []) {
   const scaled = playerCount <= 5 ? 1 : playerCount <= 8 ? 2 : 3;
-  return Math.min(maxImpostersFor(playerCount, roles), scaled);
+  return Math.min(maxImpostersFor(playerCount, roles, cards), scaled);
 }
 
 /**
@@ -208,9 +214,9 @@ export function autoImposterCount(playerCount, roles = []) {
  * and the resolved number is deliberately never written back into the config —
  * that is what keeps it hidden from the players.
  */
-export function resolveImposterCount(setting, playerCount, rng, roles = []) {
-  const cap = maxImpostersFor(playerCount, roles);
-  if (setting === IMPOSTERS_AUTO) return autoImposterCount(playerCount, roles);
+export function resolveImposterCount(setting, playerCount, rng, roles = [], cards = []) {
+  const cap = maxImpostersFor(playerCount, roles, cards);
+  if (setting === IMPOSTERS_AUTO) return autoImposterCount(playerCount, roles, cards);
   if (setting === IMPOSTERS_RANDOM) return 1 + Math.floor(rng() * cap);
   const fixed = Number(setting);
   return Math.min(Math.max(1, Number.isFinite(fixed) ? fixed : 1), cap);
@@ -222,5 +228,5 @@ export function resolveImposterCount(setting, playerCount, rng, roles = []) {
  */
 export function publicImposterCount(config, playerCount) {
   if (config.imposterCount === IMPOSTERS_RANDOM) return null;
-  return resolveImposterCount(config.imposterCount, playerCount, () => 0, config.roles);
+  return resolveImposterCount(config.imposterCount, playerCount, () => 0, config.roles, config.roleCards);
 }

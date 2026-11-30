@@ -788,3 +788,34 @@ test('a room deals in the language the host is reading, not always English', asy
     assert.equal((await peek(base, quiet.code, quiet.token)).state.config.wordLang, 'en');
   });
 });
+
+test("a host's own role (#153) goes through the server checked, and only its holder is told", async () => {
+  await withServer(async (base) => {
+    const host = (await post(`${base}/api/rooms`, { name: 'Ann' })).body;
+    const guests = [];
+    for (const name of ['Ben', 'Cal', 'Dee', 'Eli', 'Fay', 'Gus']) {
+      guests.push((await post(`${base}/api/rooms/${host.code}/join`, { name })).body);
+    }
+    const ghost = { id: 'own-ghost-srv1', name: 'Ghost', emoji: '👻', side: 'nobody', endsGameWhenVotedOut: { winner: 'own-ghost-srv1', reason: 'own-ghost-srv1' }, score: { 'own-ghost-srv1': 2 } };
+    const forged = { id: 'own-cheat-1', name: 'Cheat', side: 'nobody', score: { 'own-cheat-1': 99 } };
+    const r = await act(base, host.code, host.token, {
+      type: 'SET_CONFIG',
+      config: { roles: [ghost.id, forged.id], roleCards: [ghost, forged], scoring: true },
+    });
+    assert.equal(r.status, 200);
+    let view = await peek(base, host.code, host.token);
+    assert.deepEqual(view.state.config.roleCards.map((c) => c.id), [ghost.id], 'the forged card was dropped');
+    assert.deepEqual(view.state.config.roles, [ghost.id]);
+
+    await act(base, host.code, host.token, { type: 'START_GAME' });
+    const everyone = [host, ...guests];
+    const views = [];
+    for (const p of everyone) views.push((await peek(base, host.code, p.token)).private);
+    const holders = views.filter((v) => v.role === ghost.id);
+    assert.equal(holders.length, 1, 'one ghost dealt at seven players');
+    assert.equal(holders[0].roleCard.name, 'Ghost', 'its holder is shown the card');
+    assert.ok(views.filter((v) => v.role !== ghost.id).every((v) => !v.roleCard), 'nobody else is');
+    view = await peek(base, host.code, host.token);
+    assert.deepEqual(view.state.roles, {}, 'who holds what stays private until the end');
+  });
+});
