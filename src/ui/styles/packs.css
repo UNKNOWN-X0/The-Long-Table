@@ -68,15 +68,20 @@
   overflow-wrap: anywhere;
 }
 
+/* Five across at any width, so fifteen faces are always three full rows: a
+   wrapping row left one tile alone on a wider sheet. Tiles are 52px, and
+   shrink a little on the narrowest phones so five still fit. */
 .emoji-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 52px));
   gap: 6px;
 }
 
 .emoji-pick {
-  width: 52px;
-  height: 52px;
+  width: 100%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
   border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: var(--bg-soft);
