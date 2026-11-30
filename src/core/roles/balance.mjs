@@ -37,14 +37,14 @@ function next(state, rnd) {
 }
 
 /** { games, wins: { crew, imposters, <role> }, points: { side: average per player per game } } */
-export function playMany({ roles = [], players = 6, games = 200, seed = 1 } = {}) {
+export function playMany({ roles = [], roleCards, players = 6, games = 200, seed = 1, wordLang } = {}) {
   const rnd = mulberry32(seed);
   const wins = {};
   // Points earned per game, summed by what each player was dealt.
   const earned = {};
   const seats = {};
   for (let g = 0; g < games; g++) {
-    let state = createGame({ roles, scoring: true, imposterCount: 1, maxRounds: 3 });
+    let state = createGame({ roles, roleCards, scoring: true, imposterCount: 1, maxRounds: 3, ...(wordLang ? { wordLang } : {}) });
     for (const name of NAMES.slice(0, players)) state = reduce(state, { type: 'ADD_PLAYER', name });
     state = reduce(state, { type: 'START_GAME', seed: Math.floor(rnd() * 1e9) });
     for (let step = 0; step < 500 && state.phase !== PHASE.GAME_OVER; step++) {
@@ -86,30 +86,35 @@ export const BALANCE = {
 
 // The plain game is the same for every role, so it is played once per size.
 const plainGames = new Map();
-const plainAt = (players) => {
-  if (!plainGames.has(players)) plainGames.set(players, playMany({ players, games: BALANCE.games, seed: players }));
-  return plainGames.get(players);
+const plainAt = (players, wordLang) => {
+  const key = `${players}:${wordLang ?? ''}`;
+  if (!plainGames.has(key)) plainGames.set(key, playMany({ players, games: BALANCE.games, seed: players, wordLang }));
+  return plainGames.get(key);
 };
 
 /** Why a registered role would tip the game, as readable lines; empty when it is fair. */
-export function balanceProblems(roleId, { solo } = {}) {
+export function balanceProblems(roleId, { solo, cards, limits = BALANCE, wordLang } = {}) {
   const problems = [];
   for (const players of BALANCE.sizes) {
-    const plain = plainAt(players);
-    const withRole = playMany({ roles: [roleId], players, games: BALANCE.games, seed: players });
+    const plain = plainAt(players, wordLang);
+    const withRole = playMany({ roles: [roleId], roleCards: cards, players, games: BALANCE.games, seed: players, wordLang });
     const imposterSide = (r) => r.share.imposters ?? 0;
     const swing = imposterSide(withRole) - imposterSide(plain);
-    if (Math.abs(swing) > BALANCE.maxSwing) {
+    if (Math.abs(swing) > limits.maxSwing) {
       problems.push(`${players} players: imposters win ${Math.round(imposterSide(withRole) * 100)}% instead of ${Math.round(imposterSide(plain) * 100)}%`);
     }
-    if (solo && (withRole.share[solo] ?? 0) > BALANCE.maxSoloWins) {
+    if (solo && (withRole.share[solo] ?? 0) > limits.maxSoloWins) {
       problems.push(`${players} players: wins alone in ${Math.round(withRole.share[solo] * 100)}% of games`);
     }
     const best = Math.max(...Object.values(plain.perGame));
     const holder = withRole.perGame[roleId] ?? 0;
-    if (holder > best * BALANCE.maxPointsRatio) {
-      problems.push(`${players} players: earns ${holder.toFixed(2)} points a game, more than ${BALANCE.maxPointsRatio}x the best plain seat (${best.toFixed(2)})`);
+    if (holder > best * limits.maxPointsRatio) {
+      problems.push(`${players} players: earns ${holder.toFixed(2)} points a game, more than ${limits.maxPointsRatio}x the best plain seat (${best.toFixed(2)})`);
     }
   }
   return problems;
 }
+
+/** The same check for a table's own card (#153): why it would tip the game, or nothing. */
+export const ownBalanceProblems = (card, limits, wordLang) =>
+  balanceProblems(card.id, { cards: [card], solo: card.side === 'nobody' ? card.id : undefined, limits, wordLang });

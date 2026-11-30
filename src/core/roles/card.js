@@ -19,13 +19,17 @@
  *   score    optional { [reason]: points }, 0 to 5, for every ending this
  *            role brings to the table. Endings it only shares in (the crew's
  *            or the imposters' wins) pay the plain game's points.
+ *
+ * A table's own role (#153) is the same card plus the words a built-in role
+ * keeps in src/i18n: `name`, `emoji` and an optional `tip`. Its id starts with
+ * `own-`, so it never clashes with a built-in one.
  */
 
 export const SIDES = ['crew', 'imposters', 'nobody'];
 export const REVEALS = ['cleared', 'imposters'];
 export const MAX_ROLE_POINTS = 5;
 
-const KEYS = new Set(['id', 'side', 'reveals', 'countsWhenCatching', 'endsGameWhenVotedOut', 'score']);
+const KEYS = new Set(['id', 'side', 'reveals', 'countsWhenCatching', 'endsGameWhenVotedOut', 'score', 'name', 'emoji', 'tip']);
 const ID = /^[a-z][a-z0-9-]{1,23}$/;
 const isPoints = (n) => Number.isInteger(n) && n >= 0 && n <= MAX_ROLE_POINTS;
 
@@ -55,4 +59,97 @@ export function cardProblems(card) {
     }
   }
   return problems;
+}
+
+/* ------------------------------------------------------------------ *
+ * A table's own roles (#153)
+ * ------------------------------------------------------------------ */
+
+export const OWN_PREFIX = 'own-';
+export const OWN_LIMITS = { name: 24, emoji: 4, tip: 120, perGame: 4, saved: 12 };
+const tidy = (s, max) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+/** Everything wrong with a table's own card; built-in cards use cardProblems alone. */
+export function ownCardProblems(card) {
+  const problems = cardProblems(card);
+  if (problems.includes('notACard')) return problems;
+  if (!String(card.id ?? '').startsWith(OWN_PREFIX)) problems.push('ownId');
+  if (!tidy(card.name, OWN_LIMITS.name)) problems.push('name');
+  // Alone means alone: the only way to win is the ending it brings, which is
+  // its own name, and which it alone scores. A side role shares its side's.
+  const ending = card.endsGameWhenVotedOut;
+  if (card.side === 'nobody') {
+    if (!ending || ending.winner !== card.id || ending.reason !== card.id) problems.push('aloneNeedsEnding');
+  } else if (ending || Object.keys(card.score ?? {}).length > 0) {
+    problems.push('sideHasNoEnding');
+  }
+  return problems;
+}
+
+/** A clean copy of a table's own card, or null when it is not one. */
+export function normaliseOwnCard(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const card = {
+    id: tidy(raw.id, 32),
+    name: tidy(raw.name, OWN_LIMITS.name),
+    emoji: tidy(raw.emoji, OWN_LIMITS.emoji) || '🎭',
+    side: raw.side,
+  };
+  const tip = tidy(raw.tip, OWN_LIMITS.tip);
+  if (tip) card.tip = tip;
+  if (raw.reveals !== undefined) card.reveals = raw.reveals;
+  if (typeof raw.countsWhenCatching === 'boolean') card.countsWhenCatching = raw.countsWhenCatching;
+  if (raw.endsGameWhenVotedOut) {
+    card.endsGameWhenVotedOut = { winner: String(raw.endsGameWhenVotedOut.winner ?? ''), reason: String(raw.endsGameWhenVotedOut.reason ?? '') };
+  }
+  if (raw.score && typeof raw.score === 'object') card.score = { ...raw.score };
+  return ownCardProblems(card).length === 0 ? card : null;
+}
+
+/** The table's own cards from a config: valid ones only, no duplicates, at most a few. */
+export function ownRoleCards(list) {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set();
+  const cards = [];
+  for (const raw of list) {
+    const card = normaliseOwnCard(raw);
+    if (!card || seen.has(card.id)) continue;
+    seen.add(card.id);
+    cards.push(card);
+    if (cards.length >= OWN_LIMITS.perGame) break;
+  }
+  return cards;
+}
+
+/** A fresh id for a role somebody is writing. */
+export const makeOwnId = (name) => {
+  const slug = String(name ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 12);
+  return `${OWN_PREFIX}${slug || 'role'}-${Math.random().toString(36).slice(2, 7)}`;
+};
+
+/* Share codes: like a pack's, a prefix and the card as base64url JSON. */
+const ROLE_CODE = 'ROLE1.';
+const toB64 = (text) => {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return (typeof btoa === 'function' ? btoa(bin) : Buffer.from(bytes).toString('base64')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+};
+const fromB64 = (code) => {
+  const b64 = code.replace(/-/g, '+').replace(/_/g, '/');
+  const bin = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+};
+
+export const encodeRole = (card) => ROLE_CODE + toB64(JSON.stringify(card));
+
+/** Reads a role code back into a card, or null; whitespace from chat apps is ignored. */
+export function decodeRole(code) {
+  const trimmed = String(code ?? '').replace(/\s+/g, '');
+  if (!trimmed.startsWith(ROLE_CODE)) return null;
+  try {
+    return normaliseOwnCard(JSON.parse(fromB64(trimmed.slice(ROLE_CODE.length))));
+  } catch {
+    return null;
+  }
 }

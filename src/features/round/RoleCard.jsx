@@ -13,6 +13,9 @@ import { Rich } from '../../ui/primitives/Rich.jsx';
 import { Avatar } from '../../ui/primitives/Avatar.jsx';
 import { ROLE_FACE } from '../../ui/primitives/RoleGlyph.jsx';
 
+/** A table's own role takes its colour from its side, like the built-in ones. */
+const OWN_TONE = { crew: 'crew', imposters: 'imposter', nobody: 'wild' };
+
 export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks = [], peek = false }) {
   const { t } = useT();
   const [shown, setShown] = useState(false);
@@ -21,7 +24,10 @@ export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks 
   // In blind mode the card must give nothing away: no colour, no label, just
   // a word. Everyone's card looks identical, which is the whole point.
   const blind = view.role === 'unknown';
-  const face = ROLE_FACE[view.role] ?? ROLE_FACE[ROLE.CREW];
+  const own = view.roleCard; // a table's own role (#153)
+  const face = own
+    ? { icon: ({ size }) => <span className="role-emoji" style={{ fontSize: size }}>{own.emoji}</span>, label: null, tone: OWN_TONE[own.side] }
+    : ROLE_FACE[view.role] ?? ROLE_FACE[ROLE.CREW];
   const tone = blind ? 'neutral' : face.tone;
 
   const back = (progress) => (
@@ -56,7 +62,9 @@ export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks 
           ? t('reveal.blind')
           : imposter && view.hint
             ? t('reveal.hintLabel')
-            : t(face.label)}
+            : own
+              ? t('role.ownCard', { name: own.name })
+              : t(face.label)}
       </div>
       {view.word ? (
         <>
@@ -84,7 +92,7 @@ export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks 
           <div className="hint">{t('reveal.noWordHint')}</div>
         </>
       )}
-      {view.role === ROLE.DETECTIVE && (
+      {(view.role === ROLE.DETECTIVE || own?.reveals === 'cleared') && (
         <div className="banner" style={{ marginTop: 10 }}>
           <Rich
             text={
@@ -96,7 +104,7 @@ export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks 
         </div>
       )}
 
-      {view.role === ROLE.SIDEKICK && view.knownImposters?.length > 0 && (
+      {(view.role === ROLE.SIDEKICK || own?.reveals === 'imposters') && view.knownImposters?.length > 0 && (
         <div className="banner" style={{ marginTop: 10 }}>
           <Rich
             text={t('role.sidekickKnows', {
@@ -106,11 +114,12 @@ export function RoleCard({ view, name, onDone, doneLabel, wordLang, customPacks 
         </div>
       )}
 
-      {view.role === ROLE.JESTER && (
+      {(view.role === ROLE.JESTER || own?.endsGameWhenVotedOut) && (
         <div className="banner" style={{ marginTop: 10 }}>
           {t('role.jesterGoal')}
         </div>
       )}
+      {own?.tip && <div className="hint">{own.tip}</div>}
 
       {view.fellowImposters?.length > 0 && (
         <div className="banner" style={{ marginTop: 10 }}>

@@ -1,21 +1,25 @@
 /**
- * The role library (#152): every special role on one shelf, built like the
- * word pack library. A row names the role and its side; tapping it shows what
+ * The role library (#152, #153): every role on a shelf, built like the word
+ * pack library. "Built in" and "Your roles" are rows; tapping one shows what
  * their card says, how they win and what it pays, with a switch to put it in
- * this game.
+ * this game. A table can write its own role from the safe building blocks
+ * (#151), share it as a code, and read somebody else's code.
  *
- * Everything shown is read off the role's card (#151), so a new role
- * describes itself here with no screen work. It lives inside the Roles sheet
- * and swaps list for detail in place, rather than stacking a second sheet:
- * Escape and a tap on the dimmed page then still close one thing.
+ * Everything shown is read off the role's card, so a new role describes
+ * itself here with no screen work. It lives inside the Roles sheet and swaps
+ * views in place rather than stacking sheets, so Escape and a tap on the
+ * dimmed page still close one thing.
  */
 
 import { useState } from 'react';
 import { ROLES, pointsFor } from '../../core/engine.js';
-import { RoleGlyph } from '../../ui/primitives/RoleGlyph.jsx';
+import { OWN_LIMITS, decodeRole, encodeRole, makeOwnId, normaliseOwnCard } from '../../core/roles/card.js';
+import { ownBalanceProblems } from '../../core/roles/balance.mjs';
 import { SettingRow } from '../../ui/primitives/Sheet.jsx';
-import { OnOff } from '../../ui/primitives/Choices.jsx';
-import { ChevronLeftIcon } from '../../ui/icons/index.jsx';
+import { NumberTiles, OnOff, OptionList } from '../../ui/primitives/Choices.jsx';
+import { ChevronLeftIcon, CopyIcon, PlusIcon } from '../../ui/icons/index.jsx';
+import { RoleFace, isOwnRole } from './names.jsx';
+import { loadOwnRoles, saveOwnRoles } from './store.js';
 
 /** One plain sentence per fact, from the card alone. */
 export function roleFacts(t, card) {
@@ -24,29 +28,86 @@ export function roleFacts(t, card) {
     [t('roles.factSide'), t(`roles.side.${card.side}`)],
     [t('roles.factCard'), t(`roles.shows.${card.reveals ?? 'word'}`)],
     [t('roles.factWins'), ending ? t('roles.wins.votedOut') : t(`roles.wins.${card.side}`)],
-    [t('roles.factScore'), ending ? t('roles.score.own', { count: pointsFor(ending.reason) }) : t(`roles.score.${card.side}`)],
+    [t('roles.factScore'), ending ? t('roles.score.own', { count: pointsFor(ending.reason, [card]) }) : t(`roles.score.${card.side}`)],
   ];
 }
 
-export function RoleLibrary({ t, roles, onChange, disabled, blind }) {
-  const [open, setOpen] = useState(null);
-  const locked = disabled || blind;
-  const set = (id, on) =>
-    onChange({ roles: on ? [...roles.filter((r) => r !== id), id] : roles.filter((r) => r !== id) });
-  const card = ROLES.find((role) => role.id === open);
+const nameOf = (t, card) => (isOwnRole(card.id) ? card.name : t(`role.${card.id}`));
+const tipOf = (t, card) => (isOwnRole(card.id) ? card.tip : t(`role.${card.id}Tip`));
 
+export function RoleLibrary({ t, roles, roleCards = [], onChange, disabled, blind, wordLang }) {
+  const [view, setView] = useState(null); // null | { role } | { edit } | { code }
+  const [mine, setMine] = useState(loadOwnRoles);
+  const locked = disabled || blind;
+
+  // Your roles: the ones on this phone, plus any the table is playing that
+  // came from somebody else's phone (a room's host, a shared code).
+  const yours = [...mine, ...roleCards.filter((c) => !mine.some((m) => m.id === c.id))];
+  const all = [...ROLES, ...yours];
+  const inGame = (id) => roles.includes(id);
+
+  const set = (card, on) => {
+    const without = roles.filter((r) => r !== card.id);
+    const cardsWithout = roleCards.filter((c) => c.id !== card.id);
+    if (!isOwnRole(card.id)) return onChange({ roles: on ? [...without, card.id] : without });
+    return onChange({
+      roles: on ? [...without, card.id] : without,
+      roleCards: on ? [...cardsWithout, card] : cardsWithout,
+    });
+  };
+  const keep = (next) => {
+    setMine(next);
+    saveOwnRoles(next);
+  };
+  const back = (
+    <button type="button" className="btn ghost role-back" onClick={() => setView(null)}>
+      <ChevronLeftIcon size={16} /> {t('common.back')}
+    </button>
+  );
+
+  if (view?.edit) {
+    return (
+      <RoleEditor
+        t={t}
+        back={back}
+        card={view.edit === true ? null : view.edit}
+        wordLang={wordLang}
+        onSave={(card) => {
+          keep([...mine.filter((m) => m.id !== card.id), card]);
+          // A role already in this game is updated there too.
+          if (inGame(card.id)) onChange({ roleCards: [...roleCards.filter((c) => c.id !== card.id), card] });
+          setView({ role: card.id });
+        }}
+      />
+    );
+  }
+
+  if (view?.code) {
+    return (
+      <RoleCode
+        t={t}
+        back={back}
+        onRead={(card) => {
+          keep([...mine.filter((m) => m.id !== card.id), card]);
+          setView({ role: card.id });
+        }}
+      />
+    );
+  }
+
+  const card = view?.role && all.find((role) => role.id === view.role);
   if (card) {
-    const on = roles.includes(card.id);
+    const own = isOwnRole(card.id);
+    const mineToo = mine.some((m) => m.id === card.id);
+    const full = !inGame(card.id) && own && roleCards.length >= OWN_LIMITS.perGame;
     return (
       <div className="role-detail">
-        <button type="button" className="btn ghost role-back" onClick={() => setOpen(null)}>
-          <ChevronLeftIcon size={16} /> {t('common.back')}
-        </button>
+        {back}
         <div className="role-detail-head">
-          <RoleGlyph role={card.id} size={40} />
-          <h3>{t(`role.${card.id}`)}</h3>
+          <RoleFace id={card.id} cards={[card]} size={40} />
+          <h3>{nameOf(t, card)}</h3>
         </div>
-        <p className="role-detail-tip">{t(`role.${card.id}Tip`)}</p>
+        {tipOf(t, card) && <p className="role-detail-tip">{tipOf(t, card)}</p>}
         <dl className="role-facts">
           {roleFacts(t, card).map(([term, fact]) => (
             <div className="role-fact" key={term}>
@@ -58,31 +119,191 @@ export function RoleLibrary({ t, roles, onChange, disabled, blind }) {
         <div className="setting-list">
           <SettingRow
             title={t('roles.inThisGame')}
-            value={blind ? t('settings.lockedByBlind') : on ? t('roles.inThisGameOn') : t('roles.inThisGameOff')}
-            control={<OnOff value={on} label={t(`role.${card.id}`)} disabled={locked} onChange={(v) => set(card.id, v)} />}
+            value={blind ? t('settings.lockedByBlind') : full ? t('roles.tooMany', { count: OWN_LIMITS.perGame }) : inGame(card.id) ? t('roles.inThisGameOn') : t('roles.inThisGameOff')}
+            control={<OnOff value={inGame(card.id)} label={nameOf(t, card)} disabled={locked || full} onChange={(v) => set(card, v)} />}
           />
+          {own && <ShareRow t={t} card={card} />}
+          {mineToo && !disabled && <SettingRow title={t('roles.edit')} onOpen={() => setView({ edit: card })} />}
+          {mineToo && !disabled && (
+            <SettingRow
+              title={t('roles.delete')}
+              danger
+              onOpen={() => {
+                if (inGame(card.id)) set(card, false);
+                keep(mine.filter((m) => m.id !== card.id));
+                setView(null);
+              }}
+            />
+          )}
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="role-library">
-      <p className="hint">{blind ? t('settings.lockedByBlind') : t('tip.rolesLead')}</p>
+  const shelf = (heading, list) =>
+    list.length > 0 && (
       <section className="settings-group">
-        <h4 className="settings-group-title">{t('roles.builtIn')}</h4>
+        <h4 className="settings-group-title">{heading}</h4>
         <div className="setting-list">
-          {ROLES.map((role) => (
+          {list.map((role) => (
             <SettingRow
               key={role.id}
-              icon={<RoleGlyph role={role.id} size={22} />}
-              title={t(`role.${role.id}`)}
-              value={`${t(`roles.side.${role.side}`)} · ${roles.includes(role.id) ? t('settings.on') : t('settings.off')}`}
-              onOpen={() => setOpen(role.id)}
+              icon={<RoleFace id={role.id} cards={[role]} size={22} />}
+              title={nameOf(t, role)}
+              value={`${t(`roles.side.${role.side}`)} · ${inGame(role.id) ? t('settings.on') : t('settings.off')}`}
+              onOpen={() => setView({ role: role.id })}
             />
           ))}
         </div>
       </section>
+    );
+
+  return (
+    <div className="role-library">
+      <p className="hint">{blind ? t('settings.lockedByBlind') : t('tip.rolesLead')}</p>
+      {shelf(t('roles.builtIn'), ROLES)}
+      {shelf(t('roles.yours'), yours)}
+      {!disabled && (
+        <div className="role-actions">
+          <button type="button" className="hub-mode" onClick={() => setView({ edit: true })} disabled={mine.length >= OWN_LIMITS.saved}>
+            <PlusIcon size={22} />
+            <span className="hub-mode-title">{t('roles.write')}</span>
+            <span className="hub-supporting">{t('roles.writeHint')}</span>
+          </button>
+          <button type="button" className="btn ghost block" onClick={() => setView({ code: true })}>
+            {t('roles.haveCode')}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The safe blocks, as a form. Saving runs the balance check first. */
+function RoleEditor({ t, back, card, wordLang, onSave }) {
+  const [name, setName] = useState(card?.name ?? '');
+  const [emoji, setEmoji] = useState(card?.emoji ?? '🎭');
+  const [tip, setTip] = useState(card?.tip ?? '');
+  const [side, setSide] = useState(card?.side ?? 'crew');
+  const [reveals, setReveals] = useState(card?.reveals ?? 'word');
+  const [points, setPoints] = useState(card?.score ? Object.values(card.score)[0] : 3);
+  const [state, setState] = useState({ checking: false, problems: [], error: null });
+
+  const save = () => {
+    const id = card?.id ?? makeOwnId(name);
+    const draft = normaliseOwnCard({
+      id,
+      name,
+      emoji,
+      tip,
+      side,
+      ...(reveals === 'word' ? {} : { reveals }),
+      ...(side === 'nobody' ? { endsGameWhenVotedOut: { winner: id, reason: id }, score: { [id]: points } } : {}),
+    });
+    if (!draft) return setState({ checking: false, problems: [], error: t('roles.needsName') });
+    setState({ checking: true, problems: [], error: null });
+    // A few hundred quick games: let the "checking" line paint first.
+    setTimeout(() => {
+      let problems = [];
+      try {
+        problems = ownBalanceProblems({ ...draft }, undefined, wordLang);
+      } catch {
+        problems = [];
+      }
+      if (problems.length) return setState({ checking: false, problems, error: null });
+      setState({ checking: false, problems: [], error: null });
+      onSave(draft);
+    }, 30);
+  };
+
+  return (
+    <div className="role-detail role-editor">
+      {back}
+      <h3 className="sheet-title">{card ? t('roles.editTitle') : t('roles.write')}</h3>
+      <div className="role-editor-name">
+        <input className="input emoji-input" value={emoji} maxLength={8} aria-label={t('roles.emoji')} onChange={(e) => setEmoji(e.target.value)} />
+        <input className="input" value={name} maxLength={OWN_LIMITS.name} placeholder={t('roles.namePlaceholder')} aria-label={t('roles.name')} onChange={(e) => setName(e.target.value)} />
+      </div>
+      <textarea className="input" rows={2} value={tip} maxLength={OWN_LIMITS.tip} placeholder={t('roles.tipPlaceholder')} aria-label={t('roles.tip')} onChange={(e) => setTip(e.target.value)} />
+      <h4 className="settings-group-title">{t('roles.factSide')}</h4>
+      <OptionList
+        value={side}
+        onChange={setSide}
+        options={['crew', 'imposters', 'nobody'].map((s) => ({ value: s, label: t(`roles.side.${s}`), description: t(`roles.wins.${s === 'nobody' ? 'votedOut' : s}`) }))}
+      />
+      <h4 className="settings-group-title">{t('roles.factCard')}</h4>
+      <OptionList
+        value={reveals}
+        onChange={setReveals}
+        options={['word', 'cleared', 'imposters'].map((r) => ({ value: r, label: t(`roles.shows.${r}`) }))}
+      />
+      {side === 'nobody' && (
+        <>
+          <h4 className="settings-group-title">{t('roles.factScore')}</h4>
+          <NumberTiles
+            label={t('roles.factScore')}
+            value={points}
+            onChange={setPoints}
+            options={[1, 2, 3, 4, 5].map((n) => ({ value: n, label: String(n), title: t('roles.score.own', { count: n }) }))}
+          />
+        </>
+      )}
+      {state.error && <p className="banner error">{state.error}</p>}
+      {state.problems.length > 0 && (
+        <div className="banner error">
+          <b>{t('roles.unfair')}</b>
+          <ul className="role-problems">
+            {state.problems.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <button type="button" className="btn primary block" disabled={state.checking} onClick={save}>
+        {state.checking ? t('roles.checking') : t('roles.save')}
+      </button>
+    </div>
+  );
+}
+
+/** "Send this to anybody": the role as a code, copied in one tap. */
+function ShareRow({ t, card }) {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(encodeRole(card));
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    } catch {
+      window.prompt(t('roles.share'), encodeRole(card));
+    }
+  };
+  return <SettingRow icon={<CopyIcon size={18} />} title={t('roles.share')} value={copied ? t('roles.copied') : t('roles.shareHint')} onOpen={copy} />;
+}
+
+/** "Have a code?": paste a role somebody sent. */
+function RoleCode({ t, back, onRead }) {
+  const [code, setCode] = useState('');
+  const [bad, setBad] = useState(false);
+  return (
+    <div className="role-detail">
+      {back}
+      <h3 className="sheet-title">{t('roles.haveCode')}</h3>
+      <p className="hint">{t('roles.codeHint')}</p>
+      <textarea className="input" rows={3} value={code} aria-label={t('roles.haveCode')} onChange={(e) => { setCode(e.target.value); setBad(false); }} />
+      {bad && <p className="banner error">{t('roles.codeBad')}</p>}
+      <button
+        type="button"
+        className="btn primary block"
+        disabled={!code.trim()}
+        onClick={() => {
+          const card = decodeRole(code);
+          if (card) onRead(card);
+          else setBad(true);
+        }}
+      >
+        {t('roles.read')}
+      </button>
     </div>
   );
 }

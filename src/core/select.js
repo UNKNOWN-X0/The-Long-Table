@@ -33,7 +33,7 @@ export const roleOf = (state, id) =>
  * being taken over.
  */
 export const isImposterSide = (state, id) =>
-  isImposter(state, id) || winsWithImposters(roleOf(state, id));
+  isImposter(state, id) || winsWithImposters(roleOf(state, id), state.config?.roleCards);
 /**
  * Whether this player is on the side that won the finished game: what the
  * end screen lifts (#111). Unlike who gets points, being voted out earlier
@@ -42,7 +42,7 @@ export const isImposterSide = (state, id) =>
 export const onWinningSide = (state, id) => {
   const winner = state.result?.winner;
   if (!winner) return false;
-  const ending = roleSpec(roleOf(state, id))?.endsGameWhenVotedOut;
+  const ending = roleSpec(roleOf(state, id), state.config?.roleCards)?.endsGameWhenVotedOut;
   if (ending) return winner === ending.winner;
   if (winner === 'imposters') return isImposterSide(state, id);
   if (winner === 'crew') return !isImposterSide(state, id);
@@ -100,8 +100,12 @@ export function viewFor(state, playerId) {
   const blind = state.config.imposterKnows === false;
   const role = roleOf(state, playerId);
   const nameOf = (id) => playerById(state, id)?.name ?? null;
+  // A table's own role (#153) has no strings in src/i18n, so its public card
+  // (name, emoji, what it does) comes along. Built-in roles add nothing.
+  const own = !blind && String(role ?? '').startsWith('own-') ? roleSpec(role, state.config?.roleCards) : null;
   return {
     role: blind ? 'unknown' : role,
+    ...(own ? { roleCard: own } : {}),
     // On 'blank' and 'hint' the decoy was never dealt in the first place, so
     // there is nothing here to leak.
     word: imposter ? state.imposterWord : state.secretWord,
@@ -123,11 +127,11 @@ export function viewFor(state, playerId) {
     // detective is not told it is the only one they get.
     // A role that was dealt a name is shown it; the rules do not know which
     // role that is, only that it said so.
-    cleared: !blind && roleSpec(role)?.reveals === 'cleared' ? nameOf(state.clearedId) : null,
+    cleared: !blind && roleSpec(role, state.config?.roleCards)?.reveals === 'cleared' ? nameOf(state.clearedId) : null,
     // The sidekick is told who to protect. They are not told the word the
     // imposter is missing, because they already have the real one.
     knownImposters:
-      !blind && roleSpec(role)?.reveals === 'imposters'
+      !blind && roleSpec(role, state.config?.roleCards)?.reveals === 'imposters'
         ? state.imposterIds.map((id) => nameOf(id))
         : [],
   };

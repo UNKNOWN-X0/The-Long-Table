@@ -41,7 +41,11 @@ export const WIN_REASONS = {
 const ROLE_POINTS = Object.fromEntries(ROLES.flatMap((role) => Object.entries(role.score ?? {})));
 
 /** What one ending pays each winner. Unknown reasons pay the minimum. */
-export const pointsFor = (reason) => WIN_REASONS[reason]?.points ?? ROLE_POINTS[reason] ?? 1;
+export const pointsFor = (reason, cards = []) =>
+  WIN_REASONS[reason]?.points ??
+  ROLE_POINTS[reason] ??
+  (cards ?? []).find((card) => card.score && reason in card.score)?.score[reason] ??
+  1;
 
 /** Whether somebody voted out still shares in this win. */
 export const paysTheEliminated = (reason) => WIN_REASONS[reason]?.paysTheEliminated ?? true;

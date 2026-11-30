@@ -10,8 +10,9 @@
  * Adding a setting is a section in ./settings and a row here.
  */
 
+import { roleName } from '../roles/names.jsx';
 import { useState } from 'react';
-import { DECOY, IMPOSTERS_AUTO, IMPOSTERS_RANDOM, MIN_PLAYERS, ROUNDS_UNLIMITED, SPECIAL_ROLES, maxImpostersFor } from '../../core/engine.js';
+import { DECOY, IMPOSTERS_AUTO, IMPOSTERS_RANDOM, MIN_PLAYERS, ROUNDS_UNLIMITED, maxImpostersFor } from '../../core/engine.js';
 import { WORD_LANGUAGES, packsFor, pairCount } from '../../content/words/index.js';
 import { useT } from '../../i18n/index.jsx';
 import { Info } from '../../ui/primitives/Info.jsx';
@@ -70,7 +71,7 @@ export function Settings({
   // side, so the panel must stop offering a number that would deal a game
   // the crew has already lost. Blind mode turns the roles off, and the cap
   // goes back up with them.
-  const cap = maxImpostersFor(seats, blind ? [] : roles);
+  const cap = maxImpostersFor(seats, blind ? [] : roles, config.roleCards);
 
   const togglePack = (id) => {
     const next = new Set(allPacks ? packs.map((p) => p.id) : packIds);
@@ -123,7 +124,7 @@ export function Settings({
         ? t('settings.lockedByBlind')
         : roles.length === 0
           ? t('settings.rolesNone')
-          : SPECIAL_ROLES.filter((r) => roles.includes(r)).map((r) => t(`role.${r}`)).join(', '),
+          : roles.map((r) => roleName(t, r, config.roleCards)).join(', '),
     ],
   };
 
@@ -179,7 +180,9 @@ export function Settings({
         </div>
       </section>
       {Section && (
-        <Sheet label={rows[open][0]} doneLabel={t('lobby.done')} onClose={() => setOpen(null)}>
+        // The role library has its own main actions (write, save, add), so its
+        // Done stays quiet: one filled button per sheet.
+        <Sheet label={rows[open][0]} doneLabel={t('lobby.done')} onClose={() => setOpen(null)} quietDone={open === 'roles'}>
           <Section {...ctx} />
         </Sheet>
       )}
