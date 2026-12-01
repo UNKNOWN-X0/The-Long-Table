@@ -7,6 +7,8 @@
  * anyone who should not have it.
  */
 
+import { randomInt } from 'node:crypto';
+
 import * as store from './store.js';
 import { EMBLEM_IDS, firstFree } from '../src/ui/icons/emblems.js';
 import {
@@ -51,8 +53,11 @@ function restoreOnce() {
   if (rooms.size) console.log(`[rooms] ${rooms.size} game(s) picked up where they left off`);
 }
 
+// Codes and tokens come from the cryptographic generator. A token is the only
+// proof of who a phone is, and Math.random's output can be predicted from
+// enough earlier values, such as the room codes anyone can ask for.
 const randomFrom = (alphabet, n) =>
-  Array.from({ length: n }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+  Array.from({ length: n }, () => alphabet[randomInt(alphabet.length)]).join('');
 
 function newCode() {
   restoreOnce();

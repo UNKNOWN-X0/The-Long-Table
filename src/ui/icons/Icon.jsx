@@ -17,8 +17,6 @@
  * it carries the meaning.
  */
 
-import { useId } from 'react';
-
 export const base = {
   viewBox: '0 0 24 24',
   fill: 'none',

@@ -14,7 +14,7 @@ import { OnlineClues} from './screens/Clues.jsx';
 import { OnlineLobby} from './screens/Lobby.jsx';
 import { OnlineReveal} from './screens/Reveal.jsx';
 import { OnlineVote} from './screens/Vote.jsx';
-import { describe, keepQuiet, note } from '../../features/errors/index.js';
+import { describe, keepQuiet } from '../../features/errors/index.js';
 import { isPlaying, renderPhase } from '../screens.js';
 import { usePhaseStart } from '../usePhaseStart.js';
 import { EndGameButton } from '../../features/lobby/index.js';

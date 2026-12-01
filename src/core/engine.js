@@ -21,10 +21,10 @@
 
 import { poolFor } from '../content/words/index.js';
 import { PACK_LIMITS, validatePack } from '../content/words/custom.js';
-import { ROLE, endingFor, roleSpec, winsWithImposters } from './roles/index.js';
+import { endingFor, roleSpec } from './roles/index.js';
 import { paysTheEliminated, pointsFor } from './scoring/index.js';
 import { mulberry32, randomSeed, shuffle } from './rng.js';
-import { DECOY, MAX_PLAYERS, MIN_PLAYERS, ROUNDS_UNLIMITED, SAFETY_ROUNDS, nameProblem, normaliseConfig, resolveImposterCount } from './rules.js';
+import { DECOY, MIN_PLAYERS, ROUNDS_UNLIMITED, SAFETY_ROUNDS, nameProblem, normaliseConfig, resolveImposterCount } from './rules.js';
 import { alivePlayers, currentTurn, isAlive, isImposter, isImposterSide, pendingVoters, playerById, roleOf } from './select.js';
 import { createGame, dealRoles, decoyFor, hintFor, makePlayerId, nextHistory, pickImposters, pickWord } from './deal.js';
 import { fail } from './errors.js';

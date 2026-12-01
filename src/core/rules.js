@@ -8,8 +8,7 @@
 
 import { DEFAULT_WORD_LANG, WORD_LANGUAGES, packsFor } from '../content/words/index.js';
 import { isCustomPackId } from '../content/words/custom.js';
-import { ROLE, SPECIAL_ROLES, endingFor, everWithImposters, roleSpec, winsWithImposters } from './roles/index.js';
-import { pointsFor } from './scoring/index.js';
+import { SPECIAL_ROLES, everWithImposters } from './roles/index.js';
 import { ownRoleCards } from './roles/card.js';
 
 /* ------------------------------------------------------------------ *

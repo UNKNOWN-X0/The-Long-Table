@@ -12,7 +12,6 @@ import { ROLE, ROLES, winsWithImposters } from './roles/index.js';
 /** What a misleading role's card shows itself as: the built-in role told a cleared name. */
 const POSES_AS = ROLES.find((r) => r.reveals === 'cleared')?.id;
 import { publicImposterCount } from './rules.js';
-import { tally } from './engine.js';
 import { PHASE } from './phases.js';
 import { guard } from './strict.js';
 import { roleSpec } from './roles/index.js';

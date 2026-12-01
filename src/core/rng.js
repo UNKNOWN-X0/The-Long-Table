@@ -29,6 +29,11 @@ export function shuffle(arr, rng) {
   return out;
 }
 
+/**
+ * A fresh seed for a deal. From the platform's cryptographic generator, not
+ * Math.random: in a room the seed decides the word and the imposters, and
+ * Math.random's next values can be worked out from enough earlier ones.
+ */
 export function randomSeed() {
-  return Math.floor(Math.random() * 2 ** 31);
+  return globalThis.crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
 }

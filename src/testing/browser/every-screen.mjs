@@ -482,7 +482,7 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
     const next = page.getByRole('button', { name: /ต่อไป|Continue|Got it|เล่นอีก|Play again/i }).first();
     if (await next.count()) { await next.click(); await wait(500); }
   }
-  const over = await page.locator('.shell').innerText();
+  await page.locator('.shell').innerText();
   const trophy = await page.locator('svg').count();
   if (errors.length) fail(`calling the word: ${errors[0]}`);
   else { seen.push(`game over after a call (${trophy} icons drawn)`); await look(page, 'game over after a call'); }
