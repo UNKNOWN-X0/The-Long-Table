@@ -12,12 +12,26 @@
  * out to everybody.
  */
 
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePack, toText } from '../src/content/words/custom.js';
 import { WORD_LANGUAGES } from '../src/content/words/index.js';
 import { CREDIT_MAX, slugFor } from '../src/content/words/community-pack.js';
+
+/**
+ * Write a new file, refusing to replace one. The `wx` flag makes "is it
+ * there?" and "write it" one step, so nothing can appear in between.
+ */
+function writeNew(file, data, hint) {
+  try {
+    writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`, { flag: 'wx' });
+  } catch (e) {
+    if (e.code !== 'EEXIST') throw e;
+    console.error(`${file} already exists. ${hint}`);
+    process.exit(1);
+  }
+}
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'words', 'community');
 const [command, code, ...rest] = process.argv.slice(2);
@@ -45,14 +59,10 @@ if (!WORD_LANGUAGES.some((l) => l.id === pack.lang)) {
 }
 
 const file = join(root, pack.lang, `${slugFor(pack.name)}.json`);
-if (existsSync(file)) {
-  console.error(`${file} already exists. Rename the pack or edit that file.`);
-  process.exit(1);
-}
 
 const data = { name: pack.name, emoji: pack.emoji, ...(by && { by }), words: toText(pack.pairs).split('\n') };
 mkdirSync(dirname(file), { recursive: true });
-writeFileSync(file, `${JSON.stringify(data, null, 2)}\n`);
+writeNew(file, data, 'Rename the pack or edit that file.');
 console.log(`added ${pack.emoji} ${pack.name} (${pack.pairs.length} words) → ${file}`);
 
 /** A role from a "Share a role" issue: checked for balance before it is written. */
@@ -69,10 +79,6 @@ async function addRole(roleCode, credit) {
   const slug = slugFor(card.name);
   const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'roles', 'community');
   const target = join(dir, `${slug}.json`);
-  if (existsSync(target)) {
-    console.error(`${target} already exists. Rename the role or edit that file.`);
-    process.exit(1);
-  }
   // The file is what ships, so check the card the file will become.
   const data = roleFileFor(card, credit);
   const played = readCommunityRole(data, slug);
@@ -83,6 +89,6 @@ async function addRole(roleCode, credit) {
     process.exit(1);
   }
   mkdirSync(dir, { recursive: true });
-  writeFileSync(target, `${JSON.stringify(data, null, 2)}\n`);
+  writeNew(target, data, 'Rename the role or edit that file.');
   console.log(`added ${card.emoji} ${card.name} (plays as ${communityRoleId(slug)}) → ${target}`);
 }

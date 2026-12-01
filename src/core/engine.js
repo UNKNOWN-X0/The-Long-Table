@@ -31,6 +31,16 @@ import { fail } from './errors.js';
 import { PHASE } from './phases.js';
 import { guard } from './strict.js';
 
+/**
+ * Refuse an id that is not at the table. `isAlive` only asks whether an id
+ * has been voted out, so on its own it waves through an id nobody has: a
+ * phone in a room could vote for a player who does not exist, or write a
+ * vote under a key such as `__proto__`.
+ */
+function seated(state, id) {
+  if (!playerById(state, id)) fail('unknownPlayer');
+}
+
 /* ------------------------------------------------------------------ *
  * The reducer
  * ------------------------------------------------------------------ */
@@ -214,6 +224,8 @@ function step(state, action) {
     case 'CAST_VOTE': {
       if (state.phase !== PHASE.VOTE) fail('notVote');
       const { voterId, targetId } = action;
+      seated(state, voterId);
+      seated(state, targetId);
       if (!isAlive(state, voterId)) fail('deadVoter');
       if (!isAlive(state, targetId)) fail('deadTarget');
       if (voterId === targetId) fail('selfVote');
@@ -227,6 +239,7 @@ function step(state, action) {
       // holds the phone taps the result, instead of passing it around again.
       if (state.phase !== PHASE.VOTE) fail('notVote');
       const id = action.playerId ?? null;
+      if (id !== null) seated(state, id);
       if (id !== null && !isAlive(state, id)) fail('deadTarget');
       const lastVote = {
         counts: {},
@@ -257,6 +270,7 @@ function step(state, action) {
       if (!state.config.allowCall) fail('callsOff');
       if (state.phase !== PHASE.CLUES) fail('notClues');
       const { playerId } = action;
+      seated(state, playerId);
       if (!isAlive(state, playerId)) fail('deadVoter');
       if (!isImposter(state, playerId)) fail('notImposter');
 

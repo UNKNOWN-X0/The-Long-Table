@@ -227,6 +227,20 @@ test('live votes are hidden until the tally', () => {
   assert.equal(pub.votedSoFar, 1);
 });
 
+test('a vote or a declared elimination must name a player at the table', () => {
+  // isAlive only asks "not voted out", so an id nobody has used to pass: a
+  // phone in a room could vote for a ghost, or under the key __proto__.
+  const s = clueRound(revealAll(started(FIVE)));
+  for (const action of [
+    { type: 'CAST_VOTE', voterId: 'p1', targetId: 'nobody' },
+    { type: 'CAST_VOTE', voterId: 'p1', targetId: '__proto__' },
+    { type: 'CAST_VOTE', voterId: '__proto__', targetId: 'p2' },
+    { type: 'DECLARE_ELIMINATION', playerId: 'nobody' },
+  ]) {
+    assert.throws(() => reduce(s, action), (e) => e.code === 'unknownPlayer', JSON.stringify(action));
+  }
+});
+
 /* imposter count --------------------------------------------------- */
 
 test('auto scales the imposter count with the table', () => {
