@@ -31,6 +31,12 @@ Work the issues in this order; each one's blocked-by links on GitHub enforce it.
 
 [#6](https://github.com/UNKNOWN-X0/The-Long-Table/issues/6) keeps the host, join, and return behaviour inside the new design.
 
+### Quick Clue and online rooms (2026-12-01)
+
+The redesign has shipped, so the second game is now. The owner chose option C for [#11](https://github.com/UNKNOWN-X0/The-Long-Table/issues/11): the spent pile as the base game, then the saboteur as an optional role. Build order, each blocked by the ones before it on GitHub: [#169](https://github.com/UNKNOWN-X0/The-Long-Table/issues/169) rooms carry a game id · [#170](https://github.com/UNKNOWN-X0/The-Long-Table/issues/170) clue matching · [#171](https://github.com/UNKNOWN-X0/The-Long-Table/issues/171) rules core · [#172](https://github.com/UNKNOWN-X0/The-Long-Table/issues/172) target-word packs · [#173](https://github.com/UNKNOWN-X0/The-Long-Table/issues/173) one-phone screens · [#174](https://github.com/UNKNOWN-X0/The-Long-Table/issues/174) room screens · [#175](https://github.com/UNKNOWN-X0/The-Long-Table/issues/175) sweeps · [#176](https://github.com/UNKNOWN-X0/The-Long-Table/issues/176) release · [#177](https://github.com/UNKNOWN-X0/The-Long-Table/issues/177) saboteur.
+
+Online rooms run alongside it as [#178](https://github.com/UNKNOWN-X0/The-Long-Table/issues/178): the owner picks a free host, then [#179](https://github.com/UNKNOWN-X0/The-Long-Table/issues/179)–[#184](https://github.com/UNKNOWN-X0/The-Long-Table/issues/184) point the Pages site at it and make it safe on the open internet.
+
 ### UX principles
 
 - Get a new group to a playable table in a few clear choices; keep advanced rules available without crowding the first screen.
@@ -41,8 +47,6 @@ Work the issues in this order; each one's blocked-by links on GitHub enforce it.
 - Preserve keyboard access, visible focus, readable contrast, large touch targets, reduced motion, and English, Thai, and German support.
 
 ## Later
-
-**Quick Clue** ([#11](https://github.com/UNKNOWN-X0/The-Long-Table/issues/11)) remains deferred until the Imposter redesign ships.
 
 **Shared minigames site and game roster** (stated 2026-11-16). Build around a party lobby and shared platform services while each game owns its rules, content schema, and play screens. Prove the boundary with the first new game before extracting a generic game-plugin system.
 
