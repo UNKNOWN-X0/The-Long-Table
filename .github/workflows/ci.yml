@@ -5,8 +5,8 @@
 # games in it, and is the one that has actually caught crashes on the way to
 # a phone.
 #
-# There is no lockfile in this project, so these use `npm install` rather than
-# `npm ci`. Add a package-lock.json and both can switch.
+# Both install from package-lock.json with `npm ci`, so a run uses exactly the
+# versions that were reviewed, not whatever was newest that morning.
 
 name: checks
 
@@ -15,6 +15,10 @@ on:
     branches: ['**']
   pull_request:
   workflow_dispatch:
+
+# Read the code, nothing more: no job here needs to write to the repository.
+permissions:
+  contents: read
 
 jobs:
   tests:
@@ -29,7 +33,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
-      - run: npm install
+      - run: npm ci
       - run: npm test
 
       # Coverage reporting needs Node 22, so the floors are checked once
@@ -46,7 +50,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: npm install
+      - run: npm ci
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - run: npm run build

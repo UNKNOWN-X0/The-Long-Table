@@ -1,0 +1,52 @@
+# Two checks on what the project depends on.
+#
+# - On a pull request, dependency review lists every package the change adds
+#   or upgrades and fails if one has a known high-severity vulnerability or a
+#   licence that does not fit an MIT project.
+# - On a schedule and on main, `npm audit` reads the whole tree against the
+#   advisory database, so a problem published after a package went in still
+#   shows up.
+#
+# Neither is a required check: advisories appear on their own schedule, and a
+# new one should not block an unrelated change. Dependabot opens the fix.
+
+name: dependencies
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '41 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    name: dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/dependency-review-action@v5
+        with:
+          fail-on-severity: high
+          deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
+          comment-summary-in-pr: on-failure
+
+  audit:
+    name: npm audit
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npm audit --audit-level=high

@@ -1,0 +1,25 @@
+# Keeps the few dependencies and the workflow actions current.
+#
+# Security fixes open as soon as GitHub knows of a problem (repository
+# setting); these are the routine weekly updates, grouped so a quiet week is
+# one pull request rather than five. Every update still has to pass the
+# required checks before anyone can merge it.
+
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
