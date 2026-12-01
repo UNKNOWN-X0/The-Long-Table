@@ -9,7 +9,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +26,13 @@ import {
 } from './checks/strings.js';
 import { STRINGS, FALLBACK_LANG, LANGUAGES } from '../i18n/strings/index.js';
 import './ready.js';
+
+/**
+ * A path inside a fresh folder only this run can write to. A guessable name
+ * straight in the shared temp folder could be planted or swapped by anything
+ * else on the machine between the write and the read.
+ */
+const scratchFile = (name) => path.join(mkdtempSync(path.join(tmpdir(), 'long-table-check-')), name);
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const SRC = path.join(here, '..');
@@ -46,7 +53,7 @@ const relative = (file) => path.relative(path.join(SRC, '..'), file);
  * narrowing it again fails here rather than at a table.
  */
 test('the check catches a constant used without being imported', () => {
-  const file = path.join(tmpdir(), `imposter-check-${process.pid}.jsx`);
+  const file = scratchFile('card.jsx');
   writeFileSync(
     file,
     `import { useT } from './i18n.js';
@@ -58,14 +65,14 @@ test('the check catches a constant used without being imported', () => {
   try {
     assert.deepEqual(unresolvedNames(file), ['SPECIAL_ROLES']);
   } finally {
-    rmSync(file, { force: true });
+    rmSync(path.dirname(file), { recursive: true, force: true });
   }
 });
 
 test('the check reads the code inside a template literal', () => {
   // `cup-${useId()}` is a file calling a hook. The text around it is text,
   // and blanking the whole literal hid exactly that crash from this check.
-  const file = path.join(tmpdir(), `imposter-check-tpl-${process.pid}.jsx`);
+  const file = scratchFile('coffee.jsx');
   writeFileSync(
     file,
     'export const CoffeeIcon = (p) => {\n' +
@@ -77,12 +84,12 @@ test('the check reads the code inside a template literal', () => {
   try {
     assert.deepEqual(unresolvedNames(file), ['useId']);
   } finally {
-    rmSync(file, { force: true });
+    rmSync(path.dirname(file), { recursive: true, force: true });
   }
 });
 
 test('the check is not fooled by what only looks like a name', () => {
-  const file = path.join(tmpdir(), `imposter-check-quiet-${process.pid}.jsx`);
+  const file = scratchFile('quiet.jsx');
   writeFileSync(
     file,
     `import { useState } from 'react';
@@ -99,7 +106,7 @@ test('the check is not fooled by what only looks like a name', () => {
   try {
     assert.deepEqual(unresolvedNames(file), [], 'reported something that is not a missing import');
   } finally {
-    rmSync(file, { force: true });
+    rmSync(path.dirname(file), { recursive: true, force: true });
   }
 });
 

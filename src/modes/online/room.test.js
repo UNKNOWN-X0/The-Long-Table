@@ -272,6 +272,13 @@ test('a code typed at a party is cleaned up before it is sent', async () => {
   assert.equal(fetchImpl.calls[0].path, '/api/rooms/ABCD/join');
 });
 
+test('nothing typed into the code box can change where the request goes', async () => {
+  const fetchImpl = fakeFetch({ body: { code: 'ABCD', token: 'tok' } });
+  const storage = fakeStorage();
+  await joinRoom('../../ab?cd#x', 'Ann', { fetchImpl, storage });
+  assert.equal(fetchImpl.calls[0].path, '/api/rooms/ABCDX/join');
+});
+
 test('joining remembers the session, so a reload walks back in', async () => {
   const fetchImpl = fakeFetch({ body: { code: 'ABCD', token: 'tok' } });
   const storage = fakeStorage();

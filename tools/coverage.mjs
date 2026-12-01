@@ -174,7 +174,17 @@ const pct = (hit, found) => (found === 0 ? 100 : (hit / found) * 100);
  * Compare with the floors
  * ------------------------------------------------------------------ */
 
-const floors = existsSync(floorsFile) ? JSON.parse(readFileSync(floorsFile, 'utf8')) : {};
+const floors = readFloors();
+
+/** The floors on disk, or none yet. Read, then handle "missing", rather than asking first. */
+function readFloors() {
+  try {
+    return JSON.parse(readFileSync(floorsFile, 'utf8'));
+  } catch (e) {
+    if (e.code === 'ENOENT') return {};
+    throw e;
+  }
+}
 const order = MODULES.map(([name]) => name).filter((name) => totals.get(name)?.files);
 
 if (process.argv.includes('--bless')) {

@@ -119,9 +119,11 @@ export async function createRoom(name, { fetchImpl, storage, wordLang, emblem } 
 export async function joinRoom(code, name, { fetchImpl, storage, emblem } = {}) {
   // Codes are read off a screen and typed in by somebody at a party, so a
   // stray space or a lowercase letter is not a mistake worth refusing.
-  const clean = String(code || '').trim().toUpperCase();
+  // Letters and digits only: anything else is a typo, and nothing typed
+  // here may change which address the request goes to.
+  const clean = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   const session = await api(
-    `/api/rooms/${clean}/join`,
+    `/api/rooms/${encodeURIComponent(clean)}/join`,
     { method: 'POST', body: JSON.stringify({ name, emblem }) },
     fetchImpl ?? globalThis.fetch,
   );
@@ -146,7 +148,7 @@ export async function leaveRoom(session, { fetchImpl, storage } = {}) {
   try {
     if (session?.code && session?.token) {
       await api(
-        `/api/rooms/${session.code}/leave`,
+        `/api/rooms/${encodeURIComponent(session.code)}/leave`,
         { method: 'POST', body: JSON.stringify({ token: session.token }) },
         fetchImpl ?? globalThis.fetch,
       );
@@ -159,12 +161,12 @@ export async function leaveRoom(session, { fetchImpl, storage } = {}) {
 
 /** Where this phone listens for the room. */
 export function streamUrl(session) {
-  return `/api/rooms/${session.code}/stream?token=${encodeURIComponent(session.token)}`;
+  return `/api/rooms/${encodeURIComponent(session.code)}/stream?token=${encodeURIComponent(session.token)}`;
 }
 
 export async function sendAction(session, action, fetchImpl = globalThis.fetch) {
   return api(
-    `/api/rooms/${session.code}/action`,
+    `/api/rooms/${encodeURIComponent(session.code)}/action`,
     { method: 'POST', body: JSON.stringify({ token: session.token, action }) },
     fetchImpl,
   );
