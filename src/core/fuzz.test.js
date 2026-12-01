@@ -285,7 +285,7 @@ test('whatever it is asked, the rules keep their own promises', () => {
       const wasOver = state.phase === PHASE.GAME_OVER;
       const scoresBefore = { ...state.scores };
 
-      let next = state;
+      let next;
       try {
         next = reduce(state, action);
       } catch (err) {

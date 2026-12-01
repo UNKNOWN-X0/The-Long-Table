@@ -14,7 +14,6 @@ import {
   PHASE,
   GameError,
   normalise,
-  DEFAULT_CONFIG,
   DECOY,
   IMPOSTERS_AUTO,
   ROLE,

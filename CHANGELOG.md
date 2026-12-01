@@ -22,6 +22,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- Room codes, player tokens and the deal now come from a cryptographic random generator, so on a public room server nobody can predict another phone's token from the codes they see.
 - In the lobby's word packs on a phone, your own packs' pencils no longer stick out into the next column, and names like "Alcohol" are no longer cut short by the 18+ badge. Each of your packs now takes a full row, with its pencil inside.
 - The emoji and icon pickers are always three full rows of five, at any screen width; a wider sheet used to leave one icon alone on a last row.
 - Text boxes of several lines (a role's line, pasting a role code) use the game's own font with room above the first line, instead of a typewriter font squeezed against the top. A long role code wraps inside its box.

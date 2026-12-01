@@ -29,7 +29,6 @@ import { REVEALS, SIDES } from '../core/roles/card.js';
 import { RELEASES } from '../content/history/changelog.js';
 import { MODES, THEMES } from '../ui/theme/themes.js';
 import { EMBLEM_IDS } from '../ui/icons/emblems.js';
-import { PACK_LIMITS } from '../content/words/custom.js';
 import { PRESETS } from '../features/lobby/presets.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');

@@ -5,7 +5,6 @@
 import { RoleFace, roleName } from '../roles/names.jsx';
 import { useT } from '../../i18n/index.jsx';
 import { Avatar } from '../../ui/primitives/Avatar.jsx';
-import { RoleGlyph } from '../../ui/primitives/RoleGlyph.jsx';
 
 export function PlayerList({
   players,
