@@ -13,6 +13,10 @@ updates:
       interval: weekly
     open-pull-requests-limit: 5
     groups:
+      # Vite and its React plugin move in lockstep: each major of the plugin
+      # accepts only certain Vite majors, so apart they fail to install (#190).
+      vite:
+        patterns: ['vite', '@vitejs/*']
       minor-and-patch:
         update-types: [minor, patch]
 

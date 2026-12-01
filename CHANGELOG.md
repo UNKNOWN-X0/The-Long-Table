@@ -20,6 +20,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A link to the game shows a preview card when it is shared in a chat or on social media.
 - Packs meant for adult tables carry an **18+** badge in the pack library, on their row and in their sheet. The Alcohol pack is the first; its name no longer needs "(18+)".
 
+### Changed
+
+- Built with Vite 8 and its React plugin 6. Nothing changes on screen; the main script is about 2 kB smaller to download.
+
 ### Fixed
 
 - Room codes, player tokens and the deal now come from a cryptographic random generator, so on a public room server nobody can predict another phone's token from the codes they see.
