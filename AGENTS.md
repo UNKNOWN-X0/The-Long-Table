@@ -34,3 +34,10 @@ The current work is the redesign tracked in issue #2 (order in [ROADMAP.md](ROAD
 6. **Hand off** with a dated comment on the issue: what changed, checks and results, what is left. Commit, push, and open a PR (`Closes #<n>`) only when the owner asked for it, per the workspace rules; merging also needs the owner's go.
 7. **Add player-visible changes** to the CHANGELOG's Unreleased section; releasing is #21.
 
+## Agents
+
+This project's specialists live in `.claude/agents/` and run on the tiers in the workspace [ROLES.md](../../ROLES.md); the department lead hands them work.
+
+- `ltt-content`: Content editor for The Long Table: word packs, roles, history entries and community submissions under src/content. Use for adding or reviewing content, including "Share a pack" and "Share a role" issues.
+- `ltt-ops`: Release and operations helper for The Long Table. Use to prepare a release PR (semver bump, CHANGELOG, icons, build and sweeps) or to work on the servers, ports, Pages workflow and render.yaml.
+- `ltt-qa`: Tester for The Long Table. Use to run and extend the test suites (npm test, coverage floors, the screens, endings and rooms browser sweeps) and to reproduce a reported bug with a failing test.
