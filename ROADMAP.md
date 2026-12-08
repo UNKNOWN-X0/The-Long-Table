@@ -37,6 +37,10 @@ The redesign has shipped, so the second game is now. The owner chose option C fo
 
 Online rooms run alongside it as [#178](https://github.com/UNKNOWN-X0/The-Long-Table/issues/178): the owner picks a free host, then [#179](https://github.com/UNKNOWN-X0/The-Long-Table/issues/179)–[#184](https://github.com/UNKNOWN-X0/The-Long-Table/issues/184) point the Pages site at it and make it safe on the open internet.
 
+### Random Wheel before Quick Clue (owner, 2026-12-08)
+
+The owner ordered the **Random Wheel** ([#201](https://github.com/UNKNOWN-X0/The-Long-Table/issues/201)) to ship before Quick Clue: a one-phone picker for "who goes next" or "which one", with the **Lazy Susan** look (a round wooden turntable on the Feast table, a brass pointer on the rim). "Random Wheel" is a working title and can be renamed any time before the release. Build order, each blocked by the one before it on GitHub: [#203](https://github.com/UNKNOWN-X0/The-Long-Table/issues/203) picker core · [#204](https://github.com/UNKNOWN-X0/The-Long-Table/issues/204) the Lazy Susan screen · [#205](https://github.com/UNKNOWN-X0/The-Long-Table/issues/205) sweeps and docs. Quick Clue's build order above picks up unchanged once the wheel is done.
+
 ### UX principles
 
 - Get a new group to a playable table in a few clear choices; keep advanced rules available without crowding the first screen.
