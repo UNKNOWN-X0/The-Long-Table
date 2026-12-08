@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- A second game: the **Random Wheel**. Put names, dares or dinner ideas on a wooden turntable, give it a spin and it picks one. Use the people at your table or type your own list of up to sixteen; after a pick you can spin again, or take it off and spin for the next one. Your list stays on your phone. Pick it from **Play on one phone**.
 - Word packs get the same face picker as roles: fifteen emoji or fifteen icons (food, music, films, travel, pets, books, games and more). A pack's icon shows in the library, the lobby and on the card, and travels in its share code.
 - Roles can score extra on top of their side's win, which the balance check keeps fair. The **Pretender** earns +2 when the crew wins despite the lie on their card, the **Defector** +2 for winning after turning on the imposters, and the **Turncoat** +1 for winning after switching. Writing your own crew or imposters role, pick an extra +1 to +3. The scoreboard and **What a win is worth** show it.
 - **What a win is worth** lists every role you switch on for the game, with how it wins and what that pays, including roles you wrote or added from the community. A role that is not in the game is not listed, so the Jester's line now appears only when the Jester is in.

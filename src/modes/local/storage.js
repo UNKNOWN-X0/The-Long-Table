@@ -10,6 +10,7 @@
 
 import { MAX_PLAYERS, MIN_PLAYERS, PHASE } from '../../core/engine.js';
 import { VERSION } from '../../content/history/changelog.js';
+import { cleanEntries } from '../../games/wheel/core/index.js';
 
 /**
  * What each thing is filed under.
@@ -24,6 +25,7 @@ export const SCORES_KEY = 'imposter.scores';
 export const CONFIG_KEY = 'imposter.config';
 export const GAME_KEY = 'imposter.game';
 export const CLUE_TIMER_KEY = 'imposter.clueTimer';
+export const WHEEL_KEY = 'wheel.entries';
 
 /**
  * Recent words survive a reload, so closing the tab and coming back does not
@@ -149,6 +151,33 @@ export function loadClueTimer() {
 export function saveClueTimer(seconds) {
   try {
     localStorage.setItem(CLUE_TIMER_KEY, String(seconds));
+  } catch {
+    /* private browsing — no harm done */
+  }
+}
+
+/**
+ * The Random Wheel's list, so a reload keeps it (#204).
+ *
+ * Untrusted like everything read back: anything that is not a list of text
+ * goes through `cleanEntries`, which drops blanks and non-text and cuts long
+ * entries, and a list longer than `WHEEL_STORED_MAX` is cut there, so a
+ * hand-edited entry cannot hand the screen thousands of rows.
+ */
+export const WHEEL_STORED_MAX = 50;
+
+export function loadWheelEntries() {
+  try {
+    const raw = localStorage.getItem(WHEEL_KEY);
+    return raw ? cleanEntries(JSON.parse(raw)).slice(0, WHEEL_STORED_MAX) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveWheelEntries(entries) {
+  try {
+    localStorage.setItem(WHEEL_KEY, JSON.stringify(cleanEntries(entries).slice(0, WHEEL_STORED_MAX)));
   } catch {
     /* private browsing — no harm done */
   }

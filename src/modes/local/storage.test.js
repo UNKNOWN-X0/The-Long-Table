@@ -23,6 +23,8 @@ import {
   EMBLEMS_KEY,
   GAME_KEY,
   ROSTER_KEY,
+  WHEEL_KEY,
+  WHEEL_STORED_MAX,
   clearGame,
   isResumable,
   loadClueTimer,
@@ -31,12 +33,14 @@ import {
   loadRecentWords,
   loadRoster,
   loadScores,
+  loadWheelEntries,
   saveClueTimer,
   saveEmblems,
   saveGame,
   saveRecentWords,
   saveRoster,
   saveScores,
+  saveWheelEntries,
 } from './storage.js';
 
 /* ------------------------------------------------------------------ *
@@ -338,4 +342,29 @@ test('the clue timer is a phone preference: off, 30 or 60, nothing else', () => 
     assert.equal(loadClueTimer(), 0, 'a value it never offers is off');
   });
   withStorage(lockedStorage, () => assert.equal(loadClueTimer(), 0));
+});
+
+test('the wheel list survives a reload, cleaned', () => {
+  withStorage(fakeStorage(), () => {
+    assert.deepEqual(loadWheelEntries(), [], 'nothing saved yet');
+    saveWheelEntries(['  Nok ', '', 'Ben', 'Nok']);
+    assert.deepEqual(loadWheelEntries(), ['Nok', 'Ben', 'Nok'], 'blanks go, duplicates stay');
+  });
+});
+
+test('a wheel list read back is not trusted', () => {
+  const load = (raw) => withStorage(fakeStorage({ [WHEEL_KEY]: raw }), loadWheelEntries);
+  assert.deepEqual(load('not json'), []);
+  assert.deepEqual(load('{"a":1}'), []);
+  assert.deepEqual(load('[1, null, {"x":1}, "ok", "  "]'), ['ok']);
+  assert.equal(load(JSON.stringify(['x'.repeat(100)]))[0].length, 40, 'cut to the entry limit');
+  const many = load(JSON.stringify(Array.from({ length: 500 }, (_, i) => `n${i}`)));
+  assert.equal(many.length, WHEEL_STORED_MAX, 'a hand-edited list cannot flood the screen');
+});
+
+test('a private window forgets the wheel list instead of breaking', () => {
+  withStorage(lockedStorage, () => {
+    assert.deepEqual(loadWheelEntries(), []);
+    assert.doesNotThrow(() => saveWheelEntries(['a', 'b']));
+  });
 });

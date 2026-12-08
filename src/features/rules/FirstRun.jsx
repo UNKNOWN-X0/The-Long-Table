@@ -10,10 +10,16 @@
  * a game that is already happening.
  */
 
-import { useEffect, useRef } from 'react';
-import { ImposterMark } from '../../ui/icons/index.jsx';
+import { useCallback, useEffect, useRef } from 'react';
+import { FerrisWheelIcon, ImposterMark } from '../../ui/icons/index.jsx';
 import { useT } from '../../i18n/index.jsx';
-import { RuleSteps, imposterSteps } from './RuleSteps.jsx';
+import { RuleSteps, imposterSteps, wheelSteps } from './RuleSteps.jsx';
+
+/** Each game's mark, the line under the title, and its steps. */
+const FIRST = {
+  imposter: { mark: <ImposterMark size={52} />, sub: 'rules.firstSub', steps: imposterSteps },
+  wheel: { mark: <FerrisWheelIcon size={52} />, sub: 'rules.wheel.firstSub', steps: wheelSteps },
+};
 
 /**
  * The rules, the first time somebody opens the game.
@@ -26,10 +32,14 @@ import { RuleSteps, imposterSteps } from './RuleSteps.jsx';
  *
  * Dismissing it remembers. The link on the home screen opens the rules again
  * for anyone who wants them.
+ *
+ * `onClose` is told which game's rules were closed, so one callback serves all.
  */
-export function FirstRun({ onClose }) {
+export function FirstRun({ game = 'imposter', onClose: closed }) {
+  const onClose = useCallback(() => closed(game), [closed, game]);
   const { t } = useT();
   const card = useRef(null);
+  const first = FIRST[game] ?? FIRST.imposter;
 
   useEffect(() => {
     card.current?.focus();
@@ -49,14 +59,14 @@ export function FirstRun({ onClose }) {
         ref={card}
       >
         <div className="center stack tight">
-          <ImposterMark size={52} />
+          {first.mark}
           <h2 className="title" id="firstrun-title">
             {t('rules.title')}
           </h2>
-          <p className="subtitle">{t('rules.firstSub')}</p>
+          <p className="subtitle">{t(first.sub)}</p>
         </div>
 
-        <RuleSteps steps={imposterSteps(t)} />
+        <RuleSteps steps={first.steps(t)} />
 
         <button className="btn primary block lg" onClick={onClose}>
           {t('rules.start')}

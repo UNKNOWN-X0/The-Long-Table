@@ -469,6 +469,19 @@
     transition: opacity var(--motion-celebration) var(--ease-standard);
   }
 
+  /* The Lazy Susan turns until the pointer is over the chosen slice. The
+     angle is a variable the component sets; it is applied only here, so
+     under reduced motion the disc never turns and the result is shown
+     at once. */
+  .ls-disc {
+    transform: rotate(var(--ls-turn, 0deg));
+    will-change: transform;
+  }
+
+  .ls-disc.spinning {
+    transition: transform var(--motion-spin) var(--ease-spin);
+  }
+
   @keyframes win-rise {
     0% { transform: translateY(8px); }
     55% { transform: translateY(-5px); }

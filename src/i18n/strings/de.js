@@ -19,6 +19,8 @@ export default {
   'games.usesWords': 'Nutzt Wortpakete',
   'games.play': '{name} spielen',
   'game.imposter.pitch': 'Alle außer dem Falschspieler bekommen dasselbe geheime Wort. Ein Wort als Hinweis, dann wählt ihr raus, wer blufft.',
+  'game.wheel.name': 'Glücksrad',
+  'game.wheel.pitch': 'Namen, Mutproben oder Ideen fürs Abendessen auf eine Holzscheibe legen, drehen und das Rad entscheiden lassen.',
 
   'common.back': 'Zurück',
   'common.gotIt': 'Verstanden',
@@ -250,6 +252,31 @@ export default {
   'rules.tips.title': 'Gut spielen',
   'rules.tips.body':
     'Als Crew ist der beste Hinweis einer, der erst Sinn ergibt, wenn man das Wort schon kennt. Als Falschspieler rede möglichst als Zweiter oder Dritter und greife den Ton der Hinweise vor dir auf, ohne sie zu wiederholen.',
+
+  'wheel.listTitle': 'Auf dem Rad',
+  'wheel.count_one': 'Ein Eintrag',
+  'wheel.count_other': '{count} Einträge',
+  'wheel.useParty': 'Alle vom Tisch übernehmen',
+  'wheel.entryLabel': 'Eintrag {n}',
+  'wheel.entryPlaceholder': 'Eintrag eingeben…',
+  'wheel.removeEntry': '{name} entfernen',
+  'wheel.add': 'Eintrag hinzufügen',
+  'wheel.partyEmpty': 'Am Tisch sitzt noch niemand, also gibt es niemanden zu übernehmen.',
+  'wheel.spin': 'Drehen',
+  'wheel.spinning': 'Dreht sich…',
+  'wheel.again': 'Nochmal drehen',
+  'wheel.resultLabel': 'Das Rad hat gewählt',
+  'wheel.removeSpin': 'Entfernen und nochmal drehen',
+  'wheel.putBack': 'Alles zurücklegen',
+  'rules.wheel.firstSub': 'Euer erstes Mal Glücksrad. So läuft es.',
+  'rules.wheel.1.title': 'Das Rad füllen',
+  'rules.wheel.1.body': 'Tippt eure Einträge ein oder übernehmt mit einem Tipp alle vom Tisch. Zwei bis sechzehn passen darauf.',
+  'rules.wheel.2.title': 'Drehen',
+  'rules.wheel.2.body': 'Tippe auf Drehen. Die Scheibe dreht sich, der Zeiger oben bleibt bei einem Eintrag stehen, und der wird dann groß angezeigt.',
+  'rules.wheel.3.title': 'Gemeinsam entscheiden',
+  'rules.wheel.3.body': 'Dreht nochmal, oder nehmt den Treffer heraus und dreht für den Nächsten. Mit „Alles zurücklegen“ ist die ganze Liste wieder da.',
+  'rules.wheel.fairTitle': 'Ein fairer Zufall',
+  'rules.wheel.fairBody': 'Jedes Feld hat dieselbe Chance. Das Rad wählt nur aus; was das Ergebnis bedeutet, entscheidet die Runde.',
 
   'resume.title': 'Ihr wart mitten im Spiel.',
   'resume.body':
@@ -755,5 +782,7 @@ export default {
   'errors.tooLarge': 'Das waren zu viele Daten.',
   'errors.badJson': 'Der Server konnte die Anfrage nicht lesen.',
   'errors.network': 'Der Raum ist nicht erreichbar. Noch im selben WLAN?',
+  'errors.wheelTooFew': 'Mindestens {min} Einträge nötig, um zu drehen.',
+  'errors.wheelTooMany': 'Auf das Rad passen höchstens {max} Einträge. Entferne ein paar, dann kannst du drehen.',
   'errors.unknown': 'Da ist etwas schiefgelaufen.',
 };

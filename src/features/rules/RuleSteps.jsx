@@ -6,7 +6,7 @@
  * file so the first-run dialog does not pull a whole screen in with it.
  */
 
-import { CardBackIcon, MessageIcon, TrophyIcon, VoteIcon } from '../../ui/icons/index.jsx';
+import { CardBackIcon, FerrisWheelIcon, MessageIcon, PlusIcon, SparklesIcon, TrophyIcon, VoteIcon } from '../../ui/icons/index.jsx';
 
 /** Imposter's four steps: [icon, the n in rules.<n>.title / .body]. */
 export const IMPOSTER_STEPS = [
@@ -34,3 +34,10 @@ export function RuleSteps({ steps }) {
 /** Imposter's steps, in the current language. */
 export const imposterSteps = (t) =>
   IMPOSTER_STEPS.map(([icon, n]) => ({ icon, title: t(`rules.${n}.title`), body: t(`rules.${n}.body`) }));
+
+/** The Random Wheel's three steps, in the current language. */
+export const wheelSteps = (t) => [
+  { icon: PlusIcon, title: t('rules.wheel.1.title'), body: t('rules.wheel.1.body') },
+  { icon: FerrisWheelIcon, title: t('rules.wheel.2.title'), body: t('rules.wheel.2.body') },
+  { icon: SparklesIcon, title: t('rules.wheel.3.title'), body: t('rules.wheel.3.body') },
+];

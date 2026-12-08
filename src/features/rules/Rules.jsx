@@ -1,6 +1,7 @@
 /**
- * A game's How to play (#85). Today that is Imposter's: its four steps as
- * cards, the optional roles, and how to play it well.
+ * A game's How to play (#85): Imposter's four steps as cards, the optional
+ * roles and how to play it well, and the Random Wheel's three steps and what
+ * a pick means.
  *
  * The screen is keyed by game (`rules:<id>` in App), so a second game adds
  * its own entry to RULES below rather than a branch through this one.
@@ -11,7 +12,7 @@ import { useT } from '../../i18n/index.jsx';
 import { SPECIAL_ROLES } from '../../core/engine.js';
 import { RoleGlyph } from '../../ui/primitives/RoleGlyph.jsx';
 import { Credit } from './Credit.jsx';
-import { RuleSteps, imposterSteps } from './RuleSteps.jsx';
+import { RuleSteps, imposterSteps, wheelSteps } from './RuleSteps.jsx';
 
 export { Credit } from './Credit.jsx';
 
@@ -42,7 +43,23 @@ function ImposterRules({ t }) {
   );
 }
 
-const RULES = { imposter: { name: 'game.imposter.name', Body: ImposterRules } };
+function WheelRules({ t }) {
+  return (
+    <>
+      <RuleSteps steps={wheelSteps(t)} />
+
+      <section className="settings-group stack tight">
+        <h2 className="settings-group-title">{t('rules.wheel.fairTitle')}</h2>
+        <p className="subtitle">{t('rules.wheel.fairBody')}</p>
+      </section>
+    </>
+  );
+}
+
+const RULES = {
+  imposter: { name: 'game.imposter.name', Body: ImposterRules },
+  wheel: { name: 'game.wheel.name', Body: WheelRules },
+};
 
 export function Rules({ game = 'imposter', onExit }) {
   const { t } = useT();
