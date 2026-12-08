@@ -17,6 +17,7 @@
  * tested one thing.
  */
 
+import { browserEvidence } from './evidence.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -55,6 +56,7 @@ else {
   process.exit(2); // 2 = cannot run, which npm run verify reads as a skip
 }
 
+const evidence = browserEvidence('endings');
 const { createServer } = await import(path.join(root, 'server', 'server.js'));
 
 const server = createServer();
@@ -75,6 +77,7 @@ const ROSTER = ['Ann', 'Ben', 'Cal', 'Dee', 'Eli', 'Fay', 'Gus'];
 
 let bad = 0;
 const fail = (m) => {
+  evidence.capture(m);
   console.log('   FAIL:', m);
   bad += 1;
   process.exitCode = 1;
@@ -91,7 +94,7 @@ async function openGame(seats, settings = {}) {
     localStorage.setItem('imposter.seenRules', '1');
     localStorage.setItem('imposter.lang', 'en');
   });
-  const page = await ctx.newPage();
+  const page = evidence.watch(await ctx.newPage());
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => {
@@ -432,6 +435,7 @@ for (const { ending, seats, settings, expect } of PLANS) {
       if (errors.length) fail(`${ending}: playing again threw — ${errors[0]}`);
     }
   }
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -440,6 +444,7 @@ console.log(
     ? `\n${bad} of ${PLANS.length} routes failed`
     : `\nall ${PLANS.length} routes reached their own ending without throwing ✓`,
 );
+await evidence.flush();
 await browser.close();
 server.closeAllConnections?.();
 server.close();

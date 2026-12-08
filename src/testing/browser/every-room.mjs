@@ -10,6 +10,7 @@
  * that should not have it: the imposters' screens are searched for the crew's
  * word at every step.
  */
+import { browserEvidence } from './evidence.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -51,6 +52,7 @@ else {
   process.exit(2); // 2 = cannot run, which npm run verify reads as a skip
 }
 
+const evidence = browserEvidence('rooms');
 const { createServer } = await import(path.join(root, 'server', 'server.js'));
 
 const server = createServer();
@@ -63,6 +65,7 @@ const browser = await chromium.launch({
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const seen = [];
 const fail = (m) => {
+  evidence.capture(m);
   console.log('FAIL:', m);
   process.exitCode = 1;
 };
@@ -78,7 +81,7 @@ async function phone(hash = '', party = null) {
       localStorage.setItem('imposter.emblems', JSON.stringify(seated.emblems));
     }
   }, party);
-  const page = await ctx.newPage();
+  const page = evidence.watch(await ctx.newPage());
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE + hash);
   await wait(500);
@@ -129,6 +132,7 @@ if ((await guests.Cal.page.locator('.code-word').textContent())?.trim() !== code
 else seen.push('a reload keeps the seat');
 
 /* --- a phone that drops shows as away ---------------------------------- */
+await evidence.flush();
 await guests.Dee.ctx.close();
 await wait(900);
 if ((await host.page.locator('.ts-seat.away').count()) !== 1) fail('a dropped phone does not show as away');
@@ -232,6 +236,7 @@ if (!(benHosts || calHosts)) {
 
 if (errors.length) fail(`page error: ${errors[0]}`);
 for (const s of seen) console.log(`  ✓ ${s}`);
+await evidence.flush();
 await browser.close();
 server.closeAllConnections?.();
 server.close();

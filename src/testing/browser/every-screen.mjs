@@ -18,6 +18,7 @@
  * It is not part of `npm test` because it needs a browser, and the game
  * itself needs nothing but React. Run it before releasing.
  */
+import { browserEvidence } from './evidence.mjs';
 import { loadPlaywright } from './playwright.mjs';
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -61,6 +62,7 @@ else {
 }
 
 const { snapshot } = await import('./layout.mjs');
+const evidence = browserEvidence('screens');
 const { createServer } = await import(path.join(root, 'server', 'server.js'));
 
 const server = createServer();
@@ -86,9 +88,17 @@ const moved = [];
 /** A picture for a person, and a measurement for the diff. See ./layout.mjs. */
 const look = async (page, name) => {
   const note = await snapshot(page, name, { update: UPDATE, browser: browserStamp });
-  if (note) moved.push(note);
+  if (note) {
+    moved.push(note);
+    await evidence.capture(note);
+  }
 };
-const fail = (m) => { console.log('FAIL:', m); bad++; process.exitCode = 1; };
+const fail = (m) => {
+  evidence.capture(m);
+  console.log('FAIL:', m);
+  bad++;
+  process.exitCode = 1;
+};
 
 async function openPage(lang = 'en', hash = '') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -96,7 +106,7 @@ async function openPage(lang = 'en', hash = '') {
     localStorage.setItem('imposter.seenRules', '1');
     localStorage.setItem('imposter.lang', l);
   }, lang);
-  const page = await ctx.newPage();
+  const page = evidence.watch(await ctx.newPage());
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && /is not defined|is not a function/.test(m.text()) && errors.push(m.text()));
@@ -147,12 +157,12 @@ async function dealAndReveal(page, seats) {
   return { word, imposters };
 }
 
-const seen = [];
+const pass = (message) => console.log('  ✓ ' + message);
 
 /* --- a first visit: no dialog on the hub, Imposter's rules once (#53) ----- */
 {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const page = await ctx.newPage();
+  const page = evidence.watch(await ctx.newPage());
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(BASE);
@@ -171,7 +181,8 @@ const seen = [];
   else if (!inGame) fail("opening Imposter for the first time did not show its rules");
   else if (again) fail("Imposter's rules showed a second time");
   else if (errors.length) fail(`first visit: ${errors[0]}`);
-  else seen.push("a first visit: nothing over the hub, Imposter's rules once");
+  else pass("a first visit: nothing over the hub, Imposter's rules once");
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -214,7 +225,8 @@ const seen = [];
   await page.mouse.up();
   if (stillShowing) fail('backgrounding pass-and-play left the private card visible');
   else if (errors.length) fail(`backgrounding pass-and-play: ${errors[0]}`);
-  else seen.push('backgrounding covers the private card');
+  else pass('backgrounding covers the private card');
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -264,7 +276,8 @@ const seen = [];
     await wait(200);
   }
   if (errors.length) fail(`top-bar menus: ${errors[0]}`);
-  else seen.push('the display and language menus open on screen');
+  else pass('the display and language menus open on screen');
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -334,9 +347,10 @@ for (const lang of ['en', 'th', 'de']) {
   }
   if (errors.length) fail(`${lang} settings: ${errors[0]}`);
   else {
-    seen.push(`${lang}: settings rows open their sheets and follow them; every tip reads whole`);
+    pass(`${lang}: settings rows open their sheets and follow them; every tip reads whole`);
     await look(page, `${lang} settings rows`);
   }
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -346,7 +360,7 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
   try {
     other = await engine.launch();
   } catch {
-    seen.push(`holding with a mouse in ${engineName}: skipped, browser not installed`);
+    pass(`holding with a mouse in ${engineName}: skipped, browser not installed`);
     continue;
   }
   const ctx = await other.newContext({ viewport: { width: 1280, height: 900 } });
@@ -354,7 +368,7 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
     localStorage.setItem('imposter.seenRules', '1');
     localStorage.setItem('imposter.lang', 'en');
   });
-  const page = await ctx.newPage();
+  const page = evidence.watch(await ctx.newPage());
   await page.goto(BASE);
   await wait(600);
   for (const n of ['Ann', 'Ben', 'Cal', 'Dee']) {
@@ -382,7 +396,8 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
   const coveredAfter = !(await page.locator('.reveal:not(.shield)').count());
   if (!shown) fail(`holding with a mouse in ${engineName}: the ring filled but the card did not turn`);
   else if (!coveredAfter) fail(`holding with a mouse in ${engineName}: letting go left the card visible`);
-  else seen.push(`holding with a mouse turns the card in ${engineName}, and letting go covers it`);
+  else pass(`holding with a mouse turns the card in ${engineName}, and letting go covers it`);
+  await evidence.flush();
   await other.close();
 }
 
@@ -392,10 +407,11 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
   try {
     other = await engine.launch();
   } catch {
-    seen.push(`switches stay still in ${engineName}: skipped, browser not installed`);
+    pass(`switches stay still in ${engineName}: skipped, browser not installed`);
     continue;
   }
-  const page = await (await other.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+  const ctx = await other.newContext({ viewport: { width: 390, height: 844 } });
+  const page = evidence.watch(await ctx.newPage());
   await page.addInitScript(() => {
     localStorage.setItem('imposter.seenRules', '1');
     localStorage.setItem('imposter.lang', 'en');
@@ -425,7 +441,8 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
     await wait(250);
   }
   if (moved) fail(`switches in ${engineName}: ${moved}`);
-  else seen.push(`switching settings on and off moves no text in ${engineName}`);
+  else pass(`switching settings on and off moves no text in ${engineName}`);
+  await evidence.flush();
   await other.close();
 }
 
@@ -451,7 +468,8 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
   else if (stored !== 'on') fail('switching sound on was not remembered');
   else if (!heard.includes('deal') || !heard.includes('flip')) fail(`the round played ${heard.join(', ') || 'nothing'}, not the deal and the card turning`);
   else if (errors.length) fail(`sound: ${errors[0]}`);
-  else seen.push(`sound is off until switched on, then plays: ${[...new Set(heard)].join(', ')}`);
+  else pass(`sound is off until switched on, then plays: ${[...new Set(heard)].join(', ')}`);
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -485,7 +503,8 @@ for (const [engineName, engine] of [['chromium', chromium], ['webkit', webkit]])
   await page.locator('.shell').innerText();
   const trophy = await page.locator('svg').count();
   if (errors.length) fail(`calling the word: ${errors[0]}`);
-  else { seen.push(`game over after a call (${trophy} icons drawn)`); await look(page, 'game over after a call'); }
+  else { pass(`game over after a call (${trophy} icons drawn)`); await look(page, 'game over after a call'); }
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -541,7 +560,8 @@ for (const lang of ['en', 'th', 'de']) {
     await wait(450);
   }
   if (errors.length) fail(`${lang} voting it out: ${errors[0]}`);
-  else { seen.push(`${lang}: vote → verdict → end`); await look(page, `${lang} game over`); }
+  else { pass(`${lang}: vote → verdict → end`); await look(page, `${lang} game over`); }
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -551,7 +571,8 @@ for (const [name, hash] of [['icons', '#icons'], ['crash', '#crash']]) {
   await wait(600);
   const drawn = await page.locator('svg, .board-cell, .card').count();
   if (errors.length) fail(`${name}: ${errors[0]}`);
-  else { seen.push(`${name} (${drawn} things drawn)`); await look(page, name); }
+  else { pass(`${name} (${drawn} things drawn)`); await look(page, name); }
+  await evidence.flush();
   await ctx.close();
 }
 
@@ -595,11 +616,11 @@ for (const [name, hash] of [['icons', '#icons'], ['crash', '#crash']]) {
     await wait(400);
   }
   if (errors.length) fail(`the home-screen links: ${errors[0]}`);
-  else { seen.push('game library from both modes, rules, pack library and what is new'); await look(page, 'home links'); }
+  else { pass('game library from both modes, rules, pack library and what is new'); await look(page, 'home links'); }
+  await evidence.flush();
   await ctx.close();
 }
 
-console.log(seen.map((s) => '  ✓ ' + s).join('\n'));
 if (moved.length) {
   console.log(`\n${moved.length} screen(s) have moved since the baseline:\n`);
   for (const note of moved) console.log(note);
@@ -610,6 +631,7 @@ console.log(
     ? `${bad} screen(s) threw`
     : `every screen drew without throwing ✓${moved.length ? '' : ' · layout unchanged'}`,
 );
+await evidence.flush();
 await browser.close();
 server.closeAllConnections?.();
 server.close();
