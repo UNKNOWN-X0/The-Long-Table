@@ -1,20 +1,43 @@
-# What runs on a push, so that nobody has to remember to run it.
+# What runs on a pull request and on main, so that nobody has to remember to
+# run it.
 #
-# Two jobs, because they cost very different amounts. The first needs nothing
-# but Node and takes seconds; the second downloads a browser and plays whole
-# games in it, and is the one that has actually caught crashes on the way to
-# a phone.
+# Four kinds of job, because the checks cost very different amounts:
 #
-# Both install from package-lock.json with `npm ci`, so a run uses exactly the
-# versions that were reviewed, not whatever was newest that morning.
+# - tests: needs nothing but Node and takes seconds (Node 22 and 24; the
+#   coverage floors are checked on 22).
+# - sweep: downloads a browser and plays whole games in it; it is the check
+#   that has actually caught crashes on the way to a phone. The three sweeps
+#   (screens, endings, rooms) are independent, so they run as parallel jobs
+#   instead of one after another; the run takes as long as the slowest one
+#   (screens) plus its setup, not the sum. Each installs only the browsers it
+#   needs, and the browser download is cached by Playwright version.
+# - every screen and every ending: waits for all three sweeps and fails unless
+#   every one passed. THIS NAME MUST NOT CHANGE: it is the check branch
+#   protection requires, and the sweeps' own names (sweep (screens), ...) are
+#   deliberately not required, so splitting the sweeps did not touch the
+#   repository settings. A sweep that fails or is cancelled fails this job
+#   too, so a broken sweep still blocks the merge.
+#
+# Push runs only on main. A branch is checked by its pull request; running on
+# both push and pull_request checked every commit twice. A branch with no pull
+# request yet can be run by hand (workflow_dispatch). A newer commit on a pull
+# request cancels the older run of it; runs on main are never cancelled.
+#
+# Every job installs from package-lock.json with `npm ci`, so a run uses
+# exactly the versions that were reviewed, not whatever was newest that
+# morning.
 
 name: checks
 
 on:
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
   workflow_dispatch:
+
+concurrency:
+  group: checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 # Read the code, nothing more: no job here needs to write to the repository.
 permissions:
@@ -33,6 +56,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
+          cache: npm
       - run: npm ci
       - run: npm test
 
@@ -42,18 +66,57 @@ jobs:
         if: matrix.node == '22'
         run: npm run coverage
 
-  browser:
-    name: every screen and every ending
+  sweep:
+    name: sweep (${{ matrix.sweep }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sweep: screens
+            browsers: chromium webkit
+          - sweep: endings
+            browsers: chromium
+          - sweep: rooms
+            browsers: chromium
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
+          cache: npm
       - run: npm ci
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium webkit
+      - name: playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: cache browsers
+        id: browsers
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-${{ matrix.browsers }}
+      # The cache holds the browser downloads, not the system libraries they
+      # need, so those are installed either way.
+      - name: install browsers
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps ${{ matrix.browsers }}
+      - name: install system libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps ${{ matrix.browsers }}
       - run: npm run build
-      - run: npm run screens
-      - run: npm run endings
-      - run: npm run rooms
+      - run: npm run ${{ matrix.sweep }}
+
+  # The one check branch protection requires; see the header before renaming.
+  browser:
+    name: every screen and every ending
+    needs: sweep
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: all sweeps passed
+        env:
+          SWEEPS: ${{ needs.sweep.result }}
+        run: |
+          echo "sweeps: $SWEEPS"
+          test "$SWEEPS" = success
