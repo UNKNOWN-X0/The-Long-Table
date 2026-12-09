@@ -1,3 +1,4 @@
+throw new Error("deliberate failure: #200 proof that a broken sweep blocks merge");
 /**
  * Every way into a room and back out of trouble, with real phones.
  *
