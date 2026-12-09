@@ -3,7 +3,8 @@
  * screen: the grid fills in as they arrive.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { speakingOrder } from '../../../core/engine.js';
 import { play } from '../../../ui/sound/index.js';
 import { useT } from '../../../i18n/index.jsx';
 import { CallButton, CallPanel, ClueGrid, ClueInput, ClueList, TurnOrder, roundLabel } from '../../../features/round/index.js';
@@ -23,12 +24,7 @@ export function OnlineClues({ payload, act }) {
     payload.private?.role === 'imposter' &&
     !state.eliminated.includes(you);
 
-  const order = useMemo(() => {
-    const alive = state.order.filter((id) => !state.eliminated.includes(id));
-    if (alive.length === 0) return [];
-    const offset = (state.round - 1) % alive.length;
-    return [...alive.slice(offset), ...alive.slice(0, offset)];
-  }, [state.order, state.eliminated, state.round]);
+  const order = speakingOrder(state);
 
   const thisRound = state.clues.filter((c) => c.round === state.round);
   const spoken = thisRound.map((c) => c.playerId);

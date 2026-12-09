@@ -56,7 +56,9 @@ export const playerById = (state, id) => state.players.find((p) => p.id === id) 
 export function speakingOrder(state) {
   const alive = state.order.filter((id) => isAlive(state, id));
   if (alive.length === 0) return [];
-  const offset = (state.round - 1) % alive.length;
+  const starter = alive.indexOf(state.clueStarter);
+  // Saved rounds without a starter keep the order they opened with.
+  const offset = starter < 0 ? (state.round - 1) % alive.length : starter;
   return [...alive.slice(offset), ...alive.slice(0, offset)];
 }
 
