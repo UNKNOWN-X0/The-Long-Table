@@ -11,14 +11,14 @@
  */
 
 import { useCallback, useEffect, useRef } from 'react';
-import { FerrisWheelIcon, ImposterMark } from '../../ui/icons/index.jsx';
+import { ImposterMark, WheelMark } from '../../ui/icons/index.jsx';
 import { useT } from '../../i18n/index.jsx';
 import { RuleSteps, imposterSteps, wheelSteps } from './RuleSteps.jsx';
 
 /** Each game's mark, the line under the title, and its steps. */
 const FIRST = {
   imposter: { mark: <ImposterMark size={52} />, sub: 'rules.firstSub', steps: imposterSteps },
-  wheel: { mark: <FerrisWheelIcon size={52} />, sub: 'rules.wheel.firstSub', steps: wheelSteps },
+  wheel: { mark: <WheelMark size={52} />, sub: 'rules.wheel.firstSub', steps: wheelSteps },
 };
 
 /**

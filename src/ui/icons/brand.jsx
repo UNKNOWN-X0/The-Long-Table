@@ -1,5 +1,5 @@
 /**
- * The marks: The Long Table's own, and Imposter's, the first game at it.
+ * The marks: The Long Table's own, and one for each game at it.
  */
 
 /* ------------------------------------------------------------------ *
@@ -94,6 +94,66 @@ export function ImposterMark({ size = 34, animated = true }) {
         <circle cx="16.4" cy="32.6" r="2.2" className="bm-pupil" />
         <circle cx="31.6" cy="32.6" r="2.2" className="bm-pupil" />
       </g>
+    </svg>
+  );
+}
+
+/** Six slice dividers of the Lazy Susan, one every 60 degrees, as radial lines out from the cap. */
+const WHEEL_DIVIDERS = [0, 60, 120, 180, 240, 300]
+  .map((deg) => {
+    const a = (deg * Math.PI) / 180;
+    const at = (r) => `${(24 + r * Math.sin(a)).toFixed(2)} ${(27 - r * Math.cos(a)).toFixed(2)}`;
+    return `M${at(4.6)}L${at(14.7)}`;
+  })
+  .join('');
+
+/** The brass pointer: a triangle at the top whose tip dips over the rim. */
+const WHEEL_POINTER = 'M19.4 1.8H28.6L24 10.8Z';
+
+/**
+ * The Random Wheel's mark (owner's ask, issue #211): the Lazy Susan from
+ * above, a round turntable cut into six slices, a cap in the middle and the
+ * brass pointer at the top, solid shapes in the table mark's weight. The
+ * dividers, a ring inside the rim, the ring round the cap and the gap
+ * round the pointer are cut out by masks, so it works in currentColor on
+ * any surface. On `animated` the disc now and then gives a small turn and
+ * settles while the pointer stays put; `animated={false}` keeps it still.
+ */
+export function WheelMark({ size = 34, animated = true }) {
+  return (
+    <svg
+      viewBox="0 0 48 48"
+      width={size}
+      height={size}
+      className={`brandmark${animated ? ' alive' : ''}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        {/* the gap between the pointer and the disc: it never turns */}
+        <mask id="wheel-mark-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+          <rect width="48" height="48" fill="#fff" />
+          <path d={WHEEL_POINTER} stroke="#000" strokeWidth="3.4" strokeLinejoin="round" />
+        </mask>
+        {/* the slices: these turn with the disc */}
+        <mask id="wheel-mark-slices" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">
+          <rect width="48" height="48" fill="#fff" />
+          <g fill="none" stroke="#000" strokeWidth="2.2">
+            <circle cx="24" cy="27" r="14.7" />
+            <circle cx="24" cy="27" r="4.6" />
+            <path d={WHEEL_DIVIDERS} />
+          </g>
+        </mask>
+      </defs>
+      <g mask="url(#wheel-mark-cut)">
+        <g className="wm-disc">
+          <g mask="url(#wheel-mark-slices)" fill="currentColor">
+            <circle cx="24" cy="27" r="18" />
+          </g>
+          <circle cx="24" cy="27" r="3.5" fill="currentColor" />
+        </g>
+      </g>
+      <path d={WHEEL_POINTER} fill="currentColor" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
     </svg>
   );
 }
