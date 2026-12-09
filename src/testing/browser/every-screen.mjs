@@ -19,7 +19,7 @@
  * itself needs nothing but React. Run it before releasing.
  */
 import { loadPlaywright } from './playwright.mjs';
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -326,11 +326,14 @@ for (const lang of ['en', 'th', 'de']) {
   await checkTips('on the rows', '.settings');
   const sheetRows = page.locator('button.setting-row');
   for (let i = 0; i < (await sheetRows.count()); i++) {
+    // Wait on the sheet itself, not a fixed time: on a busy machine a sheet
+    // still leaving re-renders the rows, and the next click lands on one
+    // that is being replaced.
     await sheetRows.nth(i).click();
-    await wait(300);
+    await page.locator('.bottom-sheet:not(.leaving)').waitFor();
     await checkTips(`in sheet ${i + 1}`, '.bottom-sheet');
     await page.keyboard.press('Escape');
-    await wait(200);
+    await page.locator('.bottom-sheet').waitFor({ state: 'detached' });
   }
   if (errors.length) fail(`${lang} settings: ${errors[0]}`);
   else {
@@ -596,6 +599,203 @@ for (const [name, hash] of [['icons', '#icons'], ['crash', '#crash']]) {
   }
   if (errors.length) fail(`the home-screen links: ${errors[0]}`);
   else { seen.push('game library from both modes, rules, pack library and what is new'); await look(page, 'home links'); }
+  await ctx.close();
+}
+
+/* --- 4. the Random Wheel: empty, filled, a spin to its result, removed, put back (#205) */
+// Reached as a player reaches it: hub -> Play on one phone -> Play Random Wheel.
+// Each run is one browser, language, mode and motion setting. The spin is a
+// seeded pick (the page's random source is fixed), so a picture and a layout
+// are the same every run; the wait is on the result appearing, never a sleep.
+// The runs that keep motion on wait the real 4.2 seconds once; the rest use
+// reduced motion, where the result is there at once. Chromium's runs keep a
+// layout baseline; WebKit's keep a picture for a person to open, because its
+// fonts differ from the machine that wrote the baseline.
+const WHEEL_LONG_THAI = 'ข้าวผัดกะเพราไก่ไข่ดาวไม่เผ็ดมากพิเศษ'; // 37 characters, under the 40 cut
+const WHEEL_ENTRIES = ['Pad Thai', 'Pizza', WHEEL_LONG_THAI, 'Ramen', 'Tacos'];
+const WHEEL_RUNS = [
+  { engine: 'chromium', lang: 'en', mode: 'light', motion: true, party: false },
+  { engine: 'chromium', lang: 'en', mode: 'dark', motion: false, party: true },
+  { engine: 'chromium', lang: 'th', mode: 'light', motion: false, party: false },
+  { engine: 'chromium', lang: 'de', mode: 'dark', motion: false, party: false },
+  { engine: 'webkit', lang: 'en', mode: 'light', motion: true, party: false },
+  { engine: 'webkit', lang: 'th', mode: 'dark', motion: false, party: true },
+];
+const engines = { chromium, webkit };
+const SHOTS = path.join(here, 'shots');
+
+for (const run of WHEEL_RUNS) {
+  const label = `${run.engine} ${run.lang} ${run.mode}${run.motion ? '' : ' reduced'}`;
+  let other = browser;
+  if (run.engine !== 'chromium') {
+    try {
+      other = await engines[run.engine].launch();
+    } catch {
+      seen.push(`the Random Wheel in ${run.engine}: skipped, browser not installed`);
+      continue;
+    }
+  }
+  const stamp = `${run.engine} ${other.version()}`;
+  const ctx = await other.newContext({
+    viewport: { width: 390, height: 844 },
+    colorScheme: run.mode,
+    reducedMotion: run.motion ? 'no-preference' : 'reduce',
+  });
+  await ctx.addInitScript(
+    ([lang, mode]) => {
+      localStorage.setItem('imposter.seenRules', '1');
+      localStorage.setItem('wheel.seenRules', '1');
+      localStorage.setItem('imposter.lang', lang);
+      localStorage.setItem('imposter.mode', mode);
+      // A fixed seed for the wheel's one random read: the same pick every run.
+      const real = crypto.getRandomValues.bind(crypto);
+      crypto.getRandomValues = (a) => (a instanceof Uint32Array && a.length === 1 ? ((a[0] = 0x2545f491), a) : real(a));
+    },
+    [run.lang, run.mode],
+  );
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  const motionSetting = run.motion ? 'no-preference' : 'reduce';
+  // A picture, and for Chromium a layout baseline. The layout measurement
+  // turns motion off and back on, so say again what this run asked for.
+  const shot = async (state) => {
+    const name = `wheel ${label} ${state}`;
+    if (run.engine === 'chromium') {
+      const note = await snapshot(page, name, { update: UPDATE, browser: stamp });
+      if (note) moved.push(note);
+      await page.emulateMedia({ reducedMotion: motionSetting });
+    } else {
+      mkdirSync(SHOTS, { recursive: true });
+      await page.screenshot({ path: path.join(SHOTS, `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`) });
+    }
+  };
+  const problems = [];
+  const check = (ok, what) => ok || problems.push(what);
+  const spun = () =>
+    page.waitForFunction(
+      () => document.querySelector('.wheel-result .wheel-pick') && !document.querySelector('.action-bar .btn.primary').disabled,
+      null,
+      { timeout: 9000 },
+    );
+  const pickText = async () => (await page.locator('.wheel-pick').innerText()).trim();
+  const values = () => page.locator('.wheel-row input').evaluateAll((els) => els.map((e) => e.value));
+
+  try {
+    await page.goto(BASE);
+    await page.waitForSelector('.hub-mode');
+    if (run.party) {
+      for (const n of ['Ann', 'Ben', 'Cal']) {
+        await page.locator('input:not([type=radio])').first().fill(n);
+        await page.keyboard.press('Enter');
+      }
+    }
+    await page.locator('.hub-mode').first().click();
+    await page.locator('.game-card').nth(1).locator('.btn.primary').click();
+    await page.waitForSelector('.ls');
+    check((await page.evaluate(() => document.documentElement.dataset.mode)) === run.mode, `the page is not in ${run.mode} mode`);
+    check((await page.locator('.ls').count()) === 1, 'the turntable is not drawn');
+
+    // Empty: Spin is off and the reason is text on the screen.
+    check(await page.locator('.action-bar .btn.primary').isDisabled(), 'Spin is on with an empty list');
+    check(((await page.locator('.wheel-problem').textContent().catch(() => '')) ?? '').trim().length > 0, 'an empty list gives no reason for Spin being off');
+    check((await page.locator('.wheel-pick').count()) === 0, 'a result shows before any spin');
+    await shot('empty');
+
+    // Use the party puts the seated people on the wheel; otherwise it is off.
+    if (run.party) {
+      await page.locator('.wheel-head .btn').click();
+      const named = (await values()).join();
+      check(named === 'Ann,Ben,Cal', `Use the party filled ${named || 'nothing'}`);
+    } else {
+      check(await page.locator('.wheel-head .btn').isDisabled(), 'Use the party is on with nobody seated');
+    }
+
+    // Filled, with a long Thai entry; Enter in a filled row opens the next.
+    // (After Use the party, three rows are already there: type over them.)
+    const typed = run.party ? 3 : 1;
+    for (let i = 0; i < typed; i++) await page.locator('.wheel-row input').nth(i).fill(WHEEL_ENTRIES[i]);
+    for (let i = typed; i < WHEEL_ENTRIES.length; i++) {
+      await page.keyboard.press('Enter');
+      await page.keyboard.type(WHEEL_ENTRIES[i]);
+    }
+    check((await values()).filter(Boolean).length === WHEEL_ENTRIES.length, 'the entries were not all typed');
+    check(!(await page.locator('.action-bar .btn.primary').isDisabled()), 'Spin is off with a full list');
+    check((await page.locator('.wheel-problem').count()) === 0, 'a reason shows with a good list');
+    await shot('filled');
+
+    // Spin: the result lands on the announced plate.
+    await page.locator('.action-bar .btn.primary').click();
+    if (run.motion) {
+      check(await page.locator('.action-bar .btn.primary').isDisabled(), 'Spin stayed on while the wheel turned');
+      check((await page.locator('.wheel-pick').count()) === 0, 'the result showed before the wheel stopped');
+    }
+    await spun();
+    const first = await pickText();
+    const live = page.locator('.wheel-result[aria-live="polite"]');
+    check((await live.locator('.wheel-pick').count()) === 1, 'the result is not in the aria-live region');
+    check((await live.innerText()).includes(first), 'the aria-live region does not carry the result');
+    check(WHEEL_ENTRIES.includes(first), `the wheel picked "${first}", which was never on it`);
+    check((await page.locator('.ls-plate.picked').count()) === 1, 'no slice is marked as picked');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the wheel screen scrolls sideways');
+    await shot('result');
+
+    // Remove and spin again: the pick leaves the list and the rest turn.
+    await page.locator('.wheel-after .btn').first().click();
+    await spun();
+    const second = await pickText();
+    const left = await values();
+    check(left.length === WHEEL_ENTRIES.length - 1, `Remove and spin again left ${left.length} entries`);
+    check(!left.includes(first), 'the removed pick is still on the list');
+    check(left.includes(second), `the second pick "${second}" is not on the list`);
+    check((await page.locator('.wheel-after .btn.ghost').count()) === 1, 'Put everything back is not offered after a removal');
+    await shot('removed');
+
+    // Put everything back: the list from before the first removal, no result.
+    await page.locator('.wheel-after .btn.ghost').click();
+    await page.waitForFunction(() => !document.querySelector('.wheel-pick'));
+    const back = (await values()).join('|');
+    check(back === WHEEL_ENTRIES.join('|'), `Put everything back gave ${back}`);
+    check((await page.locator('.wheel-after').count()) === 0, 'the result plate stayed after putting everything back');
+    await shot('put back');
+  } catch (e) {
+    problems.push(`the run stopped: ${e.message.split('\n')[0]}`);
+  }
+  if (errors.length) problems.push(`the page threw: ${errors[0]}`);
+  if (problems.length) fail(`Random Wheel (${label}): ${problems.join('; ')}`);
+  else seen.push(`Random Wheel in ${label}: empty, filled, spin to its result, removed, put back`);
+  await ctx.close();
+  if (other !== browser) await other.close();
+}
+
+/* --- the wheel's rules show once, on its first visit, and its key is its own */
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => localStorage.setItem('imposter.seenRules', '1'));
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  await page.goto(BASE);
+  await page.waitForSelector('.hub-mode');
+  await page.locator('.hub-mode').first().click();
+  await page.locator('.game-card').nth(1).locator('.btn.primary').click();
+  await page.waitForSelector('.ls');
+  const shown = await page.locator('[role=dialog]').count();
+  if (shown) await page.locator('[role=dialog] .btn.primary').click();
+  await page.reload();
+  await page.waitForSelector('.hub-mode');
+  await page.locator('.hub-mode').first().click();
+  await page.locator('.game-card').nth(1).locator('.btn.primary').click();
+  await page.waitForSelector('.ls');
+  const again = await page.locator('[role=dialog]').count();
+  const keys = await page.evaluate(() => [localStorage.getItem('imposter.seenRules'), localStorage.getItem('wheel.seenRules')]);
+  if (!shown) fail("opening the wheel for the first time did not show its rules, though Imposter's were seen");
+  else if (again) fail("the wheel's rules showed a second time");
+  else if (keys[1] !== '1') fail("the wheel's rules were not remembered under its own key");
+  else if (errors.length) fail(`the wheel's first visit: ${errors[0]}`);
+  else seen.push("the wheel's rules show once on its first visit, under their own key");
   await ctx.close();
 }
 

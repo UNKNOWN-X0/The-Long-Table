@@ -22,6 +22,7 @@ Free, highly customisable party games for friends around one table, on one phone
 - **One table for every game:** the group sits down once at the hub, each with a name and an emblem, and every game starts with the people already seated.
 - **Two ways to play:** pass one phone around the table, or everyone on their own phone in a room joined by a code or a link.
 - **Imposter, the first game:** everyone but the imposters gets the same secret word; one-word clues, a vote, and a last guess for the imposter. Ten built-in packs per language.
+- **A picker beside it:** the Random Wheel puts names, dares or dinner ideas on a wooden turntable and lets a fair spin choose, on one phone.
 - **Three languages:** English, Thai and German, with the interface language and the word language chosen separately.
 - **Fair by design:** your card shows only while you hold it, and a room's server never sends a phone a word or role it should not hold.
 - **Made for a table:** the button you need next stays under your thumb, every step opens at its top, the verdict gets a moment of suspense, and sound effects (off until you turn them on) mark the deal, the card, the vote and the win.
@@ -74,6 +75,7 @@ Everything here is a setting or a pack, with no code:
 | Game | Players | Modes | In one line |
 | --- | --- | --- | --- |
 | Imposter | 3 to 12 | One phone, room | Everyone but the imposters gets the same word; give one-word clues and vote out who is faking it. |
+| Random Wheel | 2 to 12 | One phone | Put names, dares or dinner ideas on a wooden turntable, give it a spin and let it pick; remove the pick and spin for the next. |
 
 More games are planned ([roadmap](ROADMAP.md)); each joins the same table and pack library.
 
@@ -89,7 +91,7 @@ Each recipe ends in the test that catches the step people forget.
 
 - **Add words.** `src/content/words/builtin/{en,th,de}.js` hold ten packs of a hundred `{ word, decoy }` pairs, each pack with a `hint` line. A good decoy sounds reasonable as a clue and is still catchable: `Pizza`/`Lasagna`, not `Pizza`/`Helicopter`. Packs are written for the people who speak that language, never translated. `npm test` rejects duplicates, a word equal to its decoy, and a missing hint.
 - **Add a language.** A strings table in `src/i18n/strings/` shaped like `en.js`, a pack file shaped like the others, both registered in the `index.js` beside them. Missing strings fall back to English.
-- **Add a game.** One entry in `src/games/index.js` (`id`, name and pitch strings, `minPlayers`/`maxPlayers`, the `modes` it supports and the screen App opens for each), plus the game's own screens; the hub and the game library read only that list, and `src/games/games.test.js` fails on a missing field or string. The players belong to the party, not to a game: `useParty()` (`src/party/`) gives `names` in seat order and each one's emblem, and `setNames` takes a lobby's changes back. A new game reads `names` when it starts and renders `Avatar` for each player (emblems already come through the app-wide `EmblemContext`); it writes no roster or emblem storage of its own. Names go through `nameProblem` in `src/core/rules.js`, the same rule the hub uses. `src/party/party.test.js` checks that rule and the storage.
+- **Add a game.** One entry in `src/games/index.js` (`id`, name and pitch strings, `minPlayers`/`maxPlayers`, the `modes` it supports and the screen App opens for each), plus the game's own screens; the hub and the game library read only that list, and `src/games/games.test.js` fails on a missing field or string. The players belong to the party, not to a game: `useParty()` (`src/party/`) gives `names` in seat order and each one's emblem, and `setNames` takes a lobby's changes back. A new game reads `names` when it starts and renders `Avatar` for each player (emblems already come through the app-wide `EmblemContext`); it writes no roster or emblem storage of its own. Names go through `nameProblem` in `src/core/rules.js`, the same rule the hub uses. `src/party/party.test.js` checks that rule and the storage. The Random Wheel (`id: 'wheel'`, one phone only) is the worked example: its entry names the `wheel` screen, App opens `WheelGame`, and the game's first-rules dialog is keyed by its own id (`SEEN_KEYS` in `src/App.jsx`, stored as `wheel.seenRules`), so a second game never inherits Imposter's "seen". A game also gets a case in `npm run screens` (`src/testing/browser/every-screen.mjs`), which reaches it from the hub as a player does and fails on any crash.
 - **Add a role.** One card of data in `src/core/roles/` (`id`, `side`, optional `reveals`, `countsWhenCatching`, `endsGameWhenVotedOut`, and `score` for any ending it brings; the fields are listed in `roles/card.js`), registered in `roles/index.js`, with a face in `ROLE_FACE` (`src/ui/primitives/RoleGlyph.jsx`) and a name and explanation in each language. A card is never code. `card.test.js` validates it and plays a few thousand quick games to check the role does not tip the game (the limits are `BALANCE` in `roles/balance.mjs`). Two blocks cover the trickier ideas: `reveals: 'misleading'` (a crew role whose card poses as the Detective's, with an imposter's name to trust) and `turnsTo` with `turnsAfter` (switches sides when that round ends). A table can also write its own role in the app (#153): the same card plus a `name` and `emoji`, an id starting `own-`, carried in `config.roleCards` so rooms and saved rounds play it too.
 - **Add a way to win.** One row in `src/core/scoring/index.js`: who won, what it pays, whether being voted out costs your share. A test fails if the engine hard-codes an award anywhere else.
 - **Change the rules.** Everything is in `reduce()`: `resolveOutcome` decides who won, `advanceAfterVerdict` who is owed a final guess, `normaliseConfig` settles settings that cannot both be true, in the lobby, where the table can see them. Optional rules are flags on the config.
@@ -136,7 +138,7 @@ diff before.txt after.txt
 npm run fingerprint -- --write                 # yes, that is what I meant
 ```
 
-`npm run verify` adds the coverage floors (`src/testing/coverage.floors.json`, a ratchet: `-- --bless` raises them, nothing lowers them), the build, and the three browser sweeps. **Before releasing, draw every screen:** `npm run screens` plays a whole game in a real browser and visits every other screen in all three languages; `npm run endings` plays a game once per way of winning; `npm run rooms` runs four phones through a room: host, join by code and by link, reload, drop off, end a game, and hand the crown on, checking no crew word reaches an imposter's phone. They need Playwright, which the game itself does not; `verify` says out loud when it had to skip them. Every push runs all of it in `.github/workflows/ci.yml`. Three more workflows watch the code itself: `codeql.yml` scans the source and the workflows for security and quality problems, `dependencies.yml` reviews every new package on a pull request and runs `npm audit` weekly, and Dependabot (`.github/dependabot.yml`) opens the updates. Their findings land in the Security tab; only `ci.yml` blocks a merge.
+`npm run verify` adds the coverage floors (`src/testing/coverage.floors.json`, a ratchet: `-- --bless` raises them, nothing lowers them), the build, and the three browser sweeps. **Before releasing, draw every screen:** `npm run screens` plays a whole game in a real browser, visits every other screen in all three languages, and takes the Random Wheel through an empty list, a filled one, a spin to its result, **Remove and spin again** and **Put everything back** in Chromium and WebKit, in light and dark and with reduced motion; `npm run endings` plays a game once per way of winning; `npm run rooms` runs four phones through a room: host, join by code and by link, reload, drop off, end a game, and hand the crown on, checking no crew word reaches an imposter's phone. They need Playwright, which the game itself does not; `verify` says out loud when it had to skip them. Every push runs all of it in `.github/workflows/ci.yml`. Three more workflows watch the code itself: `codeql.yml` scans the source and the workflows for security and quality problems, `dependencies.yml` reviews every new package on a pull request and runs `npm audit` weekly, and Dependabot (`.github/dependabot.yml`) opens the updates. Their findings land in the Security tab; only `ci.yml` blocks a merge.
 
 The rules every change must meet, with the test that guards each one, are in [STANDARDS.md](STANDARDS.md).
 
@@ -155,11 +157,13 @@ src/party/          the people at the table, shared by the hub and every game: r
                     emblems, the add-player form and seat actions
 src/ui/             pieces that know nothing about a game: primitives/ (shell, sheets
                     and rows, choices, the hold card), icons/ (Lucide drawings and the
-                    twelve emblems), table/ (the feast table), theme/ (light, dark and
-                    the five woods), sound/ (Web Audio effects), styles/
-src/games/          the game catalog: one entry per game, read by the hub and the library
+                    twelve emblems), table/ (the feast table and the Lazy Susan
+                    turntable), theme/ (light, dark and the five woods), sound/
+                    (Web Audio effects), styles/
+src/games/          the game catalog: one entry per game, read by the hub and the library;
+                    wheel/core/ is the Random Wheel's rules (clean the list, pick one entry)
 src/features/       pieces that do know: hub, library, lobby, round, packs, rules, changelog,
-                    errors
+                    errors, wheel (the Random Wheel's screen)
 src/modes/          local (one phone) and online (a room), which wire the rest
 src/testing/        the checks that are about the project, not about a game, and the
                     three browser sweeps (every screen, every ending, every room)
@@ -167,6 +171,8 @@ server/             static files plus the room API, zero dependencies
 tools/              verify, coverage, fingerprint, icons
 assets/             Screenshots and the gameplay GIF for this README
 ```
+
+The Random Wheel is the second game and the first that is not Imposter, so it shows how a game sits beside the engine without sharing it. Its rules are a few pure functions in `src/games/wheel/core` (`cleanEntries`, `canSpin`, `spin` with a seeded random source, `without`) that never read the clock or `Math.random`; `src/ui/table/LazySusan.jsx` draws the turntable from a list and a selected index and knows nothing about the rules; `src/features/wheel/WheelGame.jsx` joins the two, edits the list (saved on the phone as `wheel.entries` and read back as untrusted) and puts the pick on an `aria-live` plate. The pick is chosen the moment Spin is pressed and the turn is decoration behind `prefers-reduced-motion`, so the result never depends on motion. It plays on one phone only, so it has no server state.
 
 Nothing in `core` imports React; nothing in `ui` imports the engine; both modes render the same `features` and differ only in who is holding the phone. The server keeps the authoritative state and sends each phone a scrubbed copy plus its own card; live updates are Server-Sent Events. Interface language is a per-device choice; word language belongs to the table, which is why rule violations travel as codes (`core/errors.js`) and are rendered in each phone's own language.
 

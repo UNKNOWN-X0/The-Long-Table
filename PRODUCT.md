@@ -16,6 +16,8 @@ web
 
 **The Long Table** (named 2026-11-25; until then "Imposter Game") is a free, highly customisable set of party games for friends around one table, starting with **Imposter**: a social deduction game around secret words: everyone but the imposters is dealt the same word, players give one-word clues, and the table votes before the imposters take over. Success is a full game that starts without coaching, stays fair (nobody can learn the word or the roles from their phone), and ends with a clear winner, in any of the three languages, on a shared phone or across a room.
 
+Next to its games the table has a picker, the **Random Wheel**: the group puts names, dares or dinner ideas on a wooden turntable, gives it a spin and takes the pick. It is not a game with a winner. It settles small questions at the table, on one phone, and what a pick means is the group's call.
+
 ## Positioning
 
 Three claims a neighbouring game could not truthfully make together (owner, 2026-11-16):
@@ -32,6 +34,7 @@ Three claims a neighbouring game could not truthfully make together (owner, 2026
 
 ## Capabilities and Constraints
 
+- The Random Wheel: two to sixteen entries typed or taken from the seated party, one fair spin, the pick announced in full, then spin again, remove the pick and spin the rest, or put everything back. One phone only; the list is kept on that phone. It follows the same rules for motion as the rest: the turn is decoration, and the result shows at once under reduced motion.
 - Configurable imposter counts, decoy modes (including blind and hint mode), optional roles, scoring, saved rounds, room reconnection, host transfer, custom word packs that can be created, imported, and shared as codes.
 - Static client plus a zero-dependency Node room server using Server-Sent Events; React and Vite are the only packages.
 - Rule violations travel as codes and are rendered in each phone's language; missing strings fall back to English.
