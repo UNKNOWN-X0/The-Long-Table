@@ -28,6 +28,15 @@ export const GAMES = [
     screen: { local: 'local', room: 'online' },
     words: true,
   },
+  {
+    id: 'wheel',
+    name: 'game.wheel.name',
+    pitch: 'game.wheel.pitch',
+    minPlayers: 2,
+    maxPlayers: MAX_PLAYERS,
+    modes: ['local'],
+    screen: { local: 'wheel' },
+  },
 ];
 
 export const MODES = ['local', 'room'];

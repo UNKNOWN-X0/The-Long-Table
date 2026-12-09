@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { GAMES, MODES, gameById, gamesFor, wordGames } from './index.js';
+import { TOO_FEW, TOO_MANY } from './wheel/core/index.js';
 import en from '../i18n/strings/en.js';
 import th from '../i18n/strings/th.js';
 import de from '../i18n/strings/de.js';
@@ -38,4 +39,15 @@ test('the games that use word packs come from the catalog', () => {
   assert.deepEqual(wordGames().map((g) => g.id), GAMES.filter((g) => g.words === true).map((g) => g.id));
   assert.ok(wordGames().some((g) => g.id === 'imposter'), 'Imposter is played with words');
   for (const g of GAMES) assert.ok(g.words === undefined || typeof g.words === 'boolean', `${g.id}: words`);
+});
+
+test('the wheel is a one-phone game with its own screen, and says why it refuses in every language', () => {
+  const wheel = gameById('wheel');
+  assert.deepEqual(wheel.modes, ['local']);
+  assert.equal(wheel.screen.local, 'wheel');
+  assert.equal(wheel.words, undefined, 'it plays with no word packs');
+  assert.ok(!gamesFor('room').some((g) => g.id === 'wheel'), 'not offered in a room');
+  for (const [lang, strings] of Object.entries({ en, th, de })) {
+    for (const code of [TOO_FEW, TOO_MANY]) assert.ok(strings[`errors.${code}`], `${lang} has no errors.${code}`);
+  }
 });

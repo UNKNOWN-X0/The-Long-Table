@@ -19,6 +19,8 @@ export default {
   'games.usesWords': 'Uses word packs',
   'games.play': 'Play {name}',
   'game.imposter.pitch': 'Everyone but the imposter gets the same secret word. Give one-word clues, then vote out who is faking it.',
+  'game.wheel.name': 'Random Wheel',
+  'game.wheel.pitch': 'Put names, dares or dinner ideas on a wooden turntable, give it a spin and let it pick.',
 
   'common.back': 'Back',
   'common.gotIt': 'Got it',
@@ -250,6 +252,31 @@ export default {
   'rules.tips.title': 'Playing well',
   'rules.tips.body':
     'As crew, a clue that only makes sense once you know the word is the strongest kind. As the imposter, go second or third if you can, and echo the tone of the clues before you without repeating them.',
+
+  'wheel.listTitle': 'On the wheel',
+  'wheel.count_one': '{count} entry',
+  'wheel.count_other': '{count} entries',
+  'wheel.useParty': 'Use the party',
+  'wheel.entryLabel': 'Entry {n}',
+  'wheel.entryPlaceholder': 'Type an entry…',
+  'wheel.removeEntry': 'Remove {name}',
+  'wheel.add': 'Add an entry',
+  'wheel.partyEmpty': 'Nobody is seated at the hub yet, so there is no party to use.',
+  'wheel.spin': 'Spin',
+  'wheel.spinning': 'Spinning…',
+  'wheel.again': 'Spin again',
+  'wheel.resultLabel': 'The wheel picked',
+  'wheel.removeSpin': 'Remove and spin again',
+  'wheel.putBack': 'Put everything back',
+  'rules.wheel.firstSub': 'Your first spin of the Random Wheel. Here is how it goes.',
+  'rules.wheel.1.title': 'Fill the wheel',
+  'rules.wheel.1.body': 'Type your entries, or tap Use the party to put everyone at the table on it. Two to sixteen fit.',
+  'rules.wheel.2.title': 'Spin',
+  'rules.wheel.2.body': 'Press Spin. The turntable turns and the pointer at the top settles on one entry, which then shows in full.',
+  'rules.wheel.3.title': 'Decide together',
+  'rules.wheel.3.body': 'Spin again, or remove the pick and spin for the next one. Put everything back brings the whole list back.',
+  'rules.wheel.fairTitle': 'A fair pick',
+  'rules.wheel.fairBody': 'Every slice has the same chance. The wheel only picks; what the pick means is up to the group.',
 
   'resume.title': 'You were in the middle of a game.',
   'resume.body':
@@ -754,5 +781,7 @@ export default {
   'errors.tooLarge': 'That was too much data.',
   'errors.badJson': 'The app sent something the server could not read.',
   'errors.network': 'Could not reach the room. Still on the same wifi?',
+  'errors.wheelTooFew': 'Add at least {min} entries to spin.',
+  'errors.wheelTooMany': 'The wheel holds {max} entries at most. Remove some to spin.',
   'errors.unknown': 'Something went wrong.',
 };

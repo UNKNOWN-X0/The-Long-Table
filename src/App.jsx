@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { Crash } from './features/dev/Crash.jsx';
 import LocalGame from './modes/local/LocalGame.jsx';
+import WheelGame from './features/wheel/WheelGame.jsx';
 import OnlineGame from './modes/online/OnlineGame.jsx';
 import { loadSession } from './modes/online/useRoom.js';
 import { hasSavedGame } from './modes/local/storage.js';
@@ -34,8 +35,9 @@ import Changelog from './features/changelog/Changelog.jsx';
 const IconBoard = lazy(() => import('./features/dev/IconBoard.jsx'));
 const StringBoard = lazy(() => import('./features/dev/StringBoard.jsx'));
 
-// Imposter's own: whether this phone has seen how Imposter is played.
-const SEEN_KEY = 'imposter.seenRules';
+// Whether this phone has seen how each game is played: one key per game, so
+// opening a second game shows its own rules once (Imposter's key is unchanged).
+const SEEN_KEYS = { imposter: 'imposter.seenRules', wheel: 'wheel.seenRules' };
 const VERSION_KEY = 'imposter.seenVersion';
 export const LIB_LANG_KEY = 'imposter.libraryLang';
 
@@ -83,16 +85,19 @@ export default function App() {
   const [joinCode] = useState(readHash);
   // Somebody arriving on a join link is being waved into a game that is
   // already happening; the rules can wait until they are in it.
-  const [showRules, setShowRules] = useState(() => !read(SEEN_KEY) && !readHash());
+  const [showRules, setShowRules] = useState(() => ({
+    imposter: !read(SEEN_KEYS.imposter) && !readHash(),
+    wheel: !read(SEEN_KEYS.wheel),
+  }));
   // What they had last time, kept for the whole visit so the What's new
   // screen can still mark which releases are new to them — and, separately,
   // whether the badge is lit, which opening the screen puts out.
   const [seenVersion, setSeenVersion] = useState(() => read(VERSION_KEY));
   const [news, setNews] = useState(() => hasNews(read(VERSION_KEY)));
 
-  const closeRules = useCallback(() => {
-    setShowRules(false);
-    write(SEEN_KEY, '1');
+  const closeRules = useCallback((game) => {
+    setShowRules((now) => ({ ...now, [game]: false }));
+    write(SEEN_KEYS[game], '1');
   }, []);
 
   // A first visit has not missed anything, so this version is what they have
@@ -161,9 +166,11 @@ export default function App() {
   // A game's rules show the first time that game is opened, over its own
   // lobby, not over the hub before anyone has chosen a game (#53). The key
   // is the game's own, so the next game has one of its own.
-  const firstRules = showRules ? <FirstRun onClose={closeRules} /> : null;
-  if (screen === 'local') return <><LocalGame onExit={home} />{firstRules}</>;
-  if (screen === 'online') return <><OnlineGame onExit={home} initialCode={joinCode} />{firstRules}</>;
+  const firstRules = (game) =>
+    showRules[game] ? <FirstRun game={game} onClose={closeRules} /> : null;
+  if (screen === 'local') return <><LocalGame onExit={home} />{firstRules('imposter')}</>;
+  if (screen === 'online') return <><OnlineGame onExit={home} initialCode={joinCode} />{firstRules('imposter')}</>;
+  if (screen === 'wheel') return <><WheelGame onExit={home} />{firstRules('wheel')}</>;
   if (screen === 'icons') return fetched(<IconBoard />);
   if (screen === 'strings') return fetched(<StringBoard />);
   // A game's own How to play is `rules:<game>`; the hub's is `howto` (#85).

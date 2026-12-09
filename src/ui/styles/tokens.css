@@ -36,9 +36,11 @@
   --motion-beat: 600ms;
   --motion-celebration: 700ms;
   --motion-confetti: 1500ms;
+  --motion-spin: 4200ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-emphasis: cubic-bezier(0.2, 1.1, 0.35, 1);
   --ease-celebration: cubic-bezier(0.25, 0.6, 0.4, 1);
+  --ease-spin: cubic-bezier(0.12, 0.6, 0.12, 1);
 
   /* Thai faces are listed before the Latin fallbacks so Thai text picks up a
      proper Thai font instead of whatever the browser substitutes. */

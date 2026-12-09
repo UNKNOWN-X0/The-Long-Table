@@ -30,6 +30,7 @@ import { RELEASES } from '../content/history/changelog.js';
 import { MODES, THEMES } from '../ui/theme/themes.js';
 import { EMBLEM_IDS } from '../ui/icons/emblems.js';
 import { PRESETS } from '../features/lobby/presets.js';
+import { TOO_FEW, TOO_MANY } from '../games/wheel/core/index.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -94,6 +95,9 @@ function builtAtRuntime() {
   // and the room client, so they are read out of the source rather than
   // listed by hand — a list by hand is a list that goes stale.
   for (const code of errorCodesInSource()) keys.add(`errors.${code}`);
+  // The wheel's refusals are constants shared with the screen, so no `fail('…')`
+  // literal names them (#204).
+  for (const code of [TOO_FEW, TOO_MANY]) keys.add(`errors.${code}`);
   // The two faces a revealed card can wear.
   for (const face of ['crew', 'imposter']) keys.add(`reveal.${face}`);
   // Each way a table can choose to play, and the line under it.

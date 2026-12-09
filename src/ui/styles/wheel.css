@@ -1,0 +1,123 @@
+/* The Lazy Susan (src/ui/table/LazySusan.jsx) and the Random Wheel's screen
+   (src/features/wheel/). The turn itself is in motion.css, behind the
+   reduced-motion query; everything here is how the wheel looks at rest. */
+
+/* ------------------------------------------------------------------ *
+ * The turntable
+ * ------------------------------------------------------------------ */
+
+.ls {
+  position: relative;
+  width: min(100%, 440px, 42dvh);
+  min-width: min(100%, 260px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: 0;
+}
+
+.ls-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  /* Safari lets a turning child out of a rounded clip without this. */
+  isolation: isolate;
+  box-shadow: 0 14px 26px rgb(0 0 0 / 0.38);
+}
+
+.ls-disc,
+.ls-fixed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ls-fixed { pointer-events: none; }
+
+.ls-slice { stroke: var(--table-grain); stroke-width: 2; }
+.ls-tone-0 { fill: var(--table-wood); }
+.ls-tone-1 { fill: color-mix(in srgb, var(--table-wood) 84%, var(--table-grain)); }
+.ls-tone-2 { fill: color-mix(in srgb, var(--table-wood) 84%, var(--table-edge)); }
+
+.ls-rim { fill: none; stroke: var(--table-grain); stroke-width: 10; }
+.ls-inlay { fill: none; stroke: var(--table-edge); stroke-width: 2; opacity: 0.8; }
+
+/* A name sits on a plate, never on the grain. */
+.ls-plate { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.ls-plate.picked { stroke: var(--accent); stroke-width: 4; }
+.ls-name { fill: var(--text); font-family: inherit; font-weight: 650; }
+
+/* Where the pointer stopped, marked without motion or colour alone: the
+   result is also on a plate in words under the wheel. */
+.ls-pick { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linejoin: round; }
+
+.ls-cap { fill: var(--accent); stroke: var(--table-grain); stroke-width: 3; }
+.ls-cap-dot { fill: var(--table-grain); }
+.ls-pointer {
+  fill: var(--accent);
+  stroke: var(--table-grain);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.4));
+}
+
+/* ------------------------------------------------------------------ *
+ * The screen
+ * ------------------------------------------------------------------ */
+
+.wheel-result {
+  /* Room for the sticky Spin bar when the result is scrolled into view. */
+  scroll-margin-bottom: 110px;
+}
+
+.wheel-plate {
+  text-align: center;
+  padding: 18px 16px;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 0.25);
+}
+
+.wheel-plate .wheel-pick {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 8vw, 38px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.wheel-after {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.wheel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wheel-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.wheel-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+
+.wheel-remove {
+  width: var(--tap);
+  padding: 0;
+}
+
+.wheel-problem { color: var(--text); }
