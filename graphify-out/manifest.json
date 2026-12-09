@@ -1638,15 +1638,15 @@
     "semantic_hash": ""
   },
   "src/ui/table/susan.js": {
-    "mtime": 1796767273.8711317,
-    "seen": 1796768560.974067,
-    "ast_hash": "09b9747b837932cda782b2121ed066a6",
+    "mtime": 1796781244.8973904,
+    "seen": 1796781648.6822789,
+    "ast_hash": "485ee3ab298c2529a0d821d6c604c869",
     "semantic_hash": ""
   },
   "src/ui/table/susan.test.js": {
-    "mtime": 1796767245.5521128,
-    "seen": 1796768560.974068,
-    "ast_hash": "0a2612e998d1eeaf49500884a41a2d7b",
+    "mtime": 1796781244.5213368,
+    "seen": 1796781648.6822798,
+    "ast_hash": "ef78c113cfe9db0e81c8d304363c69a9",
     "semantic_hash": ""
   },
   "package-lock.json": {

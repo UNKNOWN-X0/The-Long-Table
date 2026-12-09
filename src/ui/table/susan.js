@@ -78,12 +78,18 @@ const GLYPH = 0.62;
 
 /**
  * The entry as it is shown on its plate: whole when it fits, otherwise cut
- * with an ellipsis. Counted in characters (an emoji is one), with a budget
+ * with an ellipsis. Counted and cut in grapheme clusters, what a reader sees
+ * as one character (an emoji, a family emoji, a Thai consonant with its vowel
+ * and tone marks), so a cut never strands a combining mark. The budget comes
  * from the plate's length, since an SVG text has no ellipsis of its own.
  */
+const clusters = typeof Intl !== 'undefined' && Intl.Segmenter
+  ? (text) => Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (part) => part.segment)
+  : (text) => Array.from(text);
+
 export function fitLabel(text, count) {
   const { font, length } = plateFor(count);
   const room = Math.max(3, Math.floor((length - 16) / (font * GLYPH)));
-  const chars = Array.from(text);
+  const chars = clusters(text);
   return chars.length <= room ? text : `${chars.slice(0, room - 1).join('').trimEnd()}…`;
 }

@@ -1,7 +1,9 @@
-# Graph Report - The-Long-Table  (2026-12-08)
+# Graph Report - The-Long-Table  (2026-12-09)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 264 files · ~218,838 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 27 file(s) not represented in the graph (top: .css 16, (none) 4, .bat 1)
 
 ## Summary
 - 1707 nodes · 4728 edges · 66 communities (61 shown, 5 thin omitted)
@@ -9,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `bc0a5c20`
+- Built from commit: `fd1129de`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -369,16 +371,16 @@ Nodes (33): ErrorBoundary, ErrorScreen(), FailureNotice(), breadcrumbs, currentS
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Invariants` connect `Standards and Changelog` to `Product Context`, `Custom and Community Word Packs`, `Role Balance Checks`, `Public State and Strict Mode`, `Agent Instructions`, `Release History`?**
-  _High betweenness centrality (0.093) - this node is a cross-community bridge._
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **What connects `1.0.0 first working game`, `1.13.0 light/dark and themes`, `1.1.0 three languages and hold-to-reveal` to the rest of the system?**
   _27 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Release History` be split into smaller, more focused modules?**
   _Cohesion score 0.1437908496732026 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Table, Round and Lobby Screens` to `Room Client and Session`, `Interface Icons`, `App Shell and Rules Screens`, `Theme, Sound and Settings`, `Custom and Community Word Packs`, `Build Dependencies`, `Saved Games and Names`, `Error Reporting`, `String Board`, `Role Cards and Community Roles`, `Role Card and Hold Card`, `Lazy Susan Turntable`, `Room Store and Changelog`?**
-  _High betweenness centrality (0.063) - this node is a cross-community bridge._
+  _High betweenness centrality (0.059) - this node is a cross-community bridge._
 - **Should `Room and Ending Sweeps` be split into smaller, more focused modules?**
   _Cohesion score 0.07301587301587302 - nodes in this community are weakly interconnected._
 - **Why does `validatePack()` connect `Custom and Community Word Packs` to `Standards and Changelog`, `Dealing and Engine Core`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.046) - this node is a cross-community bridge._
 - **Should `Room Server` be split into smaller, more focused modules?**
   _Cohesion score 0.06862745098039216 - nodes in this community are weakly interconnected._

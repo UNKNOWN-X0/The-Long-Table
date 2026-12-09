@@ -46,6 +46,19 @@ test('a long name is cut with an ellipsis and a short one is left whole', () => 
   assert.ok(fitLabel('x'.repeat(40), 2).length > fitLabel('x'.repeat(40), 16).length, 'fewer slices, more room');
 });
 
+test('a long Thai name is cut on a whole cluster, and a family emoji counts as one', () => {
+  const split = (text) => Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (part) => part.segment);
+  const thai = 'สมศักดิ์ ศรีสุวรรณ์ เจริญพรวิไลวงศ์ตระกูลใหญ่โต';
+  const cut = fitLabel(thai, 16);
+  assert.ok(cut.endsWith('…') && cut.length < thai.length, cut);
+  const kept = split(cut.slice(0, -1));
+  assert.deepEqual(kept, split(thai).slice(0, kept.length), 'a prefix of the name, by clusters');
+  for (const piece of kept) assert.ok(!/^\p{M}/u.test(piece), `${piece} is a mark with no base`);
+  const family = '👨‍👩‍👧‍👦';
+  assert.equal(fitLabel(family.repeat(5), 16), family.repeat(5), 'five families fit as five characters');
+  assert.equal(fitLabel(family.repeat(40), 16).endsWith('…'), true);
+});
+
 test('every wedge is a closed path, and one slice is the whole disc', () => {
   for (let i = 0; i < 5; i += 1) assert.match(wedge(i, 5), /^M[\d. ]+L.*A.*Z$/);
   assert.match(wedge(0, 1), /Z$/);
