@@ -1,4 +1,4 @@
-# chromium 159.0.8154.6 390×844
+# chromium 159.0.8154.6 darwin 390×844
 div.backdrop @ 0,0 390×844
 circle.bd-one @ -312,-126 634×634
 circle.bd-two @ 48,274 718×718

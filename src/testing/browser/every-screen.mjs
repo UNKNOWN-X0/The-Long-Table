@@ -326,11 +326,14 @@ for (const lang of ['en', 'th', 'de']) {
   await checkTips('on the rows', '.settings');
   const sheetRows = page.locator('button.setting-row');
   for (let i = 0; i < (await sheetRows.count()); i++) {
+    // Wait on the sheet itself, not a fixed time: on a busy machine a sheet
+    // still leaving re-renders the rows, and the next click lands on one
+    // that is being replaced.
     await sheetRows.nth(i).click();
-    await wait(300);
+    await page.locator('.bottom-sheet:not(.leaving)').waitFor();
     await checkTips(`in sheet ${i + 1}`, '.bottom-sheet');
     await page.keyboard.press('Escape');
-    await wait(200);
+    await page.locator('.bottom-sheet').waitFor({ state: 'detached' });
   }
   if (errors.length) fail(`${lang} settings: ${errors[0]}`);
   else {

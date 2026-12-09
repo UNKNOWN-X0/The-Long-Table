@@ -97,7 +97,9 @@ export async function snapshot(page, name, { update = false, browser } = {}) {
   await page.screenshot({ path: path.join(SHOTS, `${id}.png`) });
 
   const viewport = page.viewportSize();
-  const stamp = `# ${browser ?? 'unknown'} ${viewport.width}×${viewport.height}`;
+  // The platform too: the same browser draws other fonts on Linux than on a
+  // Mac, so a baseline taken on one is not compared on the other.
+  const stamp = `# ${browser ?? 'unknown'} ${process.platform} ${viewport.width}×${viewport.height}`;
   const lines = await measure(page);
   const file = path.join(LAYOUTS, `${id}.txt`);
   const now = [stamp, ...lines].join('\n') + '\n';
