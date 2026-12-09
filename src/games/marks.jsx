@@ -4,10 +4,7 @@
  * same one.
  */
 
-import { FerrisWheelIcon, GamesIcon, ImposterMark } from '../ui/icons/index.jsx';
-
-/** The Random Wheel's mark: Lucide's ferris wheel (a wheel on its stand), still. */
-const WheelMark = ({ size }) => <FerrisWheelIcon size={size} />;
+import { GamesIcon, ImposterMark, WheelMark } from '../ui/icons/index.jsx';
 
 const MARKS = { imposter: ImposterMark, wheel: WheelMark };
 

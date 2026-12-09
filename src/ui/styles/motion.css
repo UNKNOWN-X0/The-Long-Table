@@ -109,6 +109,12 @@
   transform-origin: center 32.6px;
 }
 
+/* The Random Wheel's disc turns about its own centre (24, 27 on the 48 grid);
+   the pointer is outside it and never moves. */
+.brandmark.alive .wm-disc {
+  transform-origin: 24px 27px;
+}
+
 .credit {
   margin-top: auto;
   padding-top: 18px;
@@ -585,6 +591,15 @@
     97.5% { transform: scaleY(1); }
   }
   
+  /* One uneven turn a loop, a sixth of the way round plus a little, then a settle
+     back: six slices look the same after 60 degrees, so the loop restarts unseen. */
+  @keyframes wheel-nudge {
+    0%, 82% { transform: rotate(0deg); animation-timing-function: cubic-bezier(0.3, 0.6, 0.3, 1); }
+    89% { transform: rotate(68deg); }
+    92% { transform: rotate(57deg); }
+    94.5%, 100% { transform: rotate(60deg); }
+  }
+
   @keyframes blink-shut {
     0%, 89%, 100% { transform: scaleY(1); opacity: 1; }
     91% { transform: scaleY(0.06); opacity: 0; }
@@ -769,6 +784,10 @@
   
   .brandmark.alive .bm-eyes {
     animation: blink 7s infinite;
+  }
+
+  .brandmark.alive .wm-disc {
+    animation: wheel-nudge 7s infinite;
   }
   
   .confetti span {

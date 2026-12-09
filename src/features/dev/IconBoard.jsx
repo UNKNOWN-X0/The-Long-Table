@@ -10,10 +10,10 @@
  * English only, deliberately: it is a workbench, not a screen players see.
  */
 import {
-  BrandMark, ImposterMark, CrewIcon, ImposterIcon, UnknownIcon, HintIcon, CardBackIcon,
+  BrandMark, ImposterMark, WheelMark, CrewIcon, ImposterIcon, UnknownIcon, HintIcon, CardBackIcon,
   PassIcon, EyeIcon, BellIcon, DiceIcon, TargetIcon, BrokenIcon, TieIcon,
   HourglassIcon, ShrugIcon, TrophyIcon, CheckIcon, ChevronLeftIcon, GlobeIcon,
-  CopyIcon, PhoneIcon, WifiIcon, ContrastIcon, SlidersIcon, SparklesIcon, InfoIcon, ArmchairIcon, ZapIcon, BrainIcon, TornadoIcon, UserPlusIcon, XIcon, FerrisWheelIcon, MessageIcon, VoteIcon, GamesIcon, BookIcon, ServerIcon, SettingsIcon,
+  CopyIcon, PhoneIcon, WifiIcon, ContrastIcon, SlidersIcon, SparklesIcon, InfoIcon, ArmchairIcon, ZapIcon, BrainIcon, TornadoIcon, UserPlusIcon, XIcon, MessageIcon, VoteIcon, GamesIcon, BookIcon, ServerIcon, SettingsIcon,
   DetectiveIcon, JesterIcon, SidekickIcon, ScoreIcon,
 } from '../../ui/icons/index.jsx';
 
@@ -59,7 +59,6 @@ const ICONS = [
   [ServerIcon, 'Server', 'How it works: what a room needs', 'Still'],
   [SettingsIcon, 'Settings', 'This phone: display, sound, language', 'Still'],
   [XIcon, 'X', 'Random Wheel: take an entry off the list', 'Still'],
-  [FerrisWheelIcon, 'Ferris wheel', 'Random Wheel: the game\'s mark', 'Still'],
 ];
 
 export default function IconBoard() {
@@ -68,6 +67,7 @@ export default function IconBoard() {
       <div className="row" style={{ alignItems: 'center', gap: 12 }}>
         <BrandMark size={40} />
         <ImposterMark size={40} />
+        <WheelMark size={40} />
         <div>
           <h1 className="title" style={{ margin: 0 }}>Icon set</h1>
           <p className="hint" style={{ margin: 0 }}>
