@@ -157,8 +157,9 @@ src/party/          the people at the table, shared by the hub and every game: r
                     emblems, the add-player form and seat actions
 src/ui/             pieces that know nothing about a game: primitives/ (shell, sheets
                     and rows, choices, the hold card), icons/ (Lucide drawings and the
-                    twelve emblems), table/ (the feast table and the Lazy Susan turntable), theme/ (light, dark and
-                    the five woods), sound/ (Web Audio effects), styles/
+                    twelve emblems), table/ (the feast table and the Lazy Susan
+                    turntable), theme/ (light, dark and the five woods), sound/
+                    (Web Audio effects), styles/
 src/games/          the game catalog: one entry per game, read by the hub and the library;
                     wheel/core/ is the Random Wheel's rules (clean the list, pick one entry)
 src/features/       pieces that do know: hub, library, lobby, round, packs, rules, changelog,

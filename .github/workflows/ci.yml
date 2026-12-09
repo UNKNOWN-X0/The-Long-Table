@@ -52,7 +52,7 @@ jobs:
           node-version: '22'
       - run: npm ci
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run build
       - run: npm run screens
       - run: npm run endings
