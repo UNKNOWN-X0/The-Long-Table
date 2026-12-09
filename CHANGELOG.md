@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 
+- The next surviving player in Imposter's speaking order opens each round, even when someone was voted out. This works on one phone and in rooms.
 - In a room, a vote or a declared elimination naming someone who is not at the table is refused, instead of being counted.
 - Room codes, player tokens and the deal now come from a cryptographic random generator, so on a public room server nobody can predict another phone's token from the codes they see.
 - In the lobby's word packs on a phone, your own packs' pencils no longer stick out into the next column, and names like "Alcohol" are no longer cut short by the 18+ badge. Each of your packs now takes a full row, with its pencil inside.

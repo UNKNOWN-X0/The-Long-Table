@@ -21,7 +21,7 @@ process.env.ROOM_STORE = path.join(
   'rooms.json',
 );
 
-const { PHASE } = await import('../src/core/engine.js');
+const { PHASE, speakingOrder } = await import('../src/core/engine.js');
 const {
   _resetRooms,
   _reloadRooms,
@@ -31,6 +31,7 @@ const {
   getRoom,
   flushRooms,
   playerForToken,
+  payloadFor,
   roomCount,
 } = await import('./rooms.js');
 const { STORE_PATH, load, forget, storePathFrom } = await import('./store.js');
@@ -75,15 +76,24 @@ test('a game in progress comes back after a restart', () => {
 });
 
 test('a phone that comes back can keep playing', () => {
-  const { code, seats } = aGameInProgress();
+  const { room, code, seats, host } = aGameInProgress();
+  const [out, ...order] = speakingOrder(room.state);
+  dispatch(room, host, { type: 'FORCE_VOTE' });
+  dispatch(room, host, { type: 'DECLARE_ELIMINATION', playerId: out });
+  dispatch(room, host, { type: 'CONTINUE' });
+  flushRooms();
+
   _reloadRooms();
   const back = getRoom(code);
+  assert.equal(back.state.round, 2);
+  for (const { player } of seats) {
+    assert.deepEqual(speakingOrder(payloadFor(back, player.id).state), order);
+  }
 
   // Whoever is up submits a clue into the restored room.
-  const up = back.state.order[0];
+  const [up] = order;
   assert.doesNotThrow(() => dispatch(back, up, { type: 'SUBMIT_CLUE', text: 'hello' }));
   assert.equal(back.state.clues.length, 1, 'the clue landed');
-  assert.ok(seats.length > 0);
 });
 
 test('the listeners are not restored, because they cannot be', () => {

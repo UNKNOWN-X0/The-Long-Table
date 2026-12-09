@@ -1034,11 +1034,30 @@ test('voting opens once everyone has given a clue', () => {
   assert.equal(s.clues.length, 5);
 });
 
-test('a different player opens each round', () => {
-  const s = revealAll(started(FIVE));
-  const first = speakingOrder(s)[0];
-  const second = speakingOrder({ ...s, round: 2 })[0];
-  assert.notEqual(first, second);
+test('clue starters take turns even when an earlier seat is eliminated', () => {
+  let s = revealAll(started(FIVE.slice(0, 4), { imposterCount: 1, maxRounds: 7 }, 11));
+  const [first, second, third, fourth] = s.order;
+  for (const opener of [first, second, third, fourth, first]) {
+    assert.equal(currentTurn(s), opener);
+    s = reduce(s, { type: 'FORCE_VOTE' });
+    s = reduce(s, { type: 'DECLARE_ELIMINATION', playerId: null });
+    s = reduce(s, { type: 'CONTINUE' });
+  }
+  assert.equal(currentTurn(s), second);
+  s = reduce(s, { type: 'FORCE_VOTE' });
+  s = reduce(s, { type: 'DECLARE_ELIMINATION', playerId: first });
+  s = reduce(s, { type: 'CONTINUE' });
+  assert.equal(s.round, 7);
+  assert.deepEqual(speakingOrder(s), [third, fourth, second]);
+});
+
+test('the opening speaker varies across seeded games with the same roster', () => {
+  const lobby = withPlayers(FIVE);
+  const starters = [1, 2, 3, 4, 5].map((seed) => {
+    const game = revealAll(reduce(lobby, { type: 'START_GAME', seed }));
+    return currentTurn(game);
+  });
+  assert.ok(new Set(starters).size > 1);
 });
 
 test('the host can cut the clue phase short', () => {

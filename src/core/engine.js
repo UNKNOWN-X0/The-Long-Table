@@ -25,7 +25,7 @@ import { endingFor, roleSpec } from './roles/index.js';
 import { paysTheEliminated, pointsFor } from './scoring/index.js';
 import { mulberry32, randomSeed, shuffle } from './rng.js';
 import { DECOY, MIN_PLAYERS, ROUNDS_UNLIMITED, SAFETY_ROUNDS, nameProblem, normaliseConfig, resolveImposterCount } from './rules.js';
-import { alivePlayers, currentTurn, isAlive, isImposter, isImposterSide, pendingVoters, playerById, roleOf } from './select.js';
+import { alivePlayers, currentTurn, isAlive, isImposter, isImposterSide, pendingVoters, playerById, roleOf, speakingOrder } from './select.js';
 import { createGame, dealRoles, decoyFor, hintFor, makePlayerId, nextHistory, pickImposters, pickWord } from './deal.js';
 import { fail } from './errors.js';
 import { PHASE } from './phases.js';
@@ -575,9 +575,13 @@ function resolveOutcome(state) {
     return finish(state, { winner: 'imposters', reason: 'time' });
   }
 
-  // Another round: everyone still in gives one more clue, on top of the ones
-  // they have already given.
-  return { ...state, phase: PHASE.CLUES, round: state.round + 1, votes: {} };
+  // Advance from the previous opener even if they were just eliminated.
+  const previousOrder = speakingOrder({
+    ...state,
+    eliminated: state.eliminated.filter((id) => id !== state.lastVote?.eliminatedId),
+  });
+  const clueStarter = previousOrder.slice(1).find((id) => isAlive(state, id));
+  return { ...state, phase: PHASE.CLUES, round: state.round + 1, clueStarter, votes: {} };
 }
 
 /* ------------------------------------------------------------------ *

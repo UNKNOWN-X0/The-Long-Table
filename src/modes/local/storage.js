@@ -235,6 +235,7 @@ export function isResumable(state) {
     // Screens read these arrays directly; missing is invalid, not an empty list.
     if (!Array.isArray(list) || !list.every(known)) return false;
   }
+  if (state.clueStarter !== undefined && !known(state.clueStarter)) return false;
   if (state.roles && Object.keys(state.roles).some((id) => !known(id))) return false;
   if (!Number.isInteger(state.round) || state.round < 0) return false;
   if (!state.config || typeof state.config !== 'object') return false;

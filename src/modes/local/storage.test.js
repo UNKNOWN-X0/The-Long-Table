@@ -15,7 +15,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createGame, reduce, PHASE } from '../../core/engine.js';
+import { createGame, reduce, speakingOrder, PHASE } from '../../core/engine.js';
 import { VERSION } from '../../content/history/changelog.js';
 import '../../testing/ready.js';
 import {
@@ -102,7 +102,11 @@ function aRoundInProgress(seed = 7) {
 
 test('a round saved mid-game comes back the same round', () => {
   const store = fakeStorage();
-  const game = aRoundInProgress();
+  let game = aRoundInProgress(11);
+  const [out, ...order] = speakingOrder(game);
+  game = reduce(game, { type: 'FORCE_VOTE' });
+  game = reduce(game, { type: 'DECLARE_ELIMINATION', playerId: out });
+  game = reduce(game, { type: 'CONTINUE' });
 
   withStorage(store, () => {
     saveGame(game);
@@ -114,6 +118,8 @@ test('a round saved mid-game comes back the same round', () => {
     assert.deepEqual(back.imposterIds, game.imposterIds);
     assert.deepEqual(back.roles, game.roles);
     assert.equal(back.round, game.round);
+    assert.deepEqual(speakingOrder(game), order);
+    assert.deepEqual(speakingOrder(back), order);
   });
 });
 
@@ -200,6 +206,7 @@ test('a state that mentions somebody who is not at the table is refused', () => 
 
   assert.equal(isResumable(stamped()), true, 'the real thing should pass');
   assert.equal(isResumable(stamped({ order: ['nobody'] })), false, 'an unknown in the order');
+  assert.equal(isResumable(stamped({ clueStarter: 'nobody' })), false, 'an unknown clue starter');
   assert.equal(isResumable(stamped({ imposterIds: ['nobody'] })), false, 'an unknown imposter');
   assert.equal(isResumable(stamped({ eliminated: ['nobody'] })), false, 'an unknown eliminated');
   assert.equal(isResumable(stamped({ roles: { nobody: 'jester' } })), false, 'an unknown role');
