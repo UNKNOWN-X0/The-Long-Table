@@ -27,6 +27,7 @@ import { play, prepareSound } from '../../ui/sound/index.js';
 import { LazySusan } from '../../ui/table/LazySusan.jsx';
 import { landingFor, seamTimes, spinMs, turnFor } from '../../ui/table/susan.js';
 import { pasteRows } from './paste.js';
+import { PickedSoFar } from './PickedSoFar.jsx';
 
 export default function WheelGame({ onExit }) {
   const { t } = useT();
@@ -43,6 +44,8 @@ export default function WheelGame({ onExit }) {
   const faces = entries.map((name) => party.names.includes(name) ? emblemForName(name) : null);
   const [listNotice, setListNotice] = useState(null);
   const [selected, setSelected] = useState(null);
+  const [history, setHistory] = useState([]);
+  const pendingPick = useRef(null);
   const [spinning, setSpinning] = useState(false);
   const [animation, setAnimation] = useState({ turn: 0 });
   const turnAngle = useRef(animation.turn);
@@ -96,8 +99,12 @@ export default function WheelGame({ onExit }) {
   };
 
   const finishSpin = () => {
+    const landed = pendingPick.current;
+    if (landed === null) return;
+    pendingPick.current = null;
     clearSpinTimers();
     setSpinning(false);
+    setHistory((previous) => [landed, ...previous].slice(0, 8));
     play('land');
     try {
       navigator.vibrate?.(18);
@@ -121,6 +128,7 @@ export default function WheelGame({ onExit }) {
     clearSpinTimers();
     const rng = mulberry32(randomSeed());
     const pick = spin(list, rng);
+    pendingPick.current = list[pick];
     setSelected(pick);
     const landing = landingFor(rng);
     const baseMs = motionMs('--motion-spin');
@@ -213,6 +221,8 @@ export default function WheelGame({ onExit }) {
           </div>
         )}
       </div>
+
+      <PickedSoFar picks={history} onClear={() => setHistory([])} />
 
       <section className="card stack" aria-labelledby="wheel-list-title">
         <div className="wheel-head">

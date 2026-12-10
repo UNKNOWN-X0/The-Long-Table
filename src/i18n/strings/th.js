@@ -273,6 +273,8 @@ export default {
   'wheel.listCleared': 'ล้างรายการแล้ว',
   'wheel.undo': 'เลิกทำ',
   'wheel.clear': 'ล้างรายการ',
+  'wheel.historyTitle': 'ผลที่ออกไปแล้ว',
+  'wheel.clearHistory': 'ล้าง',
   'rules.wheel.firstSub': 'หมุนวงล้อสุ่มครั้งแรกของคุณ เล่นแบบนี้',
   'rules.wheel.1.title': 'ใส่รายการลงวงล้อ',
   'rules.wheel.1.body': 'พิมพ์รายการเอง หรือกด ใช้คนที่โต๊ะ เพื่อใส่ชื่อทุกคนลงไป ใส่ได้ตั้งแต่ 2 ถึง 16 รายการ',

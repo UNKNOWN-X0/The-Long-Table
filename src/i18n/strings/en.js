@@ -276,6 +276,8 @@ export default {
   'wheel.listCleared': 'List cleared',
   'wheel.undo': 'Undo',
   'wheel.clear': 'Clear the list',
+  'wheel.historyTitle': 'Picked so far',
+  'wheel.clearHistory': 'Clear',
   'rules.wheel.firstSub': 'Your first spin of the Random Wheel. Here is how it goes.',
   'rules.wheel.1.title': 'Fill the wheel',
   'rules.wheel.1.body': 'Type your entries, or tap Use the party to put everyone at the table on it. Two to sixteen fit.',
