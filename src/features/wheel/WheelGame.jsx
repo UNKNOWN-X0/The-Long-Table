@@ -7,7 +7,7 @@
  * neither. This screen is the glue: the list editor, the buttons, the result
  * on a plate that is announced, and the list saved on the phone.
  *
- * The pick is chosen the moment Spin is pressed. The same seeded RNG then
+ * The pick is chosen when Spin is pressed or a flick is released. The same seeded RNG then
  * supplies the resting offset and lap count. The turn time scales from
  * `--motion-spin`, and the result appears when the disc stops or at once
  * when the reader asked for reduced motion.
@@ -40,6 +40,7 @@ export default function WheelGame({ onExit }) {
   const [selected, setSelected] = useState(null);
   const [spinning, setSpinning] = useState(false);
   const [animation, setAnimation] = useState({ turn: 0 });
+  const turnAngle = useRef(animation.turn);
   // The list as it was before the first "Remove and spin again", for "Put everything back".
   const [stash, setStash] = useState(null);
   const timers = useRef([]);
@@ -64,6 +65,7 @@ export default function WheelGame({ onExit }) {
     if (picked !== null) resultBox.current?.scrollIntoView({ block: 'nearest' });
   }, [picked, selected]);
   const problem = spinProblem(entries);
+  const spinDisabled = !!problem || spinning;
 
   /** A change the group made by hand: the old pick no longer fits the list. */
   const edit = (next) => {
@@ -87,8 +89,13 @@ export default function WheelGame({ onExit }) {
     if (timers.current.length && event.target === event.currentTarget && event.propertyName === 'transform') finishSpin();
   };
 
+  const dragTurn = (nextTurn) => {
+    turnAngle.current = nextTurn;
+    setAnimation((before) => ({ ...before, turn: nextTurn }));
+  };
+
   const turn = (list) => {
-    if (!canSpin(list)) return;
+    if (spinning || !canSpin(list)) return;
     clearSpinTimers();
     const rng = mulberry32(randomSeed());
     const pick = spin(list, rng);
@@ -100,9 +107,10 @@ export default function WheelGame({ onExit }) {
       return;
     }
     const durationMs = spinMs(landing.laps, baseMs);
-    const from = animation.turn;
+    const from = turnAngle.current;
     const target = turnFor(from, pick, list.length, landing);
     prepareSound();
+    turnAngle.current = target;
     setAnimation({ turn: target, durationMs });
     setSpinning(true);
     for (const time of seamTimes(from, target, list.length, durationMs)) {
@@ -111,6 +119,8 @@ export default function WheelGame({ onExit }) {
     // Keep the result reachable if the browser never delivers transitionend.
     timers.current.push(setTimeout(finishSpin, durationMs + 60));
   };
+
+  const spinEntries = () => turn(entries);
 
   const removeAndSpin = () => {
     const rest = without(entries, selected);
@@ -143,7 +153,15 @@ export default function WheelGame({ onExit }) {
         <p className="subtitle">{t('game.wheel.pitch')}</p>
       </div>
 
-      <LazySusan entries={entries} selected={selected} spinning={spinning} {...animation} onTransitionEnd={onTransitionEnd} />
+      <LazySusan
+        entries={entries}
+        selected={selected}
+        spinning={spinning}
+        onDragTurn={dragTurn}
+        onFlick={spinDisabled ? undefined : spinEntries}
+        {...animation}
+        onTransitionEnd={onTransitionEnd}
+      />
 
       {/* Always on the page, so what appears in it is announced. */}
       <div className="wheel-result" ref={resultBox} aria-live="polite" aria-atomic="true">
@@ -225,7 +243,7 @@ export default function WheelGame({ onExit }) {
 
       <ActionBar>
         {problem && <p className="hint center wheel-problem">{errorText(problem)}</p>}
-        <button type="button" className="btn primary block lg" disabled={!!problem || spinning} onClick={() => turn(entries)}>
+        <button type="button" className="btn primary block lg" disabled={spinDisabled} onClick={spinEntries}>
           {spinning ? t('wheel.spinning') : picked !== null ? t('wheel.again') : t('wheel.spin')}
         </button>
       </ActionBar>

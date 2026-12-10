@@ -9,7 +9,34 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { mulberry32 } from '../../core/rng.js';
-import { RADIUS, SPIN_BEZIER, centerOf, fitLabel, landingFor, plateFor, seamTimes, sliceAt, spinMs, spinProgress, turnFor, wedge } from './susan.js';
+import {
+  RADIUS, SPIN_BEZIER, angleFrom, angularSpeed, centerOf, fitLabel, landingFor,
+  plateFor, seamTimes, sliceAt, spinMs, spinProgress, turnFor, unwrapAngle, wedge,
+} from './susan.js';
+
+test('pointer angles are clockwise from the top of the wheel', () => {
+  assert.equal(angleFrom(10, 20, 10, 15), 0);
+  assert.equal(angleFrom(10, 20, 15, 20), 90);
+  assert.equal(angleFrom(10, 20, 10, 25), 180);
+  assert.equal(angleFrom(10, 20, 5, 20), 270);
+});
+
+test('unwrapping crosses the seam in either direction and keeps whole laps', () => {
+  assert.equal(unwrapAngle(2, 358), 362);
+  assert.equal(unwrapAngle(358, 2), -2);
+  assert.equal(unwrapAngle(2, 718), 722);
+  assert.equal(unwrapAngle(358, -358), -362);
+});
+
+test('release speed uses the last 80 ms, including the time held still', () => {
+  const samples = (...pairs) => pairs.map(([time, angle]) => ({ time, angle }));
+  assert.equal(angularSpeed(samples([0, 0], [60, 30], [100, 50], [120, 60])), 500);
+  assert.equal(angularSpeed(samples([0, 362], [20, 354])), -400);
+  assert.equal(angularSpeed(samples([0, 10], [10, 14], [110, 14])), 0);
+  assert.equal(angularSpeed(samples([0, 10], [20, 10])), 0);
+  assert.equal(angularSpeed(samples([0, 10], [0, 14])), 0);
+  assert.equal(angularSpeed(samples([0, 10])), 0);
+});
 
 test('the pointer lands on the chosen slice, from any resting turn and any list length', () => {
   for (const count of [2, 3, 5, 7, 12, 16]) {

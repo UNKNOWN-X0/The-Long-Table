@@ -18,7 +18,7 @@ div.stack.tight @ 16,98 358×114
 h1.title @ 16,98 358×34
 p.subtitle @ 16,140 358×72
 div.ls @ 18,230 354×354
-div.ls-clip @ 18,230 354×354
+div.ls-clip.draggable @ 18,230 354×354
 svg.ls-disc @ 18,230 354×354
 path.ls-slice.ls-tone-0 @ 196,238 160×168
 path.ls-slice.ls-tone-1 @ 196,354 168×188
