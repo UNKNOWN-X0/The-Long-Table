@@ -1,4 +1,4 @@
-/* Everything that moves, and the rule about when it should. */
+/* Everything that moves and when it should. The Lazy Susan can set its own spin duration. */
 
 /* ------------------------------------------------------------------ *
  * Backdrop — two soft shapes drifting behind everything
@@ -475,17 +475,15 @@
     transition: opacity var(--motion-celebration) var(--ease-standard);
   }
 
-  /* The Lazy Susan turns until the pointer is over the chosen slice. The
-     angle is a variable the component sets; it is applied only here, so
-     under reduced motion the disc never turns and the result is shown
-     at once. */
+  /* The Lazy Susan sets its resting angle and can supply a duration for each
+     spin. Both apply here so under reduced motion the disc stays still. */
   .ls-disc {
     transform: rotate(var(--ls-turn, 0deg));
     will-change: transform;
   }
 
   .ls-disc.spinning {
-    transition: transform var(--motion-spin) var(--ease-spin);
+    transition: transform var(--ls-spin, var(--motion-spin)) var(--ease-spin);
   }
 
   @keyframes win-rise {

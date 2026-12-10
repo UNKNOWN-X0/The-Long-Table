@@ -1,6 +1,7 @@
 /**
  * The Lazy Susan's arithmetic: where each slice sits, how far to turn so the
- * pointer lands on one, and how much of an entry fits on its plate.
+ * pointer lands inside one, how long the spin takes, and how much of an
+ * entry fits on its plate.
  *
  * Plain functions, so they load without a browser and a test can check them
  * (`susan.test.js`). Angles are degrees, clockwise from the top, where the
@@ -13,19 +14,35 @@ export const RADIUS = 190;
 /** The brass cap in the middle, and the least a plate leaves round it. */
 export const HUB = 34;
 
+const MIN_OFFSET = 0.15;
+const MAX_OFFSET = 0.85;
+
 /** The angle of the middle of slice `index` out of `count`. */
 export const centerOf = (index, count) => ((index + 0.5) * 360) / count;
 
 /**
  * The turntable's turn, in degrees, that brings slice `index` under the
- * pointer, starting from wherever it stopped last time. Always turns forward
- * and at least `laps` whole circles, so a spin looks like one whatever slice
- * it ends on.
+ * pointer, starting from wherever it stopped last time. `offset` is a share
+ * of the slice measured from its start, kept clear of both seams. The disc
+ * turns forward by at least `laps` whole circles.
  */
-export function turnFor(current, index, count, laps = 5) {
-  const want = ((-centerOf(index, count) % 360) + 360) % 360;
-  const rest = ((((want - current) % 360) + 360) % 360);
+export function turnFor(current, index, count, { laps = 5, offset = 0.5 } = {}) {
+  const inside = Math.min(MAX_OFFSET, Math.max(MIN_OFFSET, offset));
+  const angle = ((index + inside) * 360) / count;
+  const rest = ((-angle - current) % 360 + 360) % 360;
   return current + laps * 360 + rest;
+}
+
+/** Draw a resting offset and four to six whole laps from the caller's RNG. */
+export function landingFor(rng) {
+  const offset = MIN_OFFSET + (MAX_OFFSET - MIN_OFFSET) * rng();
+  const laps = 4 + Math.floor(rng() * 3);
+  return { offset, laps };
+}
+
+/** Scale the five-lap base time by laps / 5, bounded to 3–4.5 seconds. */
+export function spinMs(laps, baseMs) {
+  return Math.min(4500, Math.max(3000, (baseMs * laps) / 5));
 }
 
 /** Which slice is under the pointer after a turn of `turn` degrees. */

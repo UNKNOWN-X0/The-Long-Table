@@ -7,9 +7,10 @@
  * neither. This screen is the glue: the list editor, the buttons, the result
  * on a plate that is announced, and the list saved on the phone.
  *
- * The spin is decoration. The pick is chosen the moment Spin is pressed; the
- * turntable turns for `--motion-spin` and the result appears when it stops,
- * or at once when the reader asked for reduced motion.
+ * The pick is chosen the moment Spin is pressed. The same seeded RNG then
+ * supplies the resting offset and lap count. The turn time scales from
+ * `--motion-spin`, and the result appears when the disc stops or at once
+ * when the reader asked for reduced motion.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -22,6 +23,7 @@ import { PlusIcon, XIcon } from '../../ui/icons/index.jsx';
 import { motionMs } from '../../ui/motionMs.js';
 import { ActionBar, Shell } from '../../ui/primitives/index.js';
 import { LazySusan } from '../../ui/table/LazySusan.jsx';
+import { landingFor, spinMs } from '../../ui/table/susan.js';
 
 export default function WheelGame({ onExit }) {
   const { t } = useT();
@@ -36,6 +38,7 @@ export default function WheelGame({ onExit }) {
   const entries = cleanEntries(rows);
   const [selected, setSelected] = useState(null);
   const [spinning, setSpinning] = useState(false);
+  const [animation, setAnimation] = useState(null);
   // The list as it was before the first "Remove and spin again", for "Put everything back".
   const [stash, setStash] = useState(null);
   const timer = useRef(null);
@@ -66,12 +69,19 @@ export default function WheelGame({ onExit }) {
 
   const turn = (list) => {
     if (!canSpin(list)) return;
-    setSelected(spin(list, mulberry32(randomSeed())));
-    setSpinning(true);
+    const rng = mulberry32(randomSeed());
+    setSelected(spin(list, rng));
+    const landing = landingFor(rng);
     clearTimeout(timer.current);
-    const ms = motionMs('--motion-spin');
-    if (ms === 0) setSpinning(false);
-    else timer.current = setTimeout(() => setSpinning(false), ms + 60);
+    const baseMs = motionMs('--motion-spin');
+    if (baseMs === 0) {
+      setSpinning(false);
+      return;
+    }
+    const durationMs = spinMs(landing.laps, baseMs);
+    setAnimation({ ...landing, durationMs });
+    setSpinning(true);
+    timer.current = setTimeout(() => setSpinning(false), durationMs + 60);
   };
 
   const removeAndSpin = () => {
@@ -105,7 +115,7 @@ export default function WheelGame({ onExit }) {
         <p className="subtitle">{t('game.wheel.pitch')}</p>
       </div>
 
-      <LazySusan entries={entries} selected={selected} spinning={spinning} />
+      <LazySusan entries={entries} selected={selected} spinning={spinning} {...animation} />
 
       {/* Always on the page, so what appears in it is announced. */}
       <div className="wheel-result" ref={resultBox} aria-live="polite" aria-atomic="true">

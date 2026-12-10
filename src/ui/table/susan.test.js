@@ -1,13 +1,14 @@
 /**
  * The turntable's arithmetic: the pointer has to land on the slice the rules
- * chose, from wherever the last spin stopped, and a long name has to be cut
- * to what a plate holds.
+ * chose with varying offsets, laps and timings, from wherever the last spin
+ * stopped. A long name has to be cut to what a plate holds.
  */
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { centerOf, fitLabel, plateFor, sliceAt, turnFor, wedge, RADIUS } from './susan.js';
+import { mulberry32 } from '../../core/rng.js';
+import { centerOf, fitLabel, landingFor, plateFor, sliceAt, spinMs, turnFor, wedge, RADIUS } from './susan.js';
 
 test('the pointer lands on the chosen slice, from any resting turn and any list length', () => {
   for (const count of [2, 3, 5, 7, 12, 16]) {
@@ -26,6 +27,51 @@ test('the chosen slice ends up centred under the pointer', () => {
   const turn = turnFor(0, 2, 8);
   const off = (((centerOf(2, 8) + turn) % 360) + 360) % 360;
   assert.ok(Math.min(off, 360 - off) < 1e-9, `off by ${off} degrees`);
+});
+
+// Angle calculations can round by a tiny amount after several whole laps.
+const EPSILON = 1e-9;
+const offsetAt = (turn, index, count) => (((-turn % 360 + 360) % 360) / 360) * count - index;
+
+for (let count = 2; count <= 16; count += 1) {
+  test(`10,000 seeded turns over ${count} slices land safely inside the pick`, () => {
+    const rng = mulberry32(215 + count);
+    for (let i = 0; i < 10_000; i += 1) {
+      const start = (rng() - 0.5) * 72_000;
+      const index = Math.floor(rng() * count);
+      const landing = landingFor(rng);
+      const turn = turnFor(start, index, count, landing);
+      const offset = offsetAt(turn, index, count);
+      assert.equal(sliceAt(turn, count), index);
+      assert.ok(offset >= 0.15 - EPSILON && offset <= 0.85 + EPSILON, `resting offset ${offset} on spin ${i}`);
+      assert.ok(Math.abs(offset - landing.offset) < EPSILON, `used the drawn offset on spin ${i}`);
+      assert.ok(turn - start >= landing.laps * 360 - EPSILON, `turned at least ${landing.laps} laps on spin ${i}`);
+    }
+  });
+}
+
+test('out-of-range offsets stop at the seam margins', () => {
+  for (const [offset, expected] of [[-1, 0.15], [2, 0.85]]) {
+    const turn = turnFor(359, 7, 16, { offset });
+    assert.ok(Math.abs(offsetAt(turn, 7, 16) - expected) < EPSILON);
+  }
+});
+
+test('landing draws an offset within the margins and an integer from four to six laps', () => {
+  assert.deepEqual(landingFor(() => 0), { offset: 0.15, laps: 4 });
+  const rng = mulberry32(215);
+  const lapCounts = new Set();
+  for (let i = 0; i < 1_000; i += 1) {
+    const { offset, laps } = landingFor(rng);
+    assert.ok(offset >= 0.15 && offset <= 0.85);
+    lapCounts.add(laps);
+  }
+  assert.deepEqual(lapCounts, new Set([4, 5, 6]));
+});
+
+test('spin time scales with laps and stays within three to four and a half seconds', () => {
+  assert.deepEqual([4, 5, 6].map((laps) => spinMs(laps, 4200)), [3360, 4200, 4500]);
+  assert.deepEqual([4, 5, 6].map((laps) => spinMs(laps, 3500)), [3000, 3500, 4200]);
 });
 
 test('a plate never leaves its slice at the inner end, and fits the turntable', () => {

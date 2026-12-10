@@ -4,11 +4,11 @@
  *
  * It knows nothing about the rules. It takes the entries (strings), which one
  * is selected (an index, or null) and whether it is spinning; whoever uses it
- * decides what those mean. When `spinning` turns on it turns the disc until
- * the pointer is over the selected slice. The turn is decoration: it is
- * applied only where the reader allows motion (`motion.css`), so under reduced
- * motion the disc stays still and the selected slice is simply marked, while
- * the screen shows the result in words.
+ * decides what those mean. When `spinning` turns on, the disc uses the given
+ * lap count, resting offset and duration to land inside the selected slice.
+ * The defaults are five laps, the slice centre and `--motion-spin`. Under
+ * reduced motion the disc stays still and the selected slice is simply marked,
+ * while the screen shows the result in words.
  *
  * Up to sixteen slices stay legible by cutting each name to what its plate
  * holds (the whole name is in the list and the result), see `susan.js`.
@@ -22,7 +22,9 @@ const MID = SIZE / 2;
 /** Alternating wood tones; an odd count gets a third so the seam still shows. */
 const toneOf = (index, count) => (count % 2 === 1 && count > 1 && index === count - 1 ? 2 : index % 2);
 
-export function LazySusan({ entries = [], selected = null, spinning = false, className = '' }) {
+export function LazySusan({
+  entries = [], selected = null, spinning = false, offset = 0.5, laps = 5, durationMs, className = '',
+}) {
   const id = useId().replace(/:/g, '');
   const [turn, setTurn] = useState(0);
   const resting = useRef(0);
@@ -33,9 +35,9 @@ export function LazySusan({ entries = [], selected = null, spinning = false, cla
   // snaps back; a new list leaves the disc where it is.
   useEffect(() => {
     if (!spinning || selected === null || count === 0) return;
-    resting.current = turnFor(resting.current, selected, count);
+    resting.current = turnFor(resting.current, selected, count, { offset, laps });
     setTurn(resting.current);
-  }, [spinning, selected, count]);
+  }, [spinning, selected, count, offset, laps]);
 
   const showPick = selected !== null && !spinning;
 
@@ -46,7 +48,7 @@ export function LazySusan({ entries = [], selected = null, spinning = false, cla
         <svg
           className={`ls-disc${spinning ? ' spinning' : ''}`}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
-          style={{ '--ls-turn': `${turn}deg` }}
+          style={{ '--ls-turn': `${turn}deg`, '--ls-spin': durationMs === undefined ? undefined : `${durationMs}ms` }}
           focusable="false"
         >
           <defs>

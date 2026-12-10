@@ -607,7 +607,7 @@ for (const [name, hash] of [['icons', '#icons'], ['crash', '#crash']]) {
 // Each run is one browser, language, mode and motion setting. The spin is a
 // seeded pick (the page's random source is fixed), so a picture and a layout
 // are the same every run; the wait is on the result appearing, never a sleep.
-// The runs that keep motion on wait the real 4.2 seconds once; the rest use
+// The runs that keep motion on wait for the real turn (3 to 4.5 seconds, #215) once; the rest use
 // reduced motion, where the result is there at once. Chromium's runs keep a
 // layout baseline; WebKit's keep a picture for a person to open, because its
 // fonts differ from the machine that wrote the baseline.
