@@ -268,6 +268,8 @@ export default {
   'wheel.resultLabel': 'Das Rad hat gewählt',
   'wheel.removeSpin': 'Entfernen und nochmal drehen',
   'wheel.putBack': 'Alles zurücklegen',
+  'wheel.historyTitle': 'Bisher gezogen',
+  'wheel.clearHistory': 'Leeren',
   'rules.wheel.firstSub': 'Euer erstes Mal Glücksrad. So läuft es.',
   'rules.wheel.1.title': 'Das Rad füllen',
   'rules.wheel.1.body': 'Tippt eure Einträge ein oder übernehmt mit einem Tipp alle vom Tisch. Zwei bis sechzehn passen darauf.',
