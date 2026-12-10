@@ -13,7 +13,7 @@
  * when the reader asked for reduced motion.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { mulberry32, randomSeed } from '../../core/rng.js';
 import { MAX_LENGTH, canSpin, cleanEntries, spin, spinProblem, without } from '../../games/wheel/core/index.js';
 import { useErrorText, useT } from '../../i18n/index.jsx';
@@ -22,8 +22,9 @@ import { useParty } from '../../party/index.js';
 import { PlusIcon, XIcon } from '../../ui/icons/index.jsx';
 import { motionMs } from '../../ui/motionMs.js';
 import { ActionBar, Shell } from '../../ui/primitives/index.js';
+import { play, prepareSound } from '../../ui/sound/index.js';
 import { LazySusan } from '../../ui/table/LazySusan.jsx';
-import { landingFor, spinMs } from '../../ui/table/susan.js';
+import { landingFor, seamTimes, spinMs, turnFor } from '../../ui/table/susan.js';
 
 export default function WheelGame({ onExit }) {
   const { t } = useT();
@@ -38,16 +39,20 @@ export default function WheelGame({ onExit }) {
   const entries = cleanEntries(rows);
   const [selected, setSelected] = useState(null);
   const [spinning, setSpinning] = useState(false);
-  const [animation, setAnimation] = useState(null);
+  const [animation, setAnimation] = useState({ turn: 0 });
   // The list as it was before the first "Remove and spin again", for "Put everything back".
   const [stash, setStash] = useState(null);
-  const timer = useRef(null);
+  const timers = useRef([]);
   const inputs = useRef([]);
   const focusRow = useRef(null);
   const resultBox = useRef(null);
 
+  const clearSpinTimers = useCallback(() => {
+    timers.current.forEach((timer) => clearTimeout(timer));
+    timers.current.length = 0;
+  }, []);
   useEffect(() => saveWheelEntries(entries), [entries.join('\u0000')]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => clearSpinTimers, [clearSpinTimers]);
   useEffect(() => {
     if (focusRow.current !== null) inputs.current[focusRow.current]?.focus();
     focusRow.current = null;
@@ -67,21 +72,44 @@ export default function WheelGame({ onExit }) {
     setStash(null);
   };
 
+  const finishSpin = () => {
+    clearSpinTimers();
+    setSpinning(false);
+    play('land');
+    try {
+      navigator.vibrate?.(18);
+    } catch {
+      /* no haptics here */
+    }
+  };
+
+  const onTransitionEnd = (event) => {
+    if (timers.current.length && event.target === event.currentTarget && event.propertyName === 'transform') finishSpin();
+  };
+
   const turn = (list) => {
     if (!canSpin(list)) return;
+    clearSpinTimers();
     const rng = mulberry32(randomSeed());
-    setSelected(spin(list, rng));
+    const pick = spin(list, rng);
+    setSelected(pick);
     const landing = landingFor(rng);
-    clearTimeout(timer.current);
     const baseMs = motionMs('--motion-spin');
     if (baseMs === 0) {
-      setSpinning(false);
+      finishSpin();
       return;
     }
     const durationMs = spinMs(landing.laps, baseMs);
-    setAnimation({ ...landing, durationMs });
+    const from = animation.turn;
+    const target = turnFor(from, pick, list.length, landing);
+    prepareSound();
+    setAnimation({ turn: target, durationMs });
     setSpinning(true);
-    timer.current = setTimeout(() => setSpinning(false), durationMs + 60);
+    for (const time of seamTimes(from, target, list.length, durationMs)) {
+      timers.current.push(setTimeout(() => play('clack'), time));
+    }
+    // Keep the result reachable if the browser never delivers transitionend.
+    timers.current.push(setTimeout(finishSpin, durationMs + 60));
   };
 
   const removeAndSpin = () => {
@@ -115,7 +143,7 @@ export default function WheelGame({ onExit }) {
         <p className="subtitle">{t('game.wheel.pitch')}</p>
       </div>
 
-      <LazySusan entries={entries} selected={selected} spinning={spinning} {...animation} />
+      <LazySusan entries={entries} selected={selected} spinning={spinning} {...animation} onTransitionEnd={onTransitionEnd} />
 
       {/* Always on the page, so what appears in it is announced. */}
       <div className="wheel-result" ref={resultBox} aria-live="polite" aria-atomic="true">

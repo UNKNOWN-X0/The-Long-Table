@@ -46,10 +46,12 @@ test('nothing sounds until sound is switched on, but the moment is still told', 
 
 test('every sound builds its nodes without throwing', () => {
   setSoundEnabled(true);
-  for (const name of ['deal', 'flip', 'vote', 'stamp', 'win', 'turn', 'tick', 'timeUp']) {
+  events.length = 0;
+  for (const name of ['deal', 'flip', 'vote', 'stamp', 'win', 'turn', 'tick', 'timeUp', 'clack', 'land']) {
     made.length = 0;
     play(name);
     assert.ok(made.some((k) => k === 'osc' || k === 'source'), `${name} made no sound`);
+    assert.deepEqual(events.at(-1), { name, played: true });
   }
   play('no such sound');
 });
