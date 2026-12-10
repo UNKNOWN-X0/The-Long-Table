@@ -133,4 +133,9 @@
   padding: 0;
 }
 
+.wheel-list-status:not(:empty) {
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+
 .wheel-problem { color: var(--text); }

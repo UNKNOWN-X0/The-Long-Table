@@ -44,6 +44,7 @@ li.wheel-row @ 36,832 320×52
 input.input @ 36,832 260×52
 button.btn.wheel-remove @ 304,832 52×52
 svg.icon @ 320,848 20×20
+div.hint.wheel-list-status @ 36,898 320×0
 button.btn.block @ 36,898 320×52
 svg.icon @ 110,914 20×20
 p.hint @ 36,964 320×42
