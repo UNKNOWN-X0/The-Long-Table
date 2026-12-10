@@ -61,6 +61,8 @@
 .ls-plate { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
 .ls-plate.picked { stroke: var(--accent); stroke-width: 4; }
 .ls-name { fill: var(--text); font-family: inherit; font-weight: 650; }
+/* Blend with the plate's readable ink so the emblem holds up in both modes. */
+.ls-face { color: color-mix(in srgb, var(--emblem-ink), var(--text)); }
 
 /* Where the pointer stopped, marked without motion or colour alone: the
    result is also on a plate in words under the wheel. */
@@ -99,6 +101,15 @@
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+
+.wheel-pick:has(> .avatar) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.wheel-pick > span { min-width: 0; }
 
 .wheel-after {
   display: grid;

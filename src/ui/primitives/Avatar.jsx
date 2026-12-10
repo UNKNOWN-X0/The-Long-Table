@@ -13,9 +13,13 @@ import { EmblemIcon, defaultEmblem, emblemFor } from '../icons/EmblemIcon.jsx';
 
 export const EmblemContext = createContext({});
 
-export function useEmblem(name) {
+export function useEmblemLookup() {
   const picked = useContext(EmblemContext);
-  return picked[name] ?? defaultEmblem(name);
+  return (name) => (Object.hasOwn(picked, name) ? picked[name] : null) ?? defaultEmblem(name);
+}
+
+export function useEmblem(name) {
+  return useEmblemLookup()(name);
 }
 
 export function Avatar({ name, dim, size }) {
