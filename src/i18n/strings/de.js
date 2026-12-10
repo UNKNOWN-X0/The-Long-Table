@@ -276,6 +276,8 @@ export default {
   'wheel.listCleared': 'Liste geleert',
   'wheel.undo': 'Rückgängig',
   'wheel.clear': 'Liste leeren',
+  'wheel.historyTitle': 'Bisher gezogen',
+  'wheel.clearHistory': 'Leeren',
   'rules.wheel.firstSub': 'Euer erstes Mal Glücksrad. So läuft es.',
   'rules.wheel.1.title': 'Das Rad füllen',
   'rules.wheel.1.body': 'Tippt eure Einträge ein oder übernehmt mit einem Tipp alle vom Tisch. Zwei bis sechzehn passen darauf.',

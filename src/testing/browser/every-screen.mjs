@@ -821,16 +821,48 @@ for (const run of WHEEL_RUNS) {
     check((await page.locator('.wheel-pick').count()) === 0, 'a slow drag picked an entry');
     check(!(await page.locator('.action-bar .btn.primary').isDisabled()), 'a slow drag started a spin');
 
+    const history = page.locator('.wheel-history');
+    const historyNames = () => history.locator('li').allTextContents();
+    const recent = [second, first];
+    check(JSON.stringify(await historyNames()) === JSON.stringify(recent), 'the history lost or reordered a pick after removal and put-back');
+
     // Flick both clockwise and backwards across the two engines.
     const direction = run.engine === 'chromium' ? 1 : -1;
     await page.mouse.move(...pointAt(0));
     await page.mouse.down();
     for (const angle of [50, 100, 150]) await page.mouse.move(...pointAt(direction * angle));
     await page.mouse.up();
-    if (run.motion) check(await disc.evaluate((el) => el.classList.contains('spinning')), 'a fast flick did not start a spin');
+    if (run.motion) {
+      check(await disc.evaluate((el) => el.classList.contains('spinning')), 'a fast flick did not start a spin');
+      check((await page.locator('.wheel-pick').count()) === 0, 'the flick showed its result before landing');
+      check(JSON.stringify(await historyNames()) === JSON.stringify(recent), 'the history changed before the result landed');
+    }
     await spun();
     check(await pickText() === first, 'the flick and button gave different results with the same seed');
     if (!run.motion) check(await transform() === still, 'a flick moved the disc under reduced motion');
+
+    // Picked so far counts repeated picks and only lasts for this visit (#220).
+    const lastThree = [await pickText(), ...recent];
+    check(JSON.stringify(await historyNames()) === JSON.stringify(lastThree), 'three spins did not leave three picks, newest first');
+    check(await history.evaluate((el) => !el.closest('[aria-live]')), 'the history is inside a live region');
+    await page.locator('.wheel-row input').first().fill('Noodles');
+    check(JSON.stringify(await historyNames()) === JSON.stringify(lastThree), 'editing the entries changed the history');
+    const clearHistory = history.getByRole('button');
+    check((await clearHistory.boundingBox())?.height >= 52, 'Clear history has a touch target under 52px');
+    await clearHistory.click();
+    check((await history.count()) === 0, 'Clear did not hide the empty history');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (let i = 0; i < 9; i++) {
+      await page.locator('.action-bar .btn.primary').click();
+      await spun();
+      check((await historyNames()).length === Math.min(i + 1, 8), 'the history did not keep up to eight picks after Clear');
+    }
+    await page.reload();
+    await page.locator('.hub-mode').first().click();
+    await page.locator('.game-card').nth(1).locator('.btn.primary').click();
+    await page.waitForSelector('.ls');
+    check((await history.count()) === 0, 'pick history survived a reload');
 
     // Paste and undo list edits in both browser engines.
     const list = page.locator('section[aria-labelledby="wheel-list-title"]');
@@ -873,7 +905,7 @@ for (const run of WHEEL_RUNS) {
   }
   if (errors.length) problems.push(`the page threw: ${errors[0]}`);
   if (problems.length) fail(`Random Wheel (${label}): ${problems.join('; ')}`);
-  else seen.push(`Random Wheel in ${label}: spin, drag, flick, paste, remove, clear and undo`);
+  else seen.push(`Random Wheel in ${label}: spin, drag, flick, pick history, paste, remove, clear and undo`);
   await ctx.close();
   if (other !== browser) await other.close();
 }

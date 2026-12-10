@@ -114,6 +114,14 @@
   flex-wrap: wrap;
 }
 
+.wheel-history { padding-block-start: 4px; }
+.wheel-history .btn-link { min-width: var(--tap); }
+.wheel-history ul {
+  margin: 0;
+  padding-inline-start: 1.25em;
+  font-size: 14px;
+}
+
 .wheel-rows {
   list-style: none;
   margin: 0;
