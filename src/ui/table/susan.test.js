@@ -6,9 +6,10 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { mulberry32 } from '../../core/rng.js';
-import { centerOf, fitLabel, landingFor, plateFor, sliceAt, spinMs, turnFor, wedge, RADIUS } from './susan.js';
+import { RADIUS, SPIN_BEZIER, centerOf, fitLabel, landingFor, plateFor, seamTimes, sliceAt, spinMs, spinProgress, turnFor, wedge } from './susan.js';
 
 test('the pointer lands on the chosen slice, from any resting turn and any list length', () => {
   for (const count of [2, 3, 5, 7, 12, 16]) {
@@ -72,6 +73,44 @@ test('landing draws an offset within the margins and an integer from four to six
 test('spin time scales with laps and stays within three to four and a half seconds', () => {
   assert.deepEqual([4, 5, 6].map((laps) => spinMs(laps, 4200)), [3360, 4200, 4500]);
   assert.deepEqual([4, 5, 6].map((laps) => spinMs(laps, 3500)), [3000, 3500, 4200]);
+});
+
+test('the spin easing matches the CSS token and maps time to increasing progress', () => {
+  const css = readFileSync(new URL('../styles/tokens.css', import.meta.url), 'utf8');
+  const token = css.match(/--ease-spin:\s*cubic-bezier\(([^)]+)\)\s*;/);
+  assert.ok(token, '--ease-spin is a cubic-bezier');
+  assert.deepEqual(token[1].split(',').map(Number), SPIN_BEZIER);
+
+  assert.equal(spinProgress(0), 0);
+  assert.equal(spinProgress(1), 1);
+  assert.ok(Math.abs(spinProgress(0.215) - 0.725) < EPSILON, 'the point at curve parameter 0.5');
+  for (let i = 1; i <= 100; i += 1) {
+    assert.ok(spinProgress(i / 100) > spinProgress((i - 1) / 100));
+  }
+});
+
+test('seam times cover the full laps and partial turn, up to and including the last instant', () => {
+  const durationMs = 120_000; // Long enough that every crossing is audible separately.
+  for (const [from, to, count] of [[0, 360, 6], [37.5, 37.5 + 5 * 360 + 171, 16], [-90, 1380, 7]]) {
+    const times = seamTimes(from, to, count, durationMs);
+    const start = Math.floor((from * count) / 360);
+    assert.equal(times.length, Math.floor((to * count) / 360) - start);
+    times.forEach((time, i) => {
+      assert.ok(time > (times[i - 1] ?? 0) && time <= durationMs);
+      const angle = from + (to - from) * spinProgress(time / durationMs);
+      assert.ok(Math.abs(angle - ((start + i + 1) * 360) / count) < 1e-8);
+    });
+  }
+  assert.equal(seamTimes(0, 360, 6, durationMs).at(-1), durationMs);
+  assert.deepEqual(seamTimes(90, 90, 4, durationMs), []);
+});
+
+test('seams less than 40ms after a kept clack merge into that clack', () => {
+  const unmerged = seamTimes(0, 360, 6, 3000).map((time) => time / 10);
+  const merged = seamTimes(0, 360, 6, 300);
+  const firstInEachCluster = [0, 3, 4, 5].map((i) => unmerged[i]);
+  assert.equal(merged.length, firstInEachCluster.length);
+  merged.forEach((time, i) => assert.ok(Math.abs(time - firstInEachCluster[i]) < EPSILON));
 });
 
 test('a plate never leaves its slice at the inner end, and fits the turntable', () => {

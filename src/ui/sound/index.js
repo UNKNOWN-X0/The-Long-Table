@@ -30,6 +30,16 @@ function audio() {
   return ctx;
 }
 
+/** Open audio during the tap that starts a series of delayed sounds. */
+export function prepareSound() {
+  if (!enabled) return;
+  try {
+    audio();
+  } catch {
+    /* audio is optional */
+  }
+}
+
 /** A pitched note: type, frequency, start offset and length in seconds, peak gain. */
 function tone(a, { type = 'sine', freq, at = 0, len = 0.12, peak = 0.18, glide }) {
   const t0 = a.currentTime + at;
@@ -92,6 +102,9 @@ const SOUNDS = {
   // The timer's last seconds, and its end.
   tick: (a) => tone(a, { freq: 880, len: 0.07, peak: 0.08 }),
   timeUp: (a) => tone(a, { type: 'triangle', freq: 440, len: 0.32, peak: 0.14, glide: 330 }),
+  // The wheel's wooden seam and its soft settle.
+  clack: (a) => tone(a, { type: 'triangle', freq: 260, len: 0.024, peak: 0.055, glide: 170 }),
+  land: (a) => tone(a, { freq: 210, len: 0.18, peak: 0.13, glide: 105 }),
 };
 
 export function play(name) {
@@ -99,10 +112,9 @@ export function play(name) {
   window.dispatchEvent(new CustomEvent('sound', { detail: { name, played: enabled } }));
   if (!enabled) return;
   const make = SOUNDS[name];
-  const a = make && audio();
-  if (!a) return;
   try {
-    make(a);
+    const a = make && audio();
+    if (a) make(a);
   } catch {
     /* a sound that cannot play is not worth an error on screen */
   }

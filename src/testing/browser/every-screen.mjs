@@ -22,6 +22,7 @@ import { loadPlaywright } from './playwright.mjs';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SOUND_KEY } from '../../ui/sound/store.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(here, '..', '..', '..');
@@ -607,7 +608,7 @@ for (const [name, hash] of [['icons', '#icons'], ['crash', '#crash']]) {
 // Each run is one browser, language, mode and motion setting. The spin is a
 // seeded pick (the page's random source is fixed), so a picture and a layout
 // are the same every run; the wait is on the result appearing, never a sleep.
-// The runs that keep motion on wait for the real turn (3 to 4.5 seconds, #215) once; the rest use
+// The runs that keep motion on wait for the real turn (3 to 4.5 seconds, #215); the rest use
 // reduced motion, where the result is there at once. Chromium's runs keep a
 // layout baseline; WebKit's keep a picture for a person to open, because its
 // fonts differ from the machine that wrote the baseline.
@@ -642,16 +643,17 @@ for (const run of WHEEL_RUNS) {
     reducedMotion: run.motion ? 'no-preference' : 'reduce',
   });
   await ctx.addInitScript(
-    ([lang, mode]) => {
+    ([lang, mode, soundKey]) => {
       localStorage.setItem('imposter.seenRules', '1');
       localStorage.setItem('wheel.seenRules', '1');
       localStorage.setItem('imposter.lang', lang);
       localStorage.setItem('imposter.mode', mode);
+      localStorage.setItem(soundKey, 'on');
       // A fixed seed for the wheel's one random read: the same pick every run.
       const real = crypto.getRandomValues.bind(crypto);
       crypto.getRandomValues = (a) => (a instanceof Uint32Array && a.length === 1 ? ((a[0] = 0x2545f491), a) : real(a));
     },
-    [run.lang, run.mode],
+    [run.lang, run.mode, SOUND_KEY],
   );
   const page = await ctx.newPage();
   const errors = [];
@@ -681,6 +683,7 @@ for (const run of WHEEL_RUNS) {
     );
   const pickText = async () => (await page.locator('.wheel-pick').innerText()).trim();
   const values = () => page.locator('.wheel-row input').evaluateAll((els) => els.map((e) => e.value));
+  const feedback = () => page.evaluate(() => window.__wheelFeedback.splice(0));
 
   try {
     await page.goto(BASE);
@@ -725,6 +728,16 @@ for (const run of WHEEL_RUNS) {
     check((await page.locator('.wheel-problem').count()) === 0, 'a reason shows with a good list');
     await shot('filled');
 
+    await page.evaluate(() => {
+      window.__wheelFeedback = [];
+      window.addEventListener('sound', ({ detail }) => {
+        if (detail.played) window.__wheelFeedback.push(detail.name);
+      });
+      Object.defineProperty(navigator, 'vibrate', {
+        configurable: true,
+        value: (ms) => { window.__wheelFeedback.push(ms); return true; },
+      });
+    });
     // Spin: the result lands on the announced plate.
     await page.locator('.action-bar .btn.primary').click();
     if (run.motion) {
@@ -732,6 +745,13 @@ for (const run of WHEEL_RUNS) {
       check((await page.locator('.wheel-pick').count()) === 0, 'the result showed before the wheel stopped');
     }
     await spun();
+    const effects = await feedback();
+    const clacks = effects.slice(0, -2);
+    check(
+      effects.at(-2) === 'land' && effects.at(-1) === 18 &&
+        (run.motion ? clacks.length >= 10 && clacks.every((name) => name === 'clack') : clacks.length === 0),
+      `expected ${run.motion ? 'many clacks, then ' : ''}one landing sound and buzz; got ${effects.join(', ') || 'nothing'}`,
+    );
     const first = await pickText();
     const live = page.locator('.wheel-result[aria-live="polite"]');
     check((await live.locator('.wheel-pick').count()) === 1, 'the result is not in the aria-live region');
@@ -741,9 +761,15 @@ for (const run of WHEEL_RUNS) {
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'the wheel screen scrolls sideways');
     await shot('result');
 
-    // Remove and spin again: the pick leaves the list and the rest turn.
+    // Remove and spin again with sound off: the pick leaves the list and the rest turn.
+    await page.locator('.settings-button').click();
+    const sheet = page.locator('.bottom-sheet');
+    await sheet.locator('.switch[aria-checked="true"]').click();
+    await page.keyboard.press('Escape');
+    await sheet.waitFor({ state: 'hidden' });
     await page.locator('.wheel-after .btn').first().click();
     await spun();
+    check((await feedback()).join(',') === '18', 'a muted spin should only buzz once, on landing');
     const second = await pickText();
     const left = await values();
     check(left.length === WHEEL_ENTRIES.length - 1, `Remove and spin again left ${left.length} entries`);

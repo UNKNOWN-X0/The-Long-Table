@@ -16,6 +16,9 @@ export const HUB = 34;
 
 const MIN_OFFSET = 0.15;
 const MAX_OFFSET = 0.85;
+export const SPIN_BEZIER = Object.freeze([0.12, 0.6, 0.12, 1]);
+const [SPIN_X1, SPIN_Y1, SPIN_X2, SPIN_Y2] = SPIN_BEZIER;
+const CLACK_GAP_MS = 40;
 
 /** The angle of the middle of slice `index` out of `count`. */
 export const centerOf = (index, count) => ((index + 0.5) * 360) / count;
@@ -43,6 +46,44 @@ export function landingFor(rng) {
 /** Scale the five-lap base time by laps / 5, bounded to 3–4.5 seconds. */
 export function spinMs(laps, baseMs) {
   return Math.min(4500, Math.max(3000, (baseMs * laps) / 5));
+}
+
+function bezierCoordinate(u, first, second) {
+  const rest = 1 - u;
+  return 3 * rest * rest * u * first + 3 * rest * u * u * second + u * u * u;
+}
+
+/** Find the curve parameter at a given time or progress on a monotonic axis. */
+function bezierParameter(value, first, second) {
+  if (value === 0 || value === 1) return value;
+  let low = 0;
+  let high = 1;
+  for (let step = 0; step < 40; step += 1) {
+    const mid = (low + high) / 2;
+    if (bezierCoordinate(mid, first, second) < value) low = mid;
+    else high = mid;
+  }
+  return (low + high) / 2;
+}
+
+/** The progress at elapsed fraction t of the CSS --ease-spin transition. */
+export function spinProgress(t) {
+  return bezierCoordinate(bezierParameter(t, SPIN_X1, SPIN_X2), SPIN_Y1, SPIN_Y2);
+}
+
+/** Times at which each seam in a forward turn passes the fixed pointer. */
+export function seamTimes(from, to, count, durationMs) {
+  if (to <= from || count < 2 || durationMs <= 0) return [];
+  const start = (from * count) / 360;
+  const end = (to * count) / 360;
+  const times = [];
+  for (let seam = Math.floor(start) + 1; seam <= Math.floor(end); seam += 1) {
+    const progress = (seam - start) / (end - start);
+    const u = bezierParameter(progress, SPIN_Y1, SPIN_Y2);
+    const time = bezierCoordinate(u, SPIN_X1, SPIN_X2) * durationMs;
+    if (times.length === 0 || time - times.at(-1) >= CLACK_GAP_MS) times.push(time);
+  }
+  return times;
 }
 
 /** Which slice is under the pointer after a turn of `turn` degrees. */
