@@ -19,6 +19,34 @@ const MAX_OFFSET = 0.85;
 export const SPIN_BEZIER = Object.freeze([0.12, 0.6, 0.12, 1]);
 const [SPIN_X1, SPIN_Y1, SPIN_X2, SPIN_Y2] = SPIN_BEZIER;
 const CLACK_GAP_MS = 40;
+export const FLICK_WINDOW_MS = 80;
+
+/** The pointer's angle clockwise from the top of the disc. */
+export function angleFrom(cx, cy, x, y) {
+  const angle = Math.atan2(x - cx, cy - y) * 180 / Math.PI;
+  return (angle + 360) % 360;
+}
+
+/** The equivalent of angle nearest the previous, possibly multi-lap angle. */
+export function unwrapAngle(angle, previous) {
+  return previous + ((angle - previous + 180) % 360 + 360) % 360 - 180;
+}
+
+/** Signed degrees per second from unwrapped, timestamped pointer samples. */
+export function angularSpeed(samples) {
+  if (samples.length < 2) return 0;
+  const last = samples.at(-1);
+  const cutoff = Math.max(samples[0].time, last.time - FLICK_WINDOW_MS);
+  if (last.time <= cutoff) return 0;
+  const next = samples.findIndex(({ time }) => time >= cutoff);
+  const first = samples[next];
+  const before = samples[next - 1];
+  // Interpolate the angle at the cutoff when it falls between events.
+  const start = before
+    ? before.angle + (first.angle - before.angle) * (cutoff - before.time) / (first.time - before.time)
+    : first.angle;
+  return (last.angle - start) * 1000 / (last.time - cutoff);
+}
 
 /** The angle of the middle of slice `index` out of `count`. */
 export const centerOf = (index, count) => ((index + 0.5) * 360) / count;

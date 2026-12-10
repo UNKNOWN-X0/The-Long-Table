@@ -13,27 +13,103 @@
  * holds (the whole name is in the list and the result), see `susan.js`.
  */
 
-import { useId } from 'react';
-import { RADIUS, SIZE, centerOf, fitLabel, plateFor, wedge } from './susan.js';
+import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import {
+  FLICK_WINDOW_MS, RADIUS, SIZE, angleFrom, angularSpeed, centerOf,
+  fitLabel, plateFor, unwrapAngle, wedge,
+} from './susan.js';
 
 const MID = SIZE / 2;
+const DRAG_SLOP_PX = 5;
+const FLICK_SPEED = 300; // Degrees per second over the last 80 ms.
 
 /** Alternating wood tones; an odd count gets a third so the seam still shows. */
 const toneOf = (index, count) => (count % 2 === 1 && count > 1 && index === count - 1 ? 2 : index % 2);
 
 export function LazySusan({
-  entries = [], selected = null, spinning = false, turn = 0, durationMs, onTransitionEnd, className = '',
+  entries = [], selected = null, spinning = false, turn = 0, durationMs,
+  onDragTurn, onFlick, onTransitionEnd, className = '',
 }) {
   const id = useId().replace(/:/g, '');
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef(null);
+  const disc = useRef(null);
+  const canDrag = Boolean(onFlick) && !spinning;
   const count = entries.length;
   const plate = plateFor(count);
+
+  useEffect(() => {
+    if (canDrag || !drag.current) return;
+    const { target, pointerId } = drag.current;
+    drag.current = null;
+    setDragging(false);
+    if (target.hasPointerCapture(pointerId)) target.releasePointerCapture(pointerId);
+  }, [canDrag]);
+
+  const startDrag = (e) => {
+    if (!canDrag || drag.current || !e.isPrimary || e.button !== 0) return;
+    const { currentTarget: target, pointerId, clientX: x, clientY: y, timeStamp } = e;
+    const { left, top, width, height } = target.getBoundingClientRect();
+    const cx = left + width / 2;
+    const cy = top + height / 2;
+    const angle = angleFrom(cx, cy, x, y);
+    drag.current = {
+      target, pointerId, x, y, cx, cy, angle, start: turn,
+      moved: false, samples: [{ angle, time: timeStamp }],
+      reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    };
+    target.setPointerCapture(pointerId);
+    setDragging(true);
+  };
+
+  const moveDrag = (e) => {
+    const active = drag.current;
+    if (!canDrag || active?.pointerId !== e.pointerId) return;
+    const { clientX: x, clientY: y, timeStamp: time } = e;
+    const { cx, cy, samples } = active;
+    const angle = unwrapAngle(angleFrom(cx, cy, x, y), samples.at(-1).angle);
+    samples.push({ angle, time });
+    // Keep the sample just before the window, too, for cutoff interpolation.
+    while (samples.length > 2 && samples[1].time <= time - FLICK_WINDOW_MS) samples.shift();
+
+    active.moved ||= Math.hypot(x - active.x, y - active.y) >= DRAG_SLOP_PX;
+    // Reduced motion still samples the pointer for speed, with the disc stationary.
+    if (active.moved && !active.reduced) {
+      onDragTurn?.(active.start + angle - active.angle);
+    }
+  };
+
+  const endDrag = (e) => {
+    const active = drag.current;
+    if (active?.pointerId !== e.pointerId) return;
+    const released = e.type === 'pointerup';
+    if (released) flushSync(() => moveDrag(e));
+    drag.current = null;
+    setDragging(false);
+    // A fast flick in either direction starts the same clockwise spin.
+    if (released && canDrag && active.moved && Math.abs(angularSpeed(active.samples)) > FLICK_SPEED) {
+      // Resolve the release transform before applying the spin transition.
+      if (!active.reduced) disc.current.getBoundingClientRect();
+      onFlick();
+    }
+  };
+
   const showPick = selected !== null && !spinning;
 
   return (
     <div className={`ls ${className}`.trim()} aria-hidden="true">
       {/* A round clip: a turning square would otherwise reach past the page's edge. */}
-      <div className="ls-clip">
+      <div
+        className={`ls-clip${canDrag ? ' draggable' : ''}${dragging ? ' dragging' : ''}`}
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onLostPointerCapture={endDrag}
+      >
         <svg
+          ref={disc}
           className={`ls-disc${spinning ? ' spinning' : ''}`}
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           style={{ '--ls-turn': `${turn}deg`, '--ls-spin': durationMs === undefined ? undefined : `${durationMs}ms` }}

@@ -1,6 +1,6 @@
 /* The Lazy Susan (src/ui/table/LazySusan.jsx) and the Random Wheel's screen
    (src/features/wheel/). The turn itself is in motion.css, behind the
-   reduced-motion query; everything here is how the wheel looks at rest. */
+   reduced-motion query. */
 
 /* ------------------------------------------------------------------ *
  * The turntable
@@ -32,6 +32,19 @@
   width: 100%;
   height: 100%;
   overflow: visible;
+}
+
+.ls-clip,
+.ls-disc { touch-action: pan-y; }
+
+.ls-clip.draggable {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+@media (pointer: fine) {
+  .ls-clip.draggable { cursor: grab; }
+  .ls-clip.draggable.dragging { cursor: grabbing; }
 }
 
 .ls-fixed { pointer-events: none; }

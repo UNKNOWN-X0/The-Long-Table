@@ -785,12 +785,53 @@ for (const run of WHEEL_RUNS) {
     check(back === WHEEL_ENTRIES.join('|'), `Put everything back gave ${back}`);
     check((await page.locator('.wheel-after').count()) === 0, 'the result plate stayed after putting everything back');
     await shot('put back');
+
+    // Use real mouse events around the stationary clip, which holds capture while the disc turns.
+    const clip = page.locator('.ls-clip');
+    const disc = page.locator('.ls-disc');
+    check(await disc.evaluate((el) => getComputedStyle(el).touchAction) === 'pan-y', 'the disc blocks vertical scrolling');
+    await clip.scrollIntoViewIfNeeded();
+    const { x, y, width, height } = await clip.boundingBox();
+    const pointAt = (angle) => {
+      const radians = angle * Math.PI / 180;
+      return [x + width / 2 + width * 0.3 * Math.sin(radians), y + height / 2 - height * 0.3 * Math.cos(radians)];
+    };
+    const transform = () => disc.evaluate((el) => getComputedStyle(el).transform);
+    const still = await transform();
+    await page.mouse.click(...pointAt(0));
+    check(await transform() === still, 'tapping the disc turned it');
+    check((await page.locator('.wheel-pick').count()) === 0, 'tapping the disc picked an entry');
+
+    await page.mouse.move(...pointAt(0));
+    await page.mouse.down();
+    for (let angle = 2; angle <= 16; angle += 2) {
+      // One small step per frame keeps the drag below flick speed.
+      await page.evaluate(() => new Promise(requestAnimationFrame));
+      await page.mouse.move(...pointAt(angle));
+    }
+    const held = await transform();
+    await page.mouse.up();
+    check(run.motion ? held !== still : held === still, 'the held disc did not respect the motion setting');
+    check(await transform() === held, 'the disc moved after a slow release');
+    check((await page.locator('.wheel-pick').count()) === 0, 'a slow drag picked an entry');
+    check(!(await page.locator('.action-bar .btn.primary').isDisabled()), 'a slow drag started a spin');
+
+    // Flick both clockwise and backwards across the two engines.
+    const direction = run.engine === 'chromium' ? 1 : -1;
+    await page.mouse.move(...pointAt(0));
+    await page.mouse.down();
+    for (const angle of [50, 100, 150]) await page.mouse.move(...pointAt(direction * angle));
+    await page.mouse.up();
+    if (run.motion) check(await disc.evaluate((el) => el.classList.contains('spinning')), 'a fast flick did not start a spin');
+    await spun();
+    check(await pickText() === first, 'the flick and button gave different results with the same seed');
+    if (!run.motion) check(await transform() === still, 'a flick moved the disc under reduced motion');
   } catch (e) {
     problems.push(`the run stopped: ${e.message.split('\n')[0]}`);
   }
   if (errors.length) problems.push(`the page threw: ${errors[0]}`);
   if (problems.length) fail(`Random Wheel (${label}): ${problems.join('; ')}`);
-  else seen.push(`Random Wheel in ${label}: empty, filled, spin to its result, removed, put back`);
+  else seen.push(`Random Wheel in ${label}: empty, filled, spin to its result, removed, put back, drag and flick`);
   await ctx.close();
   if (other !== browser) await other.close();
 }
