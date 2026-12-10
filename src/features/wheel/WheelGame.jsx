@@ -21,7 +21,8 @@ import { loadWheelEntries, saveWheelEntries, WHEEL_STORED_MAX } from '../../mode
 import { useParty } from '../../party/index.js';
 import { PlusIcon, XIcon } from '../../ui/icons/index.jsx';
 import { motionMs } from '../../ui/motionMs.js';
-import { ActionBar, Shell } from '../../ui/primitives/index.js';
+import { ActionBar, Avatar, Shell } from '../../ui/primitives/index.js';
+import { useEmblemLookup } from '../../ui/primitives/Avatar.jsx';
 import { play, prepareSound } from '../../ui/sound/index.js';
 import { LazySusan } from '../../ui/table/LazySusan.jsx';
 import { landingFor, seamTimes, spinMs, turnFor } from '../../ui/table/susan.js';
@@ -39,6 +40,8 @@ export default function WheelGame({ onExit }) {
     return saved.length > 0 ? saved : ['', ''];
   });
   const entries = cleanEntries(rows);
+  const emblemForName = useEmblemLookup();
+  const faces = entries.map((name) => party.names.includes(name) ? emblemForName(name) : null);
   const [listNotice, setListNotice] = useState(null);
   const [selected, setSelected] = useState(null);
   const [history, setHistory] = useState([]);
@@ -182,6 +185,7 @@ export default function WheelGame({ onExit }) {
 
       <LazySusan
         entries={entries}
+        faces={faces}
         selected={selected}
         spinning={spinning}
         onDragTurn={dragTurn}
@@ -195,7 +199,14 @@ export default function WheelGame({ onExit }) {
         {picked !== null && (
           <div className="card wheel-plate">
             <p className="eyebrow">{t('wheel.resultLabel')}</p>
-            <p className="wheel-pick">{picked}</p>
+            <p className="wheel-pick">
+              {faces[selected] ? (
+                <>
+                  <Avatar name={picked} />
+                  <span>{picked}</span>
+                </>
+              ) : picked}
+            </p>
             <div className="wheel-after">
               <button type="button" className="btn block" disabled={restAfterRemoval !== null} onClick={removeAndSpin}>
                 {t('wheel.removeSpin')}

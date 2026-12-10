@@ -2,9 +2,10 @@
  * The Lazy Susan: a round wooden turntable on the Feast table, with each
  * entry's name on a plate on its slice and a brass pointer at the top.
  *
- * It knows nothing about the rules. It takes the entries (strings), which one
- * is selected (an index, or null) and whether it is spinning; whoever uses it
- * decides what those mean and supplies the target turn and its duration.
+ * It knows nothing about the rules. It takes the entries (strings), optional
+ * faces (emblem ids or null, in entry order), which entry is selected (an index
+ * or null) and whether it is spinning. The caller supplies the target turn
+ * and its duration.
  * The default duration is `--motion-spin`. Under
  * reduced motion the disc stays still and the selected slice is simply marked,
  * while the screen shows the result in words.
@@ -15,9 +16,10 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
+import { EmblemIcon, emblemFor } from '../icons/EmblemIcon.jsx';
 import {
-  FLICK_WINDOW_MS, RADIUS, SIZE, angleFrom, angularSpeed, centerOf,
-  fitLabel, plateFor, unwrapAngle, wedge,
+  FLICK_WINDOW_MS, PLATE_EMBLEM_SIZE, RADIUS, SIZE, angleFrom, angularSpeed, centerOf,
+  fitLabel, plateEmblemSpace, plateFor, unwrapAngle, wedge,
 } from './susan.js';
 
 const MID = SIZE / 2;
@@ -27,8 +29,45 @@ const FLICK_SPEED = 300; // Degrees per second over the last 80 ms.
 /** Alternating wood tones; an odd count gets a third so the seam still shows. */
 const toneOf = (index, count) => (count % 2 === 1 && count > 1 && index === count - 1 ? 2 : index % 2);
 
+function SlicePlate({ text, face, count, plate, clipId, picked }) {
+  const emblemSpace = plateEmblemSpace(count, Boolean(face));
+  const hubStart = MID - plate.inner - 8;
+  const textStart = hubStart - emblemSpace;
+  return (
+    <>
+      <rect
+        className={`ls-plate${picked ? ' picked' : ''}`}
+        x={MID - plate.thick / 2}
+        y={MID - plate.outer}
+        width={plate.thick}
+        height={plate.length}
+        rx="6"
+      />
+      <g clipPath={`url(#${clipId})`}>
+        {emblemSpace > 0 && (
+          <g
+            className="ls-face"
+            style={{ '--emblem-ink': emblemFor(face).colour }}
+            transform={`translate(${MID} ${hubStart}) rotate(-90) translate(0 ${-PLATE_EMBLEM_SIZE / 2})`}
+          >
+            <EmblemIcon id={face} size={PLATE_EMBLEM_SIZE} />
+          </g>
+        )}
+        <text
+          className="ls-name"
+          transform={`translate(${MID} ${textStart}) rotate(-90)`}
+          fontSize={plate.font}
+          dominantBaseline="central"
+        >
+          {fitLabel(text, count, Boolean(face))}
+        </text>
+      </g>
+    </>
+  );
+}
+
 export function LazySusan({
-  entries = [], selected = null, spinning = false, turn = 0, durationMs,
+  entries = [], faces, selected = null, spinning = false, turn = 0, durationMs,
   onDragTurn, onFlick, onTransitionEnd, className = '',
 }) {
   const id = useId().replace(/:/g, '');
@@ -145,24 +184,14 @@ export function LazySusan({
 
           {entries.map((text, i) => (
             <g key={i} transform={`rotate(${centerOf(i, count).toFixed(3)} ${MID} ${MID})`}>
-              <rect
-                className={`ls-plate${showPick && selected === i ? ' picked' : ''}`}
-                x={MID - plate.thick / 2}
-                y={MID - plate.outer}
-                width={plate.thick}
-                height={plate.length}
-                rx="6"
+              <SlicePlate
+                text={text}
+                face={faces?.[i]}
+                count={count}
+                plate={plate}
+                clipId={`${id}p`}
+                picked={showPick && selected === i}
               />
-              <g clipPath={`url(#${id}p)`}>
-                <text
-                  className="ls-name"
-                  transform={`translate(${MID} ${MID - plate.inner - 8}) rotate(-90)`}
-                  fontSize={plate.font}
-                  dominantBaseline="central"
-                >
-                  {fitLabel(text, count)}
-                </text>
-              </g>
             </g>
           ))}
 

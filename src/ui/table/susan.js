@@ -159,6 +159,13 @@ export function plateFor(count) {
   return { font, thick, inner, outer, length: outer - inner };
 }
 
+export const PLATE_EMBLEM_SIZE = 22;
+const PLATE_EMBLEM_GAP = 3;
+
+export function plateEmblemSpace(count, hasEmblem) {
+  return hasEmblem && count <= 10 ? PLATE_EMBLEM_SIZE + PLATE_EMBLEM_GAP : 0;
+}
+
 /** Roughly how wide a character is, as a share of the font size. */
 const GLYPH = 0.62;
 
@@ -173,9 +180,10 @@ const clusters = typeof Intl !== 'undefined' && Intl.Segmenter
   ? (text) => Array.from(new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text), (part) => part.segment)
   : (text) => Array.from(text);
 
-export function fitLabel(text, count) {
+export function fitLabel(text, count, hasEmblem = false) {
   const { font, length } = plateFor(count);
-  const room = Math.max(3, Math.floor((length - 16) / (font * GLYPH)));
+  const labelLength = length - 16 - plateEmblemSpace(count, hasEmblem);
+  const room = Math.max(3, Math.floor(labelLength / (font * GLYPH)));
   const chars = clusters(text);
   return chars.length <= room ? text : `${chars.slice(0, room - 1).join('').trimEnd()}…`;
 }

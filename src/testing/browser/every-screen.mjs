@@ -864,6 +864,77 @@ for (const run of WHEEL_RUNS) {
     await page.waitForSelector('.ls');
     check((await history.count()) === 0, 'pick history survived a reload');
 
+    // Party emblems follow exact names, and the result keeps its avatar on a full wheel.
+    if (run.party) {
+      const useParty = page.locator('.wheel-head .btn');
+      const spinButton = page.locator('.action-bar .btn.primary');
+      const faces = page.locator('.ls-face .emblem-icon');
+      const avatar = page.locator('.wheel-pick > .avatar');
+      const rows = page.locator('.wheel-row input');
+
+      await useParty.click();
+      check(await faces.count() === 3, 'Use the party did not put an emblem on each plate');
+      await spinButton.click();
+      await spun();
+      check(await avatar.isVisible(), 'the seated pick has no avatar');
+      const pickedFace = page.locator('.ls-plate.picked + g .ls-face path');
+      if (await pickedFace.count() && await avatar.count()) {
+        check(await pickedFace.getAttribute('d') === await avatar.locator('path').getAttribute('d'), 'the picked plate and result show different emblems');
+      }
+
+      const name = await pickText();
+      await rows.nth((await values()).indexOf(name)).fill(name.toLowerCase());
+      check(await faces.count() === 2, 'a typed name that differs in case got a party emblem');
+      await spinButton.click();
+      await spun();
+      check(await pickText() === name.toLowerCase(), 'the seeded spin did not pick the typed name');
+      check(await avatar.count() === 0, 'the typed pick got a party avatar');
+
+      await page.setViewportSize({ width: 320, height: 844 });
+      await page.goto(BASE);
+      await page.waitForSelector('.hub-mode');
+      for (const n of ['Dara', 'Elif', 'Frieda', 'Gabi', 'Hana', 'Maximilian', 'ศิริพร']) {
+        const input = page.locator('input:not([type=radio])').first();
+        await input.fill(n);
+        await input.press('Enter');
+      }
+      await page.locator('.hub-mode').first().click();
+      await page.locator('.game-card').nth(1).locator('.btn.primary').click();
+      await useParty.click();
+
+      const partyShot = async (count, emblems, variant = 'party') => {
+        check(await page.locator('.ls-plate').count() === count, `expected ${count} plates at 320px`);
+        check(await faces.count() === emblems, `expected ${emblems} plate emblems at ${count} slices`);
+        check(await page.locator('.ls-name, .ls-face').evaluateAll(
+          (els) => els.every((el) => el.getAttribute('transform').includes('rotate(-90)')),
+        ), `the names and emblems do not all read outward at ${count} slices`);
+        await spinButton.click();
+        await spun();
+        check(await avatar.isVisible(), `the seated pick has no avatar at ${count} slices`);
+        check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `the ${count}-slice wheel scrolls sideways`);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        mkdirSync(SHOTS, { recursive: true });
+        await page.screenshot({ path: path.join(SHOTS, `wheel-${run.engine}-${run.lang}-320-${count}-${variant}.png`) });
+      };
+      await partyShot(10, 10);
+
+      const removeLast = page.locator('.wheel-remove').last();
+      await removeLast.click();
+      await removeLast.click();
+      await rows.nth(0).fill('Pizza');
+      await rows.nth(2).fill('Ramen');
+      await rows.nth(4).fill('Tacos');
+      await partyShot(8, 5, 'mixed');
+      await useParty.click();
+
+      // Insert six typed guests, leaving a seated name at the seeded pick.
+      for (const [i, guest] of ['Inez', 'Jules', 'Kai', 'Leonie', 'Mali', 'Nok'].entries()) {
+        await rows.nth(i).press('Enter');
+        await rows.nth(i + 1).fill(guest);
+      }
+      await partyShot(16, 0);
+    }
+
     // Paste and undo list edits in both browser engines.
     const list = page.locator('section[aria-labelledby="wheel-list-title"]');
     const listButton = (key) => list.getByRole('button', { name: translate(run.lang, key), exact: true });
@@ -895,8 +966,10 @@ for (const run of WHEEL_RUNS) {
     check((await values()).join('|') === withBlank, 'Undo did not restore the cleared list with its blank row');
 
     if (run.party) {
+      // Whoever is seated now: the emblem checks above may have seated more than Ann, Ben and Cal.
+      const seated = await page.evaluate(() => JSON.parse(localStorage.getItem('imposter.roster') || '[]').join('|'));
       await listButton('wheel.useParty').click();
-      check((await values()).join('|') === 'Ann|Ben|Cal', 'Use the party did not replace the list');
+      check(seated.startsWith('Ann|Ben|Cal') && (await values()).join('|') === seated, 'Use the party did not replace the list');
       await undo.click();
       check((await values()).join('|') === withBlank, 'Undo did not restore the list before Use the party');
     }
@@ -905,7 +978,7 @@ for (const run of WHEEL_RUNS) {
   }
   if (errors.length) problems.push(`the page threw: ${errors[0]}`);
   if (problems.length) fail(`Random Wheel (${label}): ${problems.join('; ')}`);
-  else seen.push(`Random Wheel in ${label}: spin, drag, flick, pick history, paste, remove, clear and undo`);
+  else seen.push(`Random Wheel in ${label}: spin, drag, flick, pick history, emblems, paste, remove, clear and undo`);
   await ctx.close();
   if (other !== browser) await other.close();
 }

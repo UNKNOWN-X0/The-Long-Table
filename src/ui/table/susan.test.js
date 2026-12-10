@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { mulberry32 } from '../../core/rng.js';
 import {
   RADIUS, SPIN_BEZIER, angleFrom, angularSpeed, centerOf, fitLabel, landingFor,
-  plateFor, seamTimes, sliceAt, spinMs, spinProgress, turnFor, unwrapAngle, wedge,
+  plateEmblemSpace, plateFor, seamTimes, sliceAt, spinMs, spinProgress, turnFor, unwrapAngle, wedge,
 } from './susan.js';
 
 test('pointer angles are clockwise from the top of the wheel', () => {
@@ -156,6 +156,22 @@ test('a long name is cut with an ellipsis and a short one is left whole', () => 
   assert.ok(cut.endsWith('…') && cut.length < 20, cut);
   assert.equal(Array.from(fitLabel('😀'.repeat(40), 16)).at(-1), '…');
   assert.ok(fitLabel('x'.repeat(40), 2).length > fitLabel('x'.repeat(40), 16).length, 'fewer slices, more room');
+});
+
+test('plates show emblems through ten slices', () => {
+  assert.ok(plateEmblemSpace(2, true) > 0);
+  assert.ok(plateEmblemSpace(10, true) > 0);
+  assert.equal(plateEmblemSpace(10, false), 0);
+  assert.equal(plateEmblemSpace(11, true), 0);
+  assert.equal(plateEmblemSpace(16, true), 0);
+});
+
+test('an emblem leaves less room for the name only while it is shown', () => {
+  const name = 'Alexandria';
+  assert.equal(fitLabel(name, 10), name);
+  assert.equal(fitLabel(name, 10, true), 'Alexand…');
+  assert.equal(fitLabel('Nok', 10, true), 'Nok');
+  assert.equal(fitLabel(name, 16, true), fitLabel(name, 16));
 });
 
 test('a long Thai name is cut on a whole cluster, and a family emoji counts as one', () => {
