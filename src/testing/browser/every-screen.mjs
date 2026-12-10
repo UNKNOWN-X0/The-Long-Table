@@ -22,6 +22,11 @@ import { loadPlaywright } from './playwright.mjs';
 import { existsSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { translate } from '../../i18n/translate.js';
+import { loadAllStrings } from '../../i18n/strings/index.js';
+
+// Thai and German load on demand in the app; the checks below read them directly.
+await loadAllStrings();
 import { SOUND_KEY } from '../../ui/sound/store.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -826,12 +831,49 @@ for (const run of WHEEL_RUNS) {
     await spun();
     check(await pickText() === first, 'the flick and button gave different results with the same seed');
     if (!run.motion) check(await transform() === still, 'a flick moved the disc under reduced motion');
+
+    // Paste and undo list edits in both browser engines.
+    const list = page.locator('section[aria-labelledby="wheel-list-title"]');
+    const listButton = (key) => list.getByRole('button', { name: translate(run.lang, key), exact: true });
+    const clear = listButton('wheel.clear');
+    const add = listButton('wheel.add');
+    const status = list.getByRole('status');
+    const undo = status.getByRole('button', { name: translate(run.lang, 'wheel.undo'), exact: true });
+    await clear.click();
+    await add.click();
+    check((await undo.count()) === 0, 'Undo stayed after editing the list');
+    await list.locator('input').first().evaluate((input, text) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData('text/plain', text);
+      input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+    }, WHEEL_ENTRIES.join('\n'));
+    check((await values()).join('|') === WHEEL_ENTRIES.join('|'), 'pasting five lines did not give five rows');
+
+    await list.locator('.wheel-remove').first().click();
+    check((await values()).join('|') === WHEEL_ENTRIES.slice(1).join('|'), 'the row was not removed');
+    check((await status.innerText()).includes(WHEEL_ENTRIES[0]), 'the removal notice did not name the removed entry');
+    await undo.click();
+    check((await values()).join('|') === WHEEL_ENTRIES.join('|'), 'Undo did not restore the removed row');
+
+    await add.click();
+    const withBlank = [...WHEEL_ENTRIES, ''].join('|');
+    await clear.click();
+    check((await values()).length === 0 && (await clear.count()) === 0, 'Clear the list left rows or stayed visible');
+    await undo.click();
+    check((await values()).join('|') === withBlank, 'Undo did not restore the cleared list with its blank row');
+
+    if (run.party) {
+      await listButton('wheel.useParty').click();
+      check((await values()).join('|') === 'Ann|Ben|Cal', 'Use the party did not replace the list');
+      await undo.click();
+      check((await values()).join('|') === withBlank, 'Undo did not restore the list before Use the party');
+    }
   } catch (e) {
     problems.push(`the run stopped: ${e.message.split('\n')[0]}`);
   }
   if (errors.length) problems.push(`the page threw: ${errors[0]}`);
   if (problems.length) fail(`Random Wheel (${label}): ${problems.join('; ')}`);
-  else seen.push(`Random Wheel in ${label}: empty, filled, spin to its result, removed, put back, drag and flick`);
+  else seen.push(`Random Wheel in ${label}: spin, drag, flick, paste, remove, clear and undo`);
   await ctx.close();
   if (other !== browser) await other.close();
 }

@@ -25,6 +25,7 @@ import { ActionBar, Shell } from '../../ui/primitives/index.js';
 import { play, prepareSound } from '../../ui/sound/index.js';
 import { LazySusan } from '../../ui/table/LazySusan.jsx';
 import { landingFor, seamTimes, spinMs, turnFor } from '../../ui/table/susan.js';
+import { pasteRows } from './paste.js';
 
 export default function WheelGame({ onExit }) {
   const { t } = useT();
@@ -37,6 +38,7 @@ export default function WheelGame({ onExit }) {
     return saved.length > 0 ? saved : ['', ''];
   });
   const entries = cleanEntries(rows);
+  const [listNotice, setListNotice] = useState(null);
   const [selected, setSelected] = useState(null);
   const [spinning, setSpinning] = useState(false);
   const [animation, setAnimation] = useState({ turn: 0 });
@@ -55,6 +57,13 @@ export default function WheelGame({ onExit }) {
   useEffect(() => saveWheelEntries(entries), [entries.join('\u0000')]);
   useEffect(() => clearSpinTimers, [clearSpinTimers]);
   useEffect(() => {
+    if (!listNotice?.undoRows) return;
+    const timer = setTimeout(() => {
+      setListNotice((current) => (current === listNotice ? null : current));
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [listNotice]);
+  useEffect(() => {
     if (focusRow.current !== null) inputs.current[focusRow.current]?.focus();
     focusRow.current = null;
   });
@@ -68,10 +77,19 @@ export default function WheelGame({ onExit }) {
   const spinDisabled = !!problem || spinning;
 
   /** A change the group made by hand: the old pick no longer fits the list. */
-  const edit = (next) => {
+  const edit = (next, notice = null) => {
     setRows(next);
     setSelected(null);
     setStash(null);
+    setListNotice(notice);
+  };
+
+  const paste = (event, index) => {
+    const { selectionStart, selectionEnd } = event.currentTarget;
+    const parsed = pasteRows(rows, index, selectionStart, selectionEnd, event.clipboardData.getData('text/plain'));
+    if (!parsed) return;
+    event.preventDefault();
+    edit(parsed.rows, parsed.dropped ? { key: 'wheel.pasteOverflow', params: { count: parsed.dropped } } : null);
   };
 
   const finishSpin = () => {
@@ -96,6 +114,7 @@ export default function WheelGame({ onExit }) {
 
   const turn = (list) => {
     if (spinning || !canSpin(list)) return;
+    setListNotice(null);
     clearSpinTimers();
     const rng = mulberry32(randomSeed());
     const pick = spin(list, rng);
@@ -194,7 +213,7 @@ export default function WheelGame({ onExit }) {
             type="button"
             className="btn"
             disabled={spinning || party.names.length === 0}
-            onClick={() => edit([...party.names])}
+            onClick={() => edit([...party.names], entries.length ? { key: 'wheel.listReplaced', undoRows: rows } : null)}
           >
             {t('wheel.useParty')}
           </button>
@@ -215,6 +234,7 @@ export default function WheelGame({ onExit }) {
                 aria-label={t('wheel.entryLabel', { n: i + 1 })}
                 placeholder={t('wheel.entryPlaceholder')}
                 onChange={(e) => edit(rows.map((r, j) => (j === i ? e.target.value : r)))}
+                onPaste={(e) => paste(e, i)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && row.trim()) {
                     e.preventDefault();
@@ -227,7 +247,11 @@ export default function WheelGame({ onExit }) {
                 className="btn wheel-remove"
                 disabled={spinning}
                 aria-label={t('wheel.removeEntry', { name: row.trim() || t('wheel.entryLabel', { n: i + 1 }) })}
-                onClick={() => edit(rows.filter((_, j) => j !== i))}
+                onClick={() => edit(without(rows, i), {
+                  key: row.trim() ? 'wheel.entryRemoved' : 'wheel.blankRemoved',
+                  params: { name: row.trim() },
+                  undoRows: rows,
+                })}
               >
                 <XIcon size={20} />
               </button>
@@ -235,9 +259,27 @@ export default function WheelGame({ onExit }) {
           ))}
         </ul>
 
-        <button type="button" className="btn block" disabled={spinning || rows.length >= WHEEL_STORED_MAX} onClick={() => addRow()}>
-          <PlusIcon size={20} /> {t('wheel.add')}
-        </button>
+        <div>
+          <div className="hint wheel-list-status" role="status">
+            {listNotice && t(listNotice.key, listNotice.params)}
+            {listNotice?.undoRows && (
+              <>
+                {' · '}
+                <button type="button" className="btn-link" disabled={spinning} onClick={() => edit(listNotice.undoRows)}>
+                  {t('wheel.undo')}
+                </button>
+              </>
+            )}
+          </div>
+          <button type="button" className="btn block" disabled={spinning || rows.length >= WHEEL_STORED_MAX} onClick={() => addRow()}>
+            <PlusIcon size={20} /> {t('wheel.add')}
+          </button>
+        </div>
+        {entries.length > 0 && (
+          <button type="button" className="btn block ghost" disabled={spinning} onClick={() => edit([], { key: 'wheel.listCleared', undoRows: rows })}>
+            {t('wheel.clear')}
+          </button>
+        )}
         {party.names.length === 0 && <p className="hint">{t('wheel.partyEmpty')}</p>}
       </section>
 
