@@ -30,7 +30,8 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: npm test
+      - name: Quick checks (syntax, unit tests, build)
+        run: tests/quick.sh
       - run: npm run build
         env:
           BASE_PATH: /The-Long-Table/

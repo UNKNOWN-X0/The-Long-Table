@@ -14,6 +14,7 @@ not a separate workflow guide.
 
 ## Local workflow
 
+- **Check levels:** `tests/quick.sh` checks syntax, runs `npm test` and builds; the checks and pages workflows run the same script. `scripts/verify.sh --level quick|standard|full Games/The-Long-Table` runs a level from the Developer root; [STANDARDS.md](STANDARDS.md#checks) says which level a change needs.
 - **Tests:** `npm test` (registered in the workspace `scripts/test-all.sh`); `npm run coverage` for the floors; `npm run verify` for everything including the three browser sweeps (`screens`, `endings`, `rooms`). The sweeps need Playwright; inside the workspace they load the shared BrowserTests copy by themselves (`src/testing/browser/playwright.mjs`), so no link is needed.
 - **Servers and ports:** `npm run dev` is the React app on 5174 with hot reload (the workspace smoke suite and **Browser: preview The-Long-Table** start it on 127.0.0.1); `npm run serve` is the party server on 5173, which Vite proxies `/api` to; `npm run party` builds and serves on the wifi.
 - **Fingerprint:** when `npm test` reports a moved hash after an intended rules or content change, dump before and after with `node tools/fingerprint.mjs --dump <file>` (it needs a file path), read the diff, then `npm run fingerprint -- --write`. Never write it blind.

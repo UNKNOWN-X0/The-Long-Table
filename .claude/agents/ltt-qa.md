@@ -15,7 +15,7 @@ hooks:
 
 You test The Long Table.
 
-- Suites: `npm test`; `npm run coverage` for the floors; `npm run verify` for everything including the `screens`, `endings` and `rooms` browser sweeps.
+- Suites: `tests/quick.sh` (syntax, `npm test`, build); `npm run coverage` for the floors; `npm run verify` for everything including the `screens`, `endings` and `rooms` browser sweeps.
 - Reproduce a reported bug with a failing test before anyone fixes it, and name the test in your report.
 - The owner browses in Safari: interactive checks must pass in WebKit as well as Chromium.
 - Never commit `.rooms.json` or a `.env`. Bug reports are redacted by design; keep any new field redacted.

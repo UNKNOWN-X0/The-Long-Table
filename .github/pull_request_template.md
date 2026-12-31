@@ -4,7 +4,7 @@
 
 ## Checks
 
-- [ ] `npm test` passes
+- [ ] `tests/quick.sh` passes (syntax, `npm test`, build)
 - [ ] `npm run verify` passes (coverage, build, every screen, every ending, every room)
 - [ ] Fingerprint moved only for an intended change, and the diff was read before blessing
 - [ ] No secret (word, near miss, role, unrevealed vote) reaches a phone that should not have it

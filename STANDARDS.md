@@ -43,14 +43,21 @@ When two files disagree, the owner above wins and the other is fixed. The README
 
 ## Checks
 
-In this order, for the parts a change touches:
+Pick the level by the change. Each level includes the one before it. The commands run from the Developer root; without the workspace, use the last column.
 
-1. **Fast:** `npm test` (rules, server end to end, packs, strings, icons, stylesheet, fingerprint; about ten seconds). Registered in the workspace `scripts/test-all.sh`.
-2. **Floors:** `npm run coverage` fails under the per-module floors in `src/testing/coverage.floors.json`; `-- --bless` raises them after new tests, never lowers them.
-3. **Everything:** `npm run verify` adds the build and both browser sweeps. The sweeps need Playwright, which the game does not: the workspace already has it, so `ln -s ../../../BrowserTests/node_modules/playwright node_modules/playwright` once (node_modules is ignored) and `verify` runs complete instead of "skipped out loud". CI installs its own.
-4. **Workspace:** `scripts/verify.sh Games/The-Long-Table` from the Developer root: the suite, scaffold drift, graph freshness, and the smoke test through the Vite dev server. For an interface change, `npm run probe -- http://127.0.0.1:5174/` in `BrowserTests` with the dev server running (`npm run dev`), and look at the screenshots.
-5. **Graph:** `scripts/refresh-graph.sh --changed` after code changes.
-6. **Playtest** (`PLAYTEST.md`) before a release that changes the lobby, the round flow, or room play.
+| Level | Use for | Adds | Command | In this repository alone |
+|---|---|---|---|---|
+| `quick` | every commit, docs included | syntax, `npm test` (rules, server end to end, packs, strings, icons, stylesheet, fingerprint), the build | `scripts/verify.sh --level quick Games/The-Long-Table` | `tests/quick.sh` |
+| `standard` | every PR | scaffold and graph freshness, the hub in Chromium and WebKit, light and dark, at 390 and 1440 px | `--level standard` | none |
+| `full` | a change to a screen, a round's flow or a room, and every release | 1288 px, the coverage floors, the three browser sweeps, the workspace smoke test | `--level full` | `npm run verify` |
+
+The rest, for the parts a change touches:
+
+1. **Floors:** `npm run coverage` fails under the per-module floors in `src/testing/coverage.floors.json`; `-- --bless` raises them after new tests, never lowers them.
+2. **Sweeps:** `npm run screens`, `endings` and `rooms` need Playwright, which the game does not. Inside the workspace they load the shared BrowserTests copy; CI installs its own.
+3. **An interface change:** `npm run probe -- http://127.0.0.1:5174/` in `BrowserTests`, and look at the screenshots.
+4. **Graph:** `scripts/refresh-graph.sh --changed` after code changes.
+5. **Playtest** (`PLAYTEST.md`) before a release that changes the lobby, the round flow, or room play.
 
 ## Definition of done
 
