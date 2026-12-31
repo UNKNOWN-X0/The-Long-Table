@@ -3,8 +3,8 @@
 #
 # Four kinds of job, because the checks cost very different amounts:
 #
-# - tests: needs nothing but Node and takes seconds (Node 22 and 24; the
-#   coverage floors are checked on 22).
+# - tests: tests/quick.sh, the same quick checks as on a developer's machine;
+#   takes seconds (Node 22 and 24; the coverage floors are checked on 22).
 # - sweep: downloads a browser and plays whole games in it; it is the check
 #   that has actually caught crashes on the way to a phone. The three sweeps
 #   (screens, endings, rooms) are independent, so they run as parallel jobs
@@ -58,7 +58,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Quick checks (syntax, unit tests, build)
+        run: tests/quick.sh
 
       # Coverage reporting needs Node 22, so the floors are checked once
       # rather than on every version in the matrix.

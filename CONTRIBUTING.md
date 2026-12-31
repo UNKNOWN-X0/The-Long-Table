@@ -19,7 +19,7 @@ The most useful contributions are a bug from a real game night, a better word pa
 3. Run the checks:
 
    ```sh
-   npm test          # rules, server, privacy, strings, themes
+   tests/quick.sh    # syntax, npm test (rules, server, privacy, strings, themes), the build
    npm run verify    # adds coverage, the build and the three browser sweeps
    ```
 

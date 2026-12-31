@@ -124,6 +124,7 @@ A build whose rules changed does not resume rooms dealt by the one before it. `R
 ## Tests
 
 ```sh
+tests/quick.sh    # syntax, the tests below and a build: before every commit
 npm test          # the rules and the server, in seconds, with no browser
 npm run coverage  # the same tests, per module, against a floor each
 npm run verify    # all of it, including the build and the three browser sweeps
